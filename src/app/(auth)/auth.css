@@ -1,430 +1,447 @@
 /* ============================================================
-   登录 / 注册 · 深空霓虹 · 科技感粒子背景 · 独立全屏 · 左右分栏
-   背景为发光粒子 3D morph（青蓝紫霓虹），UI 配色/字体/发光与之契合
+   登录 / 注册 · 柔和界面风
+   雾灰画布 + 低饱和粉紫柔光 + 白色大圆角卡片 + 靛蓝主行动
+   （设计规范见 docs/soft-ui-style.md）
    ============================================================ */
 
 .auth {
-  /* 覆盖全局 --color-*，让 ac-* 与 Tailwind 语义类自动适配深空霓虹 */
-  --color-canvas: #000000;
-  --color-surface: rgba(10, 16, 32, 0.6);
-  --color-sunken: rgba(120, 180, 255, 0.06);
-  --color-ink: #e6f0ff;
-  --color-ink-soft: #9fb3d0;
-  --color-ink-faint: #64748b;
-  --color-line: rgba(120, 180, 255, 0.14);
-  --color-line-strong: rgba(120, 180, 255, 0.28);
-  --color-primary: #38bdf8;
-  --color-primary-hover: #7dd3fc;
-  --color-primary-soft: rgba(56, 189, 248, 0.16);
-  --color-primary-ring: rgba(56, 189, 248, 0.45);
-  --color-accent: #a78bfa;
-  --color-accent-soft: rgba(167, 139, 250, 0.16);
-  --color-high: #fb7185;
-  --color-done: #34d399;
-
-  --ice: #cfeaff;
-  --ice-dim: #67e8f9;
-
   position: fixed;
   inset: 0;
   overflow: auto;
   color: var(--color-ink);
-  background:
-    radial-gradient(130% 100% at 50% -10%, #081020 0%, #050810 45%, #030409 100%);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(46% 40% at 4% -4%, rgba(99, 102, 241, 0.14), transparent 62%),
+    radial-gradient(40% 34% at 98% 2%, rgba(236, 72, 153, 0.09), transparent 62%),
+    radial-gradient(42% 36% at 82% 104%, rgba(16, 185, 129, 0.08), transparent 62%);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-.auth * { box-sizing: border-box; }
-
-/* —— 背景：发光粒子矩阵 morph（canvas，漆黑 + 粒子重组立体图形）—— */
-.auth .morph {
-  position: fixed; inset: 0; z-index: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
+.auth * {
+  box-sizing: border-box;
 }
 
-/* —— 背景：深空 + 环境光 —— */
-.auth .bg {
-  position: fixed; inset: 0; z-index: 0;
-  background: url('/bg-cosmic-2.jpg') center/cover no-repeat;
-  filter: hue-rotate(-80deg) saturate(1.08);
-}
-/* —— 极光：深空底上的青绿↔蓝↔紫流动光带，柔和大模糊，缓慢流动变色 —— */
-.auth .aurora {
-  position: fixed; inset: -30%; z-index: 0; pointer-events: none;
-  filter: blur(50px) saturate(1.15);
-  opacity: .68;
-  background:
-    linear-gradient(72deg, transparent 30%, rgba(64, 224, 208, .11) 40%, rgba(56, 189, 248, .09) 50%, transparent 60%),
-    linear-gradient(104deg, transparent 44%, rgba(129, 140, 248, .12) 55%, rgba(168, 85, 247, .09) 66%, transparent 76%),
-    linear-gradient(58deg, transparent 20%, rgba(52, 211, 153, .07) 32%, transparent 44%);
-  animation: aurora-flow 30s ease-in-out infinite alternate;
-  will-change: transform; /* 走合成层：静态模糊只算一次，动画仅平移/旋转，不每帧重算 */
-}
-@keyframes aurora-flow {
-  from { transform: translate3d(-3%, -2%, 0) rotate(-2deg) scale(1); }
-  to   { transform: translate3d(3%, 3%, 0) rotate(3deg) scale(1.12); }
-}
-
+/* 旧的深空粒子 / 海报 / 压暗层：柔和风里全部退场 */
+.auth .morph,
+.auth .bg,
 .auth .shade {
-  position: fixed; inset: 0; z-index: 0;
-  /* 极光背景上的轻 vignette：只柔和压暗四周，让极光色彩完整透出 */
-  background:
-    radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(0, 0, 0, .5) 100%);
+  display: none;
 }
 
-/* —— 光晕（霓虹紫青漂移）—— */
-.auth .blob {
-  position: fixed; z-index: 1; border-radius: 50%;
-  filter: blur(55px); pointer-events: none;
-  animation: auth-drift 30s ease-in-out infinite alternate;
+/* 环境柔光：一层很慢的粉紫靛流动光带 */
+.auth .aurora {
+  position: fixed;
+  inset: -24%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(90px);
+  opacity: 0.55;
+  background:
+    radial-gradient(38% 48% at 22% 32%, rgba(99, 102, 241, 0.26), transparent 70%),
+    radial-gradient(34% 44% at 78% 22%, rgba(236, 72, 153, 0.16), transparent 72%),
+    radial-gradient(36% 42% at 68% 86%, rgba(16, 185, 129, 0.12), transparent 72%);
+  animation: auth-aurora 26s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.auth .blob.b1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw;
-  background: radial-gradient(circle, rgba(56, 189, 248, .12), transparent 70%); }
-.auth .blob.b2 { width: 40vw; height: 40vw; right: -10vw; top: 30vh;
-  background: radial-gradient(circle, rgba(167, 139, 250, .11), transparent 72%); animation-delay: -12s; }
-.auth .blob.b3 { width: 34vw; height: 34vw; left: 24vw; bottom: -16vw;
-  background: radial-gradient(circle, rgba(99, 102, 241, .09), transparent 70%); animation-delay: -22s; }
+@keyframes auth-aurora {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+/* 柔光圆斑 */
+.auth .blob {
+  position: fixed;
+  z-index: 0;
+  border-radius: 999px;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.6;
+  animation: auth-drift 32s ease-in-out infinite alternate;
+}
+.auth .blob.b1 {
+  width: 38vw;
+  height: 38vw;
+  left: -14vw;
+  top: -16vw;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.2), transparent 70%);
+}
+.auth .blob.b2 {
+  width: 32vw;
+  height: 32vw;
+  right: -10vw;
+  top: 28vh;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.12), transparent 72%);
+  animation-delay: -12s;
+}
+.auth .blob.b3 {
+  width: 28vw;
+  height: 28vw;
+  left: 22vw;
+  bottom: -18vw;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+  animation-delay: -22s;
+}
 @keyframes auth-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(6vw, 5vh) scale(1.15); }
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(4vw, 3vh) scale(1.1);
+  }
 }
 
 /* —— 左上品牌 —— */
 .auth .brand {
-  position: fixed; top: 32px; left: 40px; z-index: 3;
-  display: flex; align-items: center; gap: 10px;
+  position: fixed;
+  top: 32px;
+  left: 40px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .auth .brand .mark {
-  width: 24px; height: 24px; border-radius: 6px;
-  display: grid; place-items: center;
-  background: linear-gradient(135deg, #38bdf8, #a78bfa);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 16px -2px rgba(56, 189, 248, .7);
-  color: #04060d; font-weight: 700; font-size: 13px;
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #818cf8, #6366f1 55%, #ec4899);
+  box-shadow: 0 10px 22px -10px rgba(99, 102, 241, 0.65);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
 }
-.auth .brand .name { font-size: 13px; letter-spacing: .12em; color: var(--color-ink-soft); }
-.auth .brand .name b { color: var(--color-ink); font-weight: 600; }
+.auth .brand .name {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-faint);
+}
+.auth .brand .name b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
 
 /* —— 主体：左右分栏 —— */
 .auth .wrap {
-  position: relative; z-index: 2;
+  position: relative;
+  z-index: 2;
   min-height: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 4vw;
-  padding: 96px 8vw 56px;
+  gap: 6vw;
+  padding: 110px 7vw 64px;
 }
 
 /* —— 左栏 hero —— */
 .auth .kicker {
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  font-size: 13px; letter-spacing: .42em; font-weight: 500;
-  color: var(--ice-dim);
-  text-shadow: 0 0 12px rgba(103, 232, 249, .65);
-  margin: 0 0 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin: 0 0 20px;
 }
 .auth .title {
   margin: 0;
-  font-size: clamp(46px, 6vw, 86px);
-  line-height: 1.08;
+  font-size: clamp(44px, 5.6vw, 66px);
+  line-height: 1.1;
   font-weight: 700;
-  letter-spacing: .06em;
-  color: #fff;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-heading);
+}
+.auth .title-text {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+  filter: none;
+  animation: none;
+}
+/* 旧版的金属扫光 / 流星 / 四角星：柔和风里收掉 */
+.auth .title-text::after,
+.auth .hero-comet,
+.auth .spark {
+  display: none;
 }
 .auth .ename {
-  margin: 16px 0 0;
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  margin: 14px 0 0;
+  font-size: clamp(18px, 2vw, 24px);
   font-weight: 400;
-  font-size: clamp(20px, 2.4vw, 30px);
-  letter-spacing: .14em;
-  color: var(--ice);
-  opacity: .9;
-  text-shadow: 0 0 16px rgba(103, 232, 249, .5);
+  letter-spacing: 0.02em;
+  color: var(--color-ink-faint);
 }
 .auth .divider {
-  width: 56px; height: 2px;
-  margin: 32px 0;
-  background: linear-gradient(90deg, #38bdf8, #a78bfa, transparent);
-  box-shadow: 0 0 10px rgba(56, 189, 248, .6);
-  animation: auth-rise-left 1.8s cubic-bezier(.22, .72, .28, 1) .45s both;
+  width: 56px;
+  height: 4px;
+  margin: 28px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #ec4899);
+  box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.6);
 }
 .auth .slogan {
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  font-size: 15px;
-  letter-spacing: .06em;
+  font-size: 16px;
   color: var(--color-ink-soft);
   margin: 0;
 }
 .auth .slogan-cn {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-size: 14px;
-  letter-spacing: .1em;
   color: var(--color-ink-faint);
 }
 
-/* —— 右栏玻璃卡片 —— */
+/* —— 右栏卡片 —— */
 .auth .card {
   position: relative;
   padding: 40px 38px;
-  border-radius: 16px;
-  background: rgba(8, 14, 28, .55);
-  border: 1px solid rgba(56, 189, 248, .2);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 0;
   box-shadow:
-    0 0 0 1px rgba(167, 139, 250, .06),
-    0 24px 60px -30px rgba(0, 0, 0, .9),
-    0 0 36px -12px rgba(56, 189, 248, .35),
-    inset 0 1px 0 rgba(148, 197, 255, .1);
-  animation: auth-rise 1.8s cubic-bezier(.22, .72, .28, 1) .5s both;
+    0 32px 70px -34px rgba(51, 65, 85, 0.32),
+    0 16px 36px rgba(99, 102, 241, 0.1);
+  animation: auth-rise 0.6s var(--soft-ease) both;
 }
 .auth .card::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: radial-gradient(160% 80% at 50% 0%, rgba(56, 189, 248, .12), transparent 55%);
-  pointer-events: none;
+  display: none;
 }
 .auth .card h2 {
   margin: 0 0 6px;
-  font-size: 22px; font-weight: 600; letter-spacing: .04em;
-  color: #fff;
-  text-shadow: 0 0 18px rgba(56, 189, 248, .4);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-heading);
 }
 .auth .card-sub {
   margin: 0 0 26px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-ink-faint);
 }
 
 /* 字段 */
-.auth .field { margin-bottom: 16px; }
+.auth .field {
+  margin-bottom: 18px;
+}
 .auth .field label {
-  display: block; margin-bottom: 7px;
-  font-size: 12px; letter-spacing: .12em; color: var(--color-ink-soft);
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
 }
 .auth .input {
   width: 100%;
-  border-radius: 10px;
-  border: 1px solid rgba(120, 180, 255, .18);
-  background-color: rgba(4, 8, 18, .6);
-  padding: 11px 14px;
-  font-size: 14px;
+  border-radius: 16px;
+  border: 0;
+  background-color: var(--color-canvas);
+  padding: 14px 18px;
+  font-size: 15px;
   font-family: inherit;
   color: var(--color-ink);
-  transition: border-color .2s, box-shadow .2s, background-color .2s;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
-.auth .input::placeholder { color: var(--color-ink-faint); }
+.auth .input::placeholder {
+  color: var(--color-ink-faint);
+}
+.auth .input:hover:not(:focus) {
+  background-color: #eaf0f8;
+}
 .auth .input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  background-color: rgba(6, 12, 24, .7);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, .16), 0 0 20px -4px rgba(56, 189, 248, .55);
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.2),
+    0 10px 26px rgba(99, 102, 241, 0.14);
 }
-/* 下拉框：霓虹青箭头 + 深色选项 */
+/* 下拉框：靛蓝箭头 */
 .auth select.input {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 40px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2367e8f9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 16px center;
   background-size: 14px;
 }
-.auth select.input option { background: #0a1220; color: #e6f0ff; }
+.auth select.input option {
+  background: #fff;
+  color: var(--color-ink);
+}
 
 /* 密码框（含眼睛） */
-.auth .pw { position: relative; display: block; }
-.auth .pw .input { padding-right: 44px; }
+.auth .pw {
+  position: relative;
+  display: block;
+}
+.auth .pw .input {
+  padding-right: 48px;
+}
 .auth .eye {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-  width: 32px; height: 32px;
-  display: grid; place-items: center;
-  border: none; background: transparent; border-radius: 8px;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
   color: var(--color-ink-faint);
   cursor: pointer;
-  transition: color .2s, background .2s;
+  transition: color 0.3s ease, background-color 0.3s ease;
 }
-.auth .eye:hover { color: var(--color-ink); background: var(--color-primary-soft); }
-.auth .eye svg { width: 18px; height: 18px; }
+.auth .eye:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.auth .eye svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* 消息 */
-.auth .msg-ok { font-size: 13px; color: var(--color-done); margin: 0 0 12px; }
-.auth .msg-err { font-size: 13px; color: var(--color-high); margin: 0 0 12px; }
+.auth .msg-ok {
+  font-size: 13px;
+  color: var(--color-done);
+  margin: 0 0 14px;
+}
+.auth .msg-err {
+  font-size: 13px;
+  color: var(--color-high);
+  margin: 0 0 14px;
+}
+.auth .field-hint {
+  margin: 7px 2px 0;
+  font-size: 12px;
+  color: var(--color-ink-faint);
+}
 
-/* 字段下的小提示（如用户名唯一性说明） */
-.auth .field-hint { margin: 6px 0 0; font-size: 12px; color: var(--color-ink-faint); }
-
-/* 提交按钮 */
+/* 提交按钮：柔和风主按钮 */
 .auth .submit {
   width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  border: none; border-radius: 10px;
-  background: linear-gradient(135deg, #38bdf8, #6366f1 55%, #a78bfa);
-  color: #04060d; font-size: 15px; font-weight: 600; letter-spacing: .08em;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 8px 28px -10px rgba(56, 189, 248, .8), 0 0 20px -6px rgba(167, 139, 250, .6), inset 0 1px 0 rgba(255, 255, 255, .3);
-  transition: transform .15s, box-shadow .25s, filter .25s;
+  box-shadow: var(--shadow-button);
+  transition:
+    transform 0.3s var(--soft-ease),
+    background-color 0.3s ease,
+    box-shadow 0.3s var(--soft-ease);
 }
 .auth .submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-  box-shadow: 0 12px 34px -10px rgba(56, 189, 248, .9), 0 0 28px -4px rgba(167, 139, 250, .7), inset 0 1px 0 rgba(255, 255, 255, .4);
+  background: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-button-hover);
 }
-.auth .submit:active:not(:disabled) { transform: translateY(0); }
-.auth .submit:disabled { opacity: .55; cursor: not-allowed; }
+.auth .submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  box-shadow: inset 0 4px 10px rgba(67, 56, 202, 0.28);
+}
+.auth .submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
 
-/* 飞书登录区块：深色玻璃按钮 */
-.auth .feishu { margin-top: 20px; }
+/* 飞书登录区块 */
+.auth .feishu {
+  margin-top: 20px;
+}
 .auth .ac-btn-ghost {
-  background-color: rgba(8, 14, 28, .5);
-  border: 1px solid rgba(120, 180, 255, .18);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  width: 100%;
+  justify-content: center;
+  background-color: var(--color-primary-soft);
+  border: 0;
+  color: var(--color-primary);
+  box-shadow: none;
+}
+.auth .ac-btn-ghost:hover {
+  background-color: #e0e7ff;
+  color: var(--color-primary-hover);
 }
 
 /* 底部切换 */
 .auth .switch {
-  margin: 22px 0 0;
+  margin: 24px 0 0;
   text-align: center;
-  font-size: 13px; color: var(--color-ink-soft);
+  font-size: 14px;
+  color: var(--color-ink-soft);
 }
 .auth .switch a {
-  color: var(--color-primary); text-decoration: none;
-  text-shadow: 0 0 10px rgba(56, 189, 248, .5);
-  border-bottom: 1px solid transparent; transition: border-color .2s;
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s ease;
 }
-.auth .switch a:hover { border-color: var(--color-primary); }
+.auth .switch a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-/* 入场：上浮（卡片用） */
+/* 入场 */
 @keyframes auth-rise {
-  from { opacity: 0; transform: translateY(36px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-/* 入场：从左向右滑入（标题区逐行浮现用） */
 @keyframes auth-rise-left {
-  from { opacity: 0; transform: translateX(-56px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-
-/* 左栏文字：入场从左向右逐行浮现（--rd 递增错开成波浪），
-   之后接极慢微幅的上下漂浮（--fd/--fdl 相位错开），两者叠加 */
 .auth .kicker,
 .auth .title,
 .auth .ename,
 .auth .slogan,
 .auth .slogan-cn {
-  animation:
-    auth-rise-left 1.8s cubic-bezier(.22, .72, .28, 1) var(--rd, 0s) both,
-    auth-float var(--fd, 12s) ease-in-out var(--fdl, 0s) infinite;
+  animation: auth-rise-left 0.6s var(--soft-ease) both;
 }
-.auth .kicker    { --fa: -2px; --fd: 15.5s; --fdl: -3.2s; --rd: .10s; }
-.auth .title     { --fa: -5px; --fd: 12.7s; --fdl: -6.8s; --rd: .24s; }
-.auth .ename     { --fa: -3px; --fd: 10.3s; --fdl: -2.1s; --rd: .38s; }
-.auth .slogan    { --fa: -3px; --fd: 11.6s; --fdl: -4.7s; --rd: .54s; }
-.auth .slogan-cn { --fa: -2px; --fd: 14.3s; --fdl: -9.9s; --rd: .66s; }
-
-@keyframes auth-float {
-  0%, 100% { translate: 0 0; }
-  50%      { translate: 0 var(--fa, -3px); }
+.auth .kicker {
+  animation-delay: 0.05s;
 }
-
-/* —— 标题装饰：流星 + 四角星（霓虹青紫）—— */
-.auth .hero { position: relative; }
-
-/* 标题文字：定位容器，让四角星相对其绝对定位 */
-.auth .title-text {
-  position: relative;
-  display: inline-block;
-  /* 极光渐变文字：高亮浅青/浅蓝/浅紫在字里缓慢流动，明度远高于背景极光 */
-  background: linear-gradient(100deg, #55c7ea, #82a9e6 32%, #a68bd6 64%, #55c7ea);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: title-aurora 9s ease-in-out infinite;
-  /* 发光亮边：drop-shadow 依渐变文字形状打光，把字与背景极光隔开 */
-  filter: drop-shadow(0 0 14px rgba(120, 200, 255, .55)) drop-shadow(0 0 34px rgba(168, 130, 250, .4));
+.auth .title {
+  animation-delay: 0.12s;
 }
-/* 扫光：两条斜向金属反光粗线，周期性地快速从左扫到右（动漫闪亮感）
-   background-size 拉大到 200%，用 background-position 200%→-100% 让亮线整条扫过 */
-.auth .title-text::after {
-  content: attr(data-text);
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, 1) 47%, rgba(255, 255, 255, 1) 53%, transparent 56%),
-    linear-gradient(105deg, transparent 60%, rgba(255, 255, 255, .9) 63%, rgba(255, 255, 255, .9) 69%, transparent 72%);
-  background-size: 200% 100%;
-  background-position: 200% 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: title-shine 6s ease-in-out infinite;
-  pointer-events: none;
+.auth .ename {
+  animation-delay: 0.19s;
 }
-@keyframes title-aurora {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
+.auth .slogan {
+  animation-delay: 0.26s;
 }
-@keyframes title-shine {
-  0%, 60%   { background-position: 200% 0; animation-timing-function: ease-out; }
-  68%       { background-position: 100% 0; animation-timing-function: linear; }
-  92%       { background-position: 0% 0;   animation-timing-function: ease-in; }
-  100%      { background-position: -100% 0; }
-}
-
-/* 流星：沿星环周期性快速划过（亮起 → 划弧 → 熄灭） */
-.auth .hero-comet {
-  position: absolute;
-  left: 0; top: 88px;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 8px 2px rgba(56, 189, 248, .9), 0 0 20px 6px rgba(56, 189, 248, .5);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  animation: auth-comet 7s ease-in-out infinite;
-}
-@keyframes auth-comet {
-  0%        { left: 0%;   top: 110px; opacity: 0; transform: scale(0); }
-  3%        { opacity: 1; transform: scale(1); }
-  9%        { left: 22%;  top: 128px; opacity: 1; }
-  17%       { left: 50%;  top: 145px; opacity: 1; }
-  25%       { left: 78%;  top: 128px; opacity: 0; }
-  30%, 100% { left: 100%; top: 110px; opacity: 0; transform: scale(0); }
-}
-
-/* 四角星：紧贴文字，周期性快速闪亮后消失 */
-.auth .title-inner,
-.auth .ename-inner {
-  position: relative;
-  display: inline-block;
-}
-.auth .spark {
-  position: absolute;
-  width: 20px; height: 20px;
-  color: var(--ice);
-  opacity: 0;
-  pointer-events: none;
-  filter: drop-shadow(0 0 6px rgba(103, 232, 249, .85));
-  animation: auth-sparkle 6s ease-in-out infinite;
-}
-.auth .spark-a { top: -12px; right: -14px; width: 22px; height: 22px; }
-.auth .spark-b { bottom: 4px; left: -16px; width: 13px; height: 13px; animation-delay: -2.6s; animation-duration: 7.5s; }
-.auth .spark-c { top: 2px; right: -24px; width: 15px; height: 15px; animation-delay: -4.1s; animation-duration: 5.5s; }
-
-@keyframes auth-sparkle {
-  0%, 88%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
-  91%           { opacity: 1; transform: scale(1) rotate(0deg); }
-  96%           { opacity: 1; transform: scale(1.15) rotate(18deg); }
-  99%           { opacity: 0; transform: scale(.3) rotate(36deg); }
+.auth .slogan-cn {
+  animation-delay: 0.33s;
 }
 
 /* 响应式：小屏上下堆叠 */
@@ -435,7 +452,32 @@
     align-content: start;
     padding: 104px 24px 48px;
   }
-  .auth .title { font-size: 44px; }
-  .auth .card { max-width: 460px; padding: 30px 24px; }
-  .auth .brand { left: 24px; top: 22px; }
+  .auth .title {
+    font-size: 40px;
+  }
+  .auth .card {
+    max-width: 480px;
+    width: 100%;
+    padding: 30px 24px;
+  }
+  .auth .brand {
+    left: 24px;
+    top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth .aurora,
+  .auth .blob,
+  .auth .kicker,
+  .auth .title,
+  .auth .ename,
+  .auth .slogan,
+  .auth .slogan-cn,
+  .auth .card {
+    animation: none !important;
+  }
+  .auth .submit:hover:not(:disabled) {
+    transform: none;
+  }
 }

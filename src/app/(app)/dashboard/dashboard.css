@@ -873,7 +873,7 @@ html[data-dashboard-freezing] .app-content {
 .dashboard-widget-active .dashboard-widget-inner {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
-  box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 48px -20px rgba(99, 102, 241, 0.42);
 }
 
 /* 覆盖内容区的拖拽层：挡点击，但不挡移除按钮与缩放手柄 */
@@ -889,14 +889,15 @@ html[data-dashboard-freezing] .app-content {
 /* 移除按钮浮在右上角：不占卡片高度（统计卡只有 76px），也不压住左侧标题 */
 .dashboard-widget-remove {
   position: absolute;
-  top: 2px;
-  right: 4px;
+  top: 4px;
+  right: 6px;
   z-index: 3;
-  border-radius: 4px;
-  padding: 1px 6px;
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   color: var(--color-high);
-  transition: background-color 0.15s ease;
+  box-shadow: 0 6px 14px -10px rgba(100, 116, 139, 0.45);
+  transition: background-color 0.3s ease;
   cursor: pointer;
   font-size: 11px;
   line-height: 16px;
@@ -932,9 +933,9 @@ html[data-dashboard-freezing] .app-content {
   display: flex;
   align-items: center;
   gap: 1px;
-  border-radius: 6px;
-  padding: 1px 2px;
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   color: var(--color-ink-soft);
   font-size: 11px;
   line-height: 18px;
@@ -943,8 +944,8 @@ html[data-dashboard-freezing] .app-content {
 }
 
 .dashboard-widget-scale button {
-  border-radius: 4px;
-  padding: 0 5px;
+  border-radius: 999px;
+  padding: 0 6px;
   color: var(--color-ink-soft);
   cursor: pointer;
 }
@@ -996,9 +997,10 @@ body.proj-cosmic.dashboard-dragging * {
    浅色主题用暖橙底 + 描边；宇宙主题调亮字色、压低底色，避免跟深蓝背景打架。 */
 .dashboard-shell,
 .rail-shell {
-  --dw-overdue-ink: #c2410c;
-  --dw-overdue-soft: #fff4e8;
-  --dw-overdue-line: #e9a15c;
+  /* 逾期 / 待处理 = 红；中优先级与今日截止另行用琥珀黄，完成态用薄荷绿 */
+  --dw-overdue-ink: #dc2626;
+  --dw-overdue-soft: #fef2f2;
+  --dw-overdue-line: #fca5a5;
 }
 body.proj-cosmic .dashboard-shell,
 body.proj-cosmic .rail-shell {
@@ -1036,9 +1038,9 @@ body.proj-cosmic .workbench-card.is-overdue {
 /* 拖拽浮层 portal 到 body，离开了 .dashboard-shell，拿不到上面的
    --dw-overdue-* 变量；这里给浮层单独补一套，逾期卡拖起来颜色也一致。 */
 .workbench-card.is-overdue.proj-ghost {
-  --dw-overdue-ink: #c2410c;
-  --dw-overdue-soft: #fff4e8;
-  --dw-overdue-line: #e9a15c;
+  --dw-overdue-ink: #dc2626;
+  --dw-overdue-soft: #fef2f2;
+  --dw-overdue-line: #fca5a5;
   border-color: var(--dw-overdue-line);
   background-color: var(--dw-overdue-soft);
 }
@@ -1148,8 +1150,8 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   flex: 0 0 auto;
   width: 304px;
   height: calc(100vh - var(--app-topbar-h, 64px));
-  border-right: 1px solid var(--color-line);
-  background: var(--color-canvas);
+  border-right: 0;
+  background: transparent;
   transition: width 180ms ease;
 }
 
@@ -1181,46 +1183,49 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   container: rail / inline-size;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 10px 20px;
+  gap: 12px;
+  padding: 14px 12px 24px;
 }
 
 .rail-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0 4px;
 }
 
 .rail-title {
   font-family: var(--font-display, inherit);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--color-ink-soft);
 }
 
 /* 栏头右侧：常驻栏自己的编辑开关（与工作台编辑互不影响） */
 .rail-edit {
-  border: 1px solid var(--color-line);
+  border: 0;
   border-radius: 999px;
-  padding: 0 10px;
+  background: var(--color-surface);
+  padding: 0 12px;
   color: var(--color-ink-soft);
   cursor: pointer;
   font-size: 11px;
-  line-height: 20px;
-  transition: color 120ms, background-color 120ms, border-color 120ms;
+  line-height: 22px;
+  box-shadow: 0 8px 18px -12px rgba(100, 116, 139, 0.5);
+  transition: color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .rail-edit:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: 0 12px 24px -14px rgba(99, 102, 241, 0.45);
 }
 
 .rail-edit.is-on {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-button);
 }
 
 /* 收起按钮：挂在展开栏右缘中线的页边留白里（正文 p-6 的 24px）。
@@ -1237,23 +1242,27 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   height: 72px;
   place-items: center;
   transform: translateY(-50%);
-  border: 1px solid var(--color-line);
-  border-left: none;
-  /* 平左缘贴住栏边框、右侧圆角：看起来是挂在栏边上的小把手，而不是压在栏上 */
-  border-radius: 0 12px 12px 0;
+  border: 0;
+  /* 柔光小把手：一枚浮在栏边的白色胶囊 */
+  border-radius: 999px;
   background: var(--color-surface);
-  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 24px -12px rgba(100, 116, 139, 0.55);
   color: var(--color-ink-soft);
   cursor: pointer;
   font-size: 17px;
   line-height: 1;
-  transition: color 120ms, background-color 120ms, border-color 120ms;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s ease;
 }
 
 .rail-collapse:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  box-shadow: 0 14px 28px -14px rgba(99, 102, 241, 0.5);
+  transform: translateY(-50%) scale(1.04);
 }
 
 .rail-collapse:focus-visible,
@@ -1467,49 +1476,50 @@ body.proj-cosmic .schedule-day-modal {
 .dashboard-shell a.ac-badge,
 .dashboard-shell button.ac-badge {
   padding: 0.24rem 0.75rem;
-  box-shadow: 0 1px 0 rgba(28, 22, 12, 0.04);
+  box-shadow: 0 6px 14px -12px rgba(100, 116, 139, 0.4);
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
 }
 .dashboard-shell a.ac-badge:hover,
 .dashboard-shell button.ac-badge:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px -6px rgba(41, 74, 120, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -14px rgba(99, 102, 241, 0.45);
 }
 
 /* 快捷入口瓦片：悬停时轻浮起 + 更清晰的投影，和胶囊同一套「可点」语言 */
 .dw-link {
   transition:
-    border-color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
 }
 .dw-link:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -10px rgba(41, 74, 120, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.42);
 }
 
 /* 编辑工作台入口：胶囊形 + 主色渐变底 + 悬停金属扫光 —— 编辑态的门面按钮 */
 .dashboard-edit-toggle {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(41, 74, 120, 0.3);
-  background-image: linear-gradient(180deg, var(--color-primary-soft), var(--color-surface) 72%);
+  border: 0;
+  background-color: var(--color-surface);
+  background-image: none;
   color: var(--color-primary);
-  box-shadow: 0 1px 2px rgba(28, 22, 12, 0.06);
+  box-shadow: 0 10px 24px -16px rgba(100, 116, 139, 0.5);
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    border-color 0.18s ease;
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease),
+    background-color 0.3s ease;
 }
 .dashboard-edit-toggle:hover {
-  border-color: rgba(41, 74, 120, 0.55);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px -8px rgba(41, 74, 120, 0.5);
+  background-color: var(--color-primary-soft);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 32px -18px rgba(99, 102, 241, 0.5);
 }
 /* 悬停时一道高光从左扫到右，像刷了一层金属漆 */
 .dashboard-edit-toggle::after {
@@ -1549,8 +1559,8 @@ body.proj-cosmic .schedule-day-modal {
 .dw-mini-btn:hover {
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
-  border-color: rgba(41, 74, 120, 0.22);
-  transform: translateY(-1px);
+  border-color: transparent;
+  transform: translateY(-2px);
 }
 
 /* 专注 / 休息计时按钮 */
@@ -1570,19 +1580,16 @@ body.proj-cosmic .schedule-day-modal {
     color 0.18s ease,
     border-color 0.18s ease;
 }
-/* 主按钮：藏青→靛的渐变底 + 一点自发光，像计时器的「启动键」 */
+/* 主按钮：靛蓝柔光，像计时器的「启动键」 */
 .dw-focus-btn-primary {
   color: #fff;
-  background-image: linear-gradient(160deg, #3a63a6 0%, #294a78 55%, #33356e 100%);
-  box-shadow:
-    0 2px 8px -4px rgba(41, 74, 120, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-button);
 }
 .dw-focus-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 7px 18px -8px rgba(41, 74, 120, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-button-hover);
 }
 .dw-focus-btn-primary:active {
   transform: translateY(0);
@@ -1590,12 +1597,13 @@ body.proj-cosmic .schedule-day-modal {
 /* 次按钮：幽灵描边，悬停染主色 */
 .dw-focus-btn-ghost {
   color: var(--color-ink-soft);
-  border: 1px solid var(--color-line-strong);
+  border: 0;
   background-color: var(--color-surface);
+  box-shadow: 0 8px 18px -14px rgba(100, 116, 139, 0.5);
 }
 .dw-focus-btn-ghost:hover {
   color: var(--color-primary);
-  border-color: var(--color-primary);
   background-color: var(--color-primary-soft);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.45);
 }

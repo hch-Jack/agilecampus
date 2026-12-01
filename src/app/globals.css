@@ -1,162 +1,158 @@
 @import "tailwindcss";
 
-/* 得意黑 Smiley Sans —— 中文标题专用（人文+几何的中文黑体，窄身斜体，更有设计感） */
-@font-face {
-  font-family: "Smiley Sans";
-  src: url("/fonts/SmileySans-Oblique.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ============================================================
-   AgileCampus 设计系统 · 「学术工作台」
-   净暖白纸背景 · 雅靛蓝主色 · 琥珀点缀 · 衬线标题 + Geist 正文
+   AgileCampus 设计系统 ·「柔和界面风 Soft UI」
+   雾灰画布 · 白色柔光卡片 · 靛蓝主色 · 粉/薄荷/琥珀点缀
+   大圆角（卡片 24px / 按钮输入 16px）· 彩色柔光阴影 · 300–500ms 动效
+   规范见 docs/soft-ui-style.md
    ============================================================ */
 
 @theme {
-  /* 中性 · 净暖白纸感（略提对比，更清透）
-     文字三档：ink 正文 / ink-soft 次级 / ink-faint 辅助，各自对应内容重要性 */
-  --color-canvas: #f3f1ea;
+  /* 画布与层级：Mist 打底，Cloud White 托起卡片 */
+  --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
-  --color-sunken: #f0ede4;
-  --color-ink: #1a1913;
-  --color-ink-soft: #494438;
-  --color-ink-faint: #7b7364;
-  /* 标题墨色：偏藏青的深墨（不是纯黑），与主色同源、比正文更有「品牌感」 */
-  --color-ink-heading: #223449;
-  --color-line: #e8e3d8;
-  --color-line-strong: #d8d1c2;
+  --color-sunken: #eef2f8;
 
-  /* 主色 · 藏青（更沉稳有分量） */
-  --color-primary: #294a78;
-  --color-primary-hover: #1e3a60;
-  --color-primary-soft: #e8eef8;
-  --color-primary-ring: #bcccea;
+  /* 文字四档：不用纯黑，最深的标题也只到 #111827 */
+  --color-ink: #1f2937;
+  --color-ink-soft: #475569;
+  --color-ink-faint: #64748b;
+  --color-ink-heading: #111827;
 
-  /* 点缀 · 赭陶（更暖润） */
-  --color-accent: #bf6a34;
-  --color-accent-soft: #f6e7d5;
+  /* 分隔线只做极轻的层次提示，不承担「切块」职责 */
+  --color-line: #e6ebf3;
+  --color-line-strong: #dbe3ee;
 
-  /* 点缀 · 暮紫 / 松石（第三、第四色：次级强调、状态区分、渐变搭档） */
-  --color-violet: #6d5ba8;
-  --color-violet-soft: #edeafa;
-  --color-teal: #2b7a72;
-  --color-teal-soft: #e2f1ee;
+  /* 主色 · 靛蓝 Indigo */
+  --color-primary: #6366f1;
+  --color-primary-hover: #4f46e5;
+  --color-primary-soft: #eef2ff;
+  --color-primary-ring: #c7d2fe;
 
-  /* 语义 · 看板列（颜色即含义：灰蓝=还没碰、湛蓝=正在动、青绿=已落地） */
-  --color-todo: #7b869b;     /* 待办 · 静的灰蓝 */
-  --color-doing: #34588f;    /* 进行中 · 活跃的湛蓝 */
-  --color-done: #2e7d68;     /* 已完成 · 让人安心的青绿 */
+  /* 点缀 · 樱花粉 Blossom */
+  --color-accent: #ec4899;
+  --color-accent-soft: #fce7f3;
 
-  /* 语义 · 优先级（暖色与紧急度同向：越暖越急，中性=不急） */
-  --color-high: #b6482f;     /* 高 · 赭红 */
-  --color-high-soft: #f7e4dd;
-  --color-medium: #a9722a;   /* 中 · 琥珀 */
-  --color-medium-soft: #f5e9d2;
-  --color-low: #6f7987;      /* 低 · 中性灰 */
-  --color-low-soft: #ecedf0;
+  /* 第三、第四色：紫 / 薄荷 */
+  --color-violet: #8b5cf6;
+  --color-violet-soft: #f3e8ff;
+  --color-teal: #10b981;
+  --color-teal-soft: #d1fae5;
 
-  /* 语义 · 未读提醒（微信/QQ 式红点；proj-cosmic 深色主题不覆盖它，红点恒红） */
-  --color-danger: #fa5151;
+  /* 语义 · 看板列（红黄绿灰四支） */
+  --color-todo: #94a3b8;     /* 待办 · 静默石板灰 */
+  --color-doing: #6366f1;    /* 进行中 · 靛蓝 */
+  --color-done: #10b981;     /* 已完成 · 薄荷绿 */
 
-  /* 字体 */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-display: var(--font-fraunces), "Smiley Sans", Georgia, "Songti SC", serif;
+  /* 语义 · 优先级（越暖越急） */
+  --color-high: #ef4444;     /* 高 · 柔红 */
+  --color-high-soft: #fee2e2;
+  --color-medium: #f59e0b;   /* 中 · 琥珀黄 */
+  --color-medium-soft: #fef3c7;
+  --color-low: #94a3b8;      /* 低 · 中性灰 */
+  --color-low-soft: #f1f5f9;
 
-  /* 字号层次：正文 16px 起、标题阶梯拉开（≈1.3 倍率），避免糊成一片 */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.3125rem;
-  --text-xl: 1.625rem;
-  --text-2xl: 2rem;
-  --text-3xl: 2.5rem;
+  /* 语义 · 未读提醒 / 危险动作：柔红 */
+  --color-danger: #ef4444;
 
-  /* 形状 */
-  --radius-card: 0.75rem;
-  --radius-field: 0.5rem;
+  /* 字体：全站 Inter（中文回落到系统黑体），不再用衬线 / 艺术字标题 */
+  --font-sans: var(--font-inter), "Nunito", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-inter), "Nunito", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* 字号阶梯：12 / 14 / 16 / 20 / 28 / 36 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.75rem;
+
+  /* 形状：卡片 24px，按钮 / 输入 16px
+     同时抬高 Tailwind 默认圆角档位，避免组件里残留的 rounded-md / rounded-sm
+     出现小于 16px 的直角感 */
+  --radius-card: 1.5rem;
+  --radius-field: 1rem;
+  --radius: 1rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
 }
 
 :root {
-  --shadow-card: 0 1px 2px rgba(28, 22, 12, 0.05), 0 8px 22px -10px rgba(28, 22, 12, 0.10);
-  --shadow-pop: 0 4px 10px rgba(28, 22, 12, 0.07), 0 18px 40px -14px rgba(28, 22, 12, 0.18);
+  /* 彩色柔光：阴影不靠纯黑，靠带色相的漫射光把卡片「托起来」 */
+  --shadow-card: 0 12px 32px rgba(148, 163, 184, 0.25);
+  --shadow-card-hover: 0 24px 48px rgba(99, 102, 241, 0.2);
+  --shadow-pop: 0 20px 48px rgba(100, 116, 139, 0.22), 0 8px 18px rgba(99, 102, 241, 0.08);
+  --shadow-button: 0 10px 24px rgba(99, 102, 241, 0.25);
+  --shadow-button-hover: 0 18px 32px rgba(99, 102, 241, 0.35);
+  --soft-ease: cubic-bezier(0.22, 0.72, 0.28, 1);
 }
 
 body {
   background-color: var(--color-canvas);
-  /* 纸面上的光晕：颜色很淡、面积很大，读起来是「纸在光下」而不是「四块彩色」 */
+  /* 画布上的大面积柔光：低透明度的靛蓝 / 粉 / 薄荷渐变色块，不做硬边装饰 */
   background-image:
-    radial-gradient(55% 38% at 8% -6%, rgba(191, 106, 52, 0.055), transparent 65%),
-    radial-gradient(48% 36% at 94% 2%, rgba(41, 74, 120, 0.05), transparent 65%),
-    radial-gradient(44% 32% at 80% 104%, rgba(43, 122, 114, 0.04), transparent 65%),
-    radial-gradient(40% 30% at 18% 104%, rgba(109, 91, 168, 0.035), transparent 65%),
-    radial-gradient(circle at 1px 1px, rgba(28, 22, 12, 0.024) 1px, transparent 0);
-  background-size: auto, auto, auto, auto, 24px 24px;
+    radial-gradient(48% 38% at 6% -6%, rgba(99, 102, 241, 0.12), transparent 62%),
+    radial-gradient(42% 34% at 96% 0%, rgba(236, 72, 153, 0.08), transparent 62%),
+    radial-gradient(46% 36% at 82% 104%, rgba(16, 185, 129, 0.07), transparent 62%),
+    radial-gradient(38% 30% at 8% 100%, rgba(139, 92, 246, 0.06), transparent 60%);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.65;
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
-/* 中文粗体统一 600：多数中文字体没有真 700，直接 bold 会被浏览器合成假粗体（发虚、笔画糊） */
+/* 中文粗体统一 600，避免浏览器合成假粗体 */
 b,
 strong {
   font-weight: 600;
 }
 
-/* 展示标题：得意黑（中文）+ Fraunces（西文数字）
-   - font-synthesis-weight: none —— 得意黑只有 400 一个字重，禁止浏览器合成假粗体，笔画才不变密
-   - text-wrap: balance —— 标题换行时自动均衡，不再出现「孤字掉行」
-   - letter-spacing: 0.06em —— 窄身字体需要呼吸感 */
+/* 展示标题：Inter 600，字距略收；不再使用衬线 / 艺术字与渐变文字 */
 .font-display {
   font-family: var(--font-display);
-  font-synthesis-weight: none;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-/* 文本选中色：用主色系的低饱和底色，比系统默认蓝更有归属感 */
+/* 文本选中色：主色系的低饱和底色 */
 ::selection {
-  background: rgba(41, 74, 120, 0.18);
-}
-body.proj-cosmic ::selection {
-  background: rgba(156, 196, 245, 0.28);
+  background: rgba(99, 102, 241, 0.18);
 }
 
-/* 页面主标题下加一道渐隐的赭陶短线：给每个页面的抬头一个「签名式」细节 */
 h1.font-display {
-  position: relative;
-  padding-bottom: 0.45rem;
-  /* 标题的「墨色质感」：同一支墨从浓到淡的竖向渐变（顶部被光照亮、底部沉下去），
-     不换色相，只加层次 —— 像纸上刚写下的浓墨，而不是一个平涂色块 */
   color: var(--color-ink-heading);
-  background-image: linear-gradient(180deg, #2c4463 0%, #223449 58%, #1a2a3c 100%);
+}
+
+/* —— 品牌 —— */
+.ac-brand-mark {
+  background-image: linear-gradient(135deg, #818cf8 0%, #6366f1 52%, #ec4899 100%);
+  box-shadow:
+    0 8px 20px -8px rgba(99, 102, 241, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.ac-brand-word {
+  background-image: linear-gradient(92deg, #6366f1 0%, #8b5cf6 48%, #ec4899 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-h1.font-display::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  bottom: 0;
-  width: 2.5rem;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-violet) 60%, transparent);
-}
-body.proj-cosmic h1.font-display::after {
-  background: linear-gradient(90deg, rgba(156, 196, 245, 0.9), rgba(167, 139, 250, 0.8) 60%, transparent);
-}
 
-/* 危险确认弹窗的入场：从下方轻弹上来，比「啪」地出现更柔和 */
+/* —— 弹窗 / 面板入场 —— */
 @keyframes ac-dialog-pop {
   from {
     opacity: 0;
@@ -168,7 +164,7 @@ body.proj-cosmic h1.font-display::after {
   }
 }
 .ac-dialog-pop {
-  animation: ac-dialog-pop 0.18s ease-out both;
+  animation: ac-dialog-pop 0.3s var(--soft-ease) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .ac-dialog-pop {
@@ -176,47 +172,61 @@ body.proj-cosmic h1.font-display::after {
   }
 }
 
-/* 品牌徽标：藏青→靛紫的对角渐变 + 一点辉光，比纯色方块更有质感 */
-.ac-brand-mark {
-  background-image: linear-gradient(135deg, #35598f 0%, #294a78 48%, #3d3f80 100%);
-  box-shadow:
-    0 1px 2px rgba(28, 22, 12, 0.22),
-    0 0 18px -6px rgba(61, 63, 128, 0.55);
-}
-
-/* 顶栏品牌字：蓝→紫→青的彩色光谱渐变（横向），亮眼但饱和度克制，不刺眼 */
-.ac-brand-word {
-  background-image: linear-gradient(92deg, #2f5fc9 0%, #6b4fd6 46%, #0f9d8f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-/* 深色顶栏上换成更亮的冰蓝→薰衣草→薄荷，保证在暗底上也醒目 */
-body.proj-cosmic .ac-brand-word {
-  background-image: linear-gradient(92deg, #9ec8ff 0%, #c9b8ff 46%, #7ee8d8 100%);
-}
-
 @layer components {
-  /* 卡片面 */
+  /* 卡片面：白底、24px 圆角、无描边、石板灰柔光 */
   .ac-card {
     border-radius: var(--radius-card);
-    border: 1px solid var(--color-line);
+    border: 0;
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
+    transition:
+      transform 0.5s var(--soft-ease),
+      box-shadow 0.5s var(--soft-ease),
+      background-color 0.3s ease;
   }
 
-  /* 编辑器弹窗：近不透明的毛玻璃卡片，避免底层文字透上来 */
+  /* 可点卡片 / 需要浮起的卡片：hover 上浮 + 阴影转靛蓝 */
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* 图标块：56px / 40px 圆形或 16px 圆角，主色 10% 底 */
+  .ac-icon-chip {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    transition:
+      transform 0.4s var(--soft-ease),
+      background-color 0.3s ease;
+  }
+  .ac-icon-chip.is-round {
+    border-radius: 999px;
+  }
+  .ac-card:hover .ac-icon-chip {
+    transform: scale(1.1);
+    background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+
+  /* 编辑器弹窗 / 全屏弹窗：柔光白面板 */
   .ac-dialog-panel {
     border-radius: var(--radius-card);
-    border: 1px solid var(--color-line-strong);
-    background-color: color-mix(in srgb, var(--color-canvas) 96%, transparent);
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    border: 0;
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+    box-shadow:
+      0 32px 80px -28px rgba(30, 41, 59, 0.42),
+      0 12px 32px rgba(99, 102, 241, 0.12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
-  /* 整卡可点：标题链的伪元素铺满最近的定位祖先（卡片），
-     点卡片任意空白处也能进详情；卡片必须自带 `relative`。 */
+  /* 整卡可点：伪元素铺满最近定位祖先 */
   .card-link::after {
     content: "";
     position: absolute;
@@ -224,73 +234,101 @@ body.proj-cosmic .ac-brand-word {
     border-radius: var(--radius-card);
   }
 
-  /* 表单控件统一 */
+  /* 表单控件：雾灰底、无描边、16px 圆角 */
   .ac-field {
     width: 100%;
     border-radius: var(--radius-field);
-    border: 1px solid var(--color-line-strong);
-    background-color: var(--color-surface);
-    padding: 0.5rem 0.7rem;
+    border: 0;
+    background-color: var(--color-canvas);
+    padding: 0.7rem 1rem;
     font-size: 0.9375rem;
     color: var(--color-ink);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
   }
   .ac-field::placeholder {
     color: var(--color-ink-faint);
   }
+  .ac-field:hover:not(:focus) {
+    background-color: #eaf0f8;
+  }
   .ac-field:focus {
     outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-primary-ring);
+    background-color: var(--color-surface);
+    box-shadow:
+      0 0 0 4px rgba(99, 102, 241, 0.2),
+      0 10px 26px rgba(99, 102, 241, 0.14);
   }
 
-  /* 主按钮 */
+  /* 主按钮：靛蓝填充、16px 圆角、彩色柔光；hover 上浮，按下内凹 */
   .ac-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
+    gap: 0.4rem;
     border-radius: var(--radius-field);
+    border: 0;
     background-color: var(--color-primary);
-    /* 顶部微高光：让主按钮有一个受光的「圆柱感」，不是扁平色块 */
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 58%);
-    padding: 0.5rem 1rem;
+    padding: 0.65rem 1.25rem;
     font-size: 0.9375rem;
     font-weight: 500;
     color: #fff;
-    box-shadow: 0 1px 2px rgba(28, 22, 12, 0.14);
-    transition: background-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    box-shadow: var(--shadow-button);
+    transition:
+      background-color 0.3s var(--soft-ease),
+      transform 0.3s var(--soft-ease),
+      box-shadow 0.3s var(--soft-ease);
   }
   .ac-btn:hover:not(:disabled) {
     background-color: var(--color-primary-hover);
-    box-shadow: 0 2px 8px -1px rgba(56, 82, 127, 0.35);
+    box-shadow: var(--shadow-button-hover);
+    transform: translateY(-4px);
   }
   .ac-btn:active:not(:disabled) {
-    transform: translateY(0.5px);
+    transform: translateY(0) scale(0.96);
+    box-shadow: inset 0 4px 10px rgba(67, 56, 202, 0.28);
+  }
+  .ac-btn:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 4px rgba(99, 102, 241, 0.22),
+      var(--shadow-button);
   }
   .ac-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
   }
 
-  /* 次按钮 / 幽灵 */
+  /* 次按钮 / 幽灵：白底无描边 + 极轻柔光，hover 染靛蓝 */
   .ac-btn-ghost {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.4rem;
     border-radius: var(--radius-field);
-    border: 1px solid var(--color-line-strong);
+    border: 0;
     background-color: var(--color-surface);
-    padding: 0.45rem 0.95rem;
+    padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink-soft);
-    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    box-shadow: 0 8px 20px -14px rgba(100, 116, 139, 0.5);
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      transform 0.3s var(--soft-ease),
+      box-shadow 0.3s var(--soft-ease);
   }
   .ac-btn-ghost:hover {
-    border-color: var(--color-primary);
     color: var(--color-primary);
     background-color: var(--color-primary-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -16px rgba(99, 102, 241, 0.42);
+  }
+  .ac-btn-ghost:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: inset 0 3px 8px rgba(99, 102, 241, 0.14);
   }
 
   /* 标签徽章 */
@@ -299,35 +337,30 @@ body.proj-cosmic .ac-brand-word {
     align-items: center;
     gap: 0.25rem;
     border-radius: 999px;
-    padding: 0.1rem 0.55rem;
+    padding: 0.12rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
   }
-     /* 导航栏身份标签（导师 / 学生）：胶囊 + 淡渐变 + 顶部内高光 + 极淡投影 */
+
+  /* 导航栏身份标签（导师 / 学生） */
   .ac-identity-badge {
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    padding: 0.1rem 0.55rem;
+    padding: 0.15rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
     line-height: 1.4;
   }
   .ac-identity-teacher {
-    color: #9a6b1f;
-    background-image: linear-gradient(to bottom, #fbf3e4, #f3e6cc);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 1px 2px rgba(154, 107, 31, 0.1);
+    color: #b45309;
+    background-color: #fef3c7;
   }
   .ac-identity-student {
-    color: #1f3bb8;
-    background-image: linear-gradient(to bottom, #eef2fb, #e2e9f7);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 1px 2px rgba(31, 59, 184, 0.08);
+    color: #4f46e5;
+    background-color: #eef2ff;
   }
 }
 
@@ -344,7 +377,7 @@ body.proj-cosmic .ac-brand-word {
    手机端（< 640px）——只在这里改，桌面端一字不动
    ============================================================ */
 @media (max-width: 639.98px) {
-  /* 点按目标：按钮统一 44px 高（拇指友好）；manipulation 去掉双击缩放的 300ms 等待 */
+  /* 点按目标：按钮统一 44px 高（拇指友好） */
   .ac-btn,
   .ac-btn-ghost {
     min-height: 2.75rem;
@@ -355,7 +388,7 @@ body.proj-cosmic .ac-brand-word {
     min-height: 2.5rem;
   }
 
-  /* iOS 聚焦 <16px 的输入框会自动放大整页；手机上所有文本控件统一抬到 16px */
+  /* iOS 聚焦 <16px 的输入框会自动放大整页 */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   textarea,
   select,
@@ -363,8 +396,6 @@ body.proj-cosmic .ac-brand-word {
     font-size: 1rem;
   }
 
-  /* 小号文字控件（「查看全部」「清除记录」「专注 / 休息」这类 16px 高的链接）：
-     上下各垫 8px 变成可点区域，负外边距把排版占位抵消掉，视觉位置不变。 */
   .ac-hit {
     margin-block: -0.5rem;
     padding-block: 0.5rem;
@@ -372,7 +403,6 @@ body.proj-cosmic .ac-brand-word {
     margin-inline: -0.5rem;
   }
 
-  /* 筛选胶囊（「隐藏已完成」「仅看逾期」）：加高加宽，方便拇指点 */
   a.ac-badge,
   button.ac-badge {
     min-height: 2rem;
@@ -380,14 +410,12 @@ body.proj-cosmic .ac-brand-word {
     touch-action: manipulation;
   }
 
-  /* 教程底部的小圆点指示器：视觉仍是 8px 点，可点区域向外扩 10px */
   .ac-dot-hit::after {
     content: "";
     position: absolute;
     inset: -0.625rem;
   }
 
-  /* 原生日期/时间控件在窄屏下别撑出容器 */
   .ac-field[type="date"],
   .ac-field[type="time"],
   .ac-field[type="datetime-local"],
@@ -396,5 +424,22 @@ body.proj-cosmic .ac-brand-word {
   input[type="datetime-local"] {
     max-width: 100%;
     min-width: 0;
+  }
+}
+
+/* 减少动态效果：所有柔和位移动效直接关掉 */
+@media (prefers-reduced-motion: reduce) {
+  .ac-card,
+  .ac-btn,
+  .ac-btn-ghost,
+  .ac-icon-chip {
+    transition: none !important;
+  }
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card-hover:hover,
+  .ac-btn:hover:not(:disabled),
+  .ac-btn-ghost:hover {
+    transform: none;
   }
 }

@@ -92,9 +92,9 @@ export default async function AppLayout({
               tz 本来就为顶栏菜单算好了，浮窗里的消息沿用同一时区口径。 */}
           <MessagesPanelShell timeZone={tz}>
             <TzSync auto={timeZonePref === AUTO_TIMEZONE} />
-            {/* app-topbar 只给宇宙主题的「顶栏深色玻璃」认（project.css）；页面里的 <header>
-                是各自的标题区，别被那条规则顺带刷成黑框。 */}
-            <header className="app-topbar sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/85 px-3 py-2 backdrop-blur sm:px-6 sm:py-3">
+            {/* app-topbar 只给全站顶栏的柔光玻璃样式认（project.css）；
+                页面里的 <header> 是各自的标题区，别被那条规则顺带刷成白框。 */}
+            <header className="app-topbar sticky top-0 z-20 flex items-center justify-between px-3 py-2 backdrop-blur sm:px-6 sm:py-3">
               <div className="flex items-center gap-2 sm:gap-6">
                 {/* 手机端：四个分区放不下（会竖排折字），收进左上角菜单 */}
                 <MobileNav libraryTeams={libraryTeams} />
@@ -102,11 +102,11 @@ export default async function AppLayout({
                 <Link href="/welcome" className="ac-hit flex items-center gap-2">
                   <span
                     aria-hidden
-                    className="ac-brand-mark grid h-7 w-7 place-items-center rounded-md bg-primary font-display text-sm font-bold text-white shadow-sm"
+                    className="ac-brand-mark grid h-9 w-9 place-items-center rounded-2xl bg-primary font-display text-base font-bold text-white"
                   >
                     A
                   </span>
-                  <span className="ac-brand-word hidden font-display text-lg font-semibold text-ink sm:inline">AgileCampus</span>
+                  <span className="ac-brand-word hidden font-display text-xl font-semibold text-ink sm:inline">AgileCampus</span>
                 </Link>
                 <NavLinks className="hidden sm:flex" libraryTeams={libraryTeams} />
               </div>
@@ -156,7 +156,7 @@ export default async function AppLayout({
                 />
               </div>
             </header>
-            {/* 常驻栏与正文并排；正文默认居中在 64rem，工作台/项目详情可用 .page-wide 放宽 */}
+            {/* 常驻栏与正文并排；正文居中在 75rem（设计稿 1200px 上限） */}
             <div className="flex items-stretch">
               <DashboardEditProvider>
                 <AppRail

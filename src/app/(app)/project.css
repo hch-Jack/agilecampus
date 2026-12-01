@@ -1,398 +1,147 @@
 /* ============================================================
-   任务页 · 空灵静谧深色玻璃拟态
-   作用域 body.proj-cosmic，由 ProjTheme 组件在任务页挂载时加上，
-   避免污染 /projects 列表页等其余「学术工作台」页面。
+   柔和界面风 · 应用外壳与项目页
+   雾灰画布上的彩色柔光 + 白色大圆角卡片 + 靛蓝主色
+   （设计规范见 docs/soft-ui-style.md）
    ============================================================ */
 
-/* —— 1. 深色 token 覆盖（对齐 mockup 冰蓝/暖金/薄荷体系）—— */
-body.proj-cosmic {
-  --color-canvas: #080b14;
-  --color-surface: rgba(14, 19, 34, 0.45);
-  --color-sunken: rgba(216, 234, 255, 0.05);
-  --color-ink: #f1f5fc;
-  --color-ink-soft: #c3cbdb;
-  --color-ink-faint: #93a0b6;
-  /* 标题：近白冰色，比正文更亮一档，深底上「抬头即见」 */
-  --color-ink-heading: #f6f9ff;
-  --color-line: rgba(216, 234, 255, 0.12);
-  --color-line-strong: rgba(216, 234, 255, 0.26);
-
-  --color-primary: #9cc4f5;
-  --color-primary-hover: #b8d4f9;
-  --color-primary-soft: rgba(156, 196, 245, 0.14);
-  --color-primary-ring: rgba(156, 196, 245, 0.4);
-
-  --color-accent: #e0a86a;
-  --color-accent-soft: rgba(224, 168, 106, 0.16);
-
-  /* 状态色与浅色主题同一套语义：灰蓝=待办、湛蓝=进行中、薄荷=已完成 */
-  --color-todo: #7c8698;
-  --color-doing: #9cc4f5;
-  --color-done: #8fc0ab;
-
-  /* 优先级对齐浅色主题的「越暖越急」：珊瑚橙 > 金琥珀 > 中性灰蓝
-     （原来深色版的优先级直接复用了状态色，导致「高优」和「强调色」同色，语义打架） */
-  --color-high: #f0855e;
-  --color-high-soft: rgba(240, 133, 94, 0.16);
-  --color-medium: #e0b06a;
-  --color-medium-soft: rgba(224, 176, 106, 0.16);
-  --color-low: #8b96ab;
-  --color-low-soft: rgba(139, 150, 171, 0.16);
-
-  background-color: #080b14;
-  background-image: none; /* 去掉全局暖白点阵 */
-  color: var(--color-ink);
-}
-
-/* —— 2. 满屏背景层（ProjTheme 渲染的 fixed div）—— */
-body.proj-cosmic .proj-bg {
-  position: fixed; inset: 0; z-index: -4; pointer-events: none;
-  background: url('/bg-cosmic-3.jpg') center/cover no-repeat;
-  filter: saturate(.38) brightness(.85);
-  transform: scale(1.02);
-}
-body.proj-cosmic .proj-shade {
-  position: fixed; inset: 0; z-index: -3; pointer-events: none;
-  /* 在基础暗幕上叠两抹极淡的暮紫 / 松石星云，让深色底不再是纯蓝灰 */
+/* —— 1. 全域背景柔光 —— */
+.proj-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
   background:
-    radial-gradient(42% 32% at 86% 10%, rgba(140, 120, 220, .10), transparent 70%),
-    radial-gradient(36% 28% at 10% 78%, rgba(70, 170, 170, .07), transparent 70%),
-    linear-gradient(180deg,
-      rgba(8, 11, 20, .88) 0%, rgba(8, 11, 20, .62) 40%,
-      rgba(8, 11, 20, .62) 60%, rgba(8, 11, 20, .92) 100%);
+    radial-gradient(42% 34% at 88% 8%, rgba(99, 102, 241, 0.08), transparent 68%),
+    radial-gradient(34% 28% at 12% 84%, rgba(236, 72, 153, 0.05), transparent 68%);
 }
-/* 星轨延时摄影：同心圆弧绕天极极慢旋转 */
-body.proj-cosmic .proj-startrail {
-  position: fixed; left: 50%; top: 50%;
-  width: 300vmax; height: 300vmax;
-  margin: -150vmax 0 0 -150vmax;
-  z-index: -3; pointer-events: none;
-  opacity: .42;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 2000'%3E%3Ccircle cx='1000' cy='1000' r='240' fill='none' stroke='%23dbe9ff' stroke-width='1' stroke-dasharray='260 1248' opacity='.55'/%3E%3Ccircle cx='1000' cy='1000' r='360' fill='none' stroke='%23bcd9ff' stroke-width='1.1' stroke-dasharray='420 1842' opacity='.5'/%3E%3Ccircle cx='1000' cy='1000' r='500' fill='none' stroke='%23a6ccf7' stroke-width='1.2' stroke-dasharray='520 2622' opacity='.48'/%3E%3Ccircle cx='1000' cy='1000' r='640' fill='none' stroke='%239cc4f5' stroke-width='1.3' stroke-dasharray='640 3381' opacity='.46'/%3E%3Ccircle cx='1000' cy='1000' r='800' fill='none' stroke='%238fb9e8' stroke-width='1.4' stroke-dasharray='760 4266' opacity='.44'/%3E%3Ccircle cx='1000' cy='1000' r='960' fill='none' stroke='%237fa8dd' stroke-width='1.4' stroke-dasharray='880 5152' opacity='.4'/%3E%3Ccircle cx='1000' cy='1000' r='1140' fill='none' stroke='%236f9bd6' stroke-width='1.5' stroke-dasharray='1000 6163' opacity='.38'/%3E%3Ccircle cx='1000' cy='1000' r='1340' fill='none' stroke='%235f8ac0' stroke-width='1.5' stroke-dasharray='1120 7300' opacity='.35'/%3E%3Ccircle cx='1000' cy='1000' r='3' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='1000' cy='760' r='2.2' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='1000' cy='1240' r='2' fill='%23dbe9ff' opacity='.8'/%3E%3Ccircle cx='1500' cy='1000' r='2.4' fill='%23ffffff' opacity='.85'/%3E%3Ccircle cx='1000' cy='1500' r='2' fill='%23ffffff' opacity='.7'/%3E%3Ccircle cx='1000' cy='200' r='2.6' fill='%23ffffff' opacity='.8'/%3E%3Ccircle cx='1800' cy='1000' r='2.2' fill='%23dbe9ff' opacity='.7'/%3E%3Ccircle cx='1000' cy='1960' r='2.4' fill='%23ffffff' opacity='.6'/%3E%3C/svg%3E") center/cover no-repeat;
-  animation: proj-starspin 220s linear infinite;
+.proj-blob {
+  position: fixed;
+  z-index: -3;
+  border-radius: 999px;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.75;
+  animation: proj-drift 38s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes proj-starspin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+.proj-blob.b1 {
+  width: 42vw;
+  height: 42vw;
+  left: -14vw;
+  top: -18vw;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.16), transparent 70%);
 }
-/* 随机星点（JS 生成 i 子元素） */
-body.proj-cosmic .proj-stars { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
-body.proj-cosmic .proj-stars i {
-  position: absolute; border-radius: 50%;
-  background: rgba(216, 234, 255, .55);
-  box-shadow: 0 0 4px rgba(216, 234, 255, .4);
-  animation: proj-twinkle 3.4s ease-in-out infinite;
+.proj-blob.b2 {
+  width: 34vw;
+  height: 34vw;
+  right: -12vw;
+  top: 28vh;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.1), transparent 72%);
+  animation-delay: -14s;
 }
-@keyframes proj-twinkle {
-  0%, 100% { opacity: .14; transform: scale(.8); }
-  50% { opacity: .7; transform: scale(1.25); }
+.proj-blob.b3 {
+  width: 30vw;
+  height: 30vw;
+  left: 28vw;
+  bottom: -18vw;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.09), transparent 70%);
+  animation-delay: -26s;
 }
-/* 光晕 */
-body.proj-cosmic .proj-blob {
-  position: fixed; z-index: -1; border-radius: 50%;
-  filter: blur(95px); pointer-events: none;
-  animation: proj-drift 30s ease-in-out infinite alternate;
-}
-body.proj-cosmic .proj-blob.b1 { width: 46vw; height: 46vw; left: -12vw; top: -14vw;
-  background: radial-gradient(circle, rgba(156, 196, 245, .20), transparent 70%); }
-body.proj-cosmic .proj-blob.b2 { width: 40vw; height: 40vw; right: -10vw; top: 30vh;
-  background: radial-gradient(circle, rgba(224, 168, 106, .10), transparent 72%); animation-delay: -12s; }
-body.proj-cosmic .proj-blob.b3 { width: 34vw; height: 34vw; left: 30vw; bottom: -16vw;
-  background: radial-gradient(circle, rgba(150, 128, 232, .13), transparent 70%); animation-delay: -22s; }
 @keyframes proj-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(6vw, 5vh) scale(1.15); }
-}
-
-/* —— 3. 深色版 ac-* 组件类 —— */
-body.proj-cosmic .ac-card {
-  background-color: rgba(32, 40, 62, .72);
-  border-color: var(--color-line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 24px -14px rgba(0, 0, 0, .55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-body.proj-cosmic .ac-field {
-  background-color: rgba(14, 19, 34, .5);
-  border-color: var(--color-line-strong);
-  color: var(--color-ink);
-}
-body.proj-cosmic .ac-field:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-ring);
-}
-/* 原生日期 / 时间控件的日历图标与弹出日历跟随深色主题。
-   不声明 color-scheme 时 Chromium 的图标恒为黑色，贴在深色输入框上几乎看不见；
-   浅色页面保持默认 light，无需额外覆盖。 */
-body.proj-cosmic :is(input[type="date"], input[type="datetime-local"],
-  input[type="month"], input[type="week"], input[type="time"]) {
-  color-scheme: dark;
-}
-body.proj-cosmic .ac-btn {
-  background-color: var(--color-primary);
-  color: #08111f;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 0 16px -8px rgba(156, 196, 245, .7);
-}
-body.proj-cosmic .ac-btn:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
-  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, .4), 0 0 22px -6px rgba(156, 196, 245, .8);
-}
-body.proj-cosmic .ac-btn-ghost {
-  background-color: rgba(14, 19, 34, .4);
-  border-color: var(--color-line-strong);
-  color: var(--color-ink-soft);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-body.proj-cosmic .ac-btn-ghost:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-}
-/* 项目页右上角三个功能按钮：时间线 / 关系图 / 流程图 —— 胶囊放大 + 冰蓝光晕 */
-body.proj-cosmic .proj-nav-link {
-  padding: 0.55rem 1.15rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  gap: 0.5rem;
-  border-radius: 999px;
-  background-image: linear-gradient(180deg, rgba(156, 196, 245, 0.10), rgba(14, 19, 34, 0) 65%);
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    color 0.18s ease,
-    background-color 0.18s ease;
-}
-body.proj-cosmic .proj-nav-link:hover {
-  color: var(--color-ink);
-  border-color: var(--color-primary-ring);
-  background-color: rgba(156, 196, 245, 0.10);
-  box-shadow: 0 0 0 3px var(--color-primary-soft), 0 6px 20px -6px rgba(156, 196, 245, 0.45);
-  transform: translateY(-1px);
-}
-body.proj-cosmic .proj-nav-link svg {
-  transition: transform 0.18s ease;
-}
-body.proj-cosmic .proj-nav-link:hover svg {
-  transform: scale(1.14);
-}
-/* 身份徽章：深色玻璃 + 语义色描边（提亮字色、加实底色，确保在深色顶栏清晰可辨） */
-body.proj-cosmic .ac-identity-teacher {
-  color: #ffd9a0;
-  background-image: linear-gradient(to bottom, rgba(224, 168, 106, .38), rgba(224, 168, 106, .20));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 0 1px rgba(224, 168, 106, .5);
-}
-body.proj-cosmic .ac-identity-student {
-  color: #d6e6ff;
-  background-image: linear-gradient(to bottom, rgba(156, 196, 245, .38), rgba(156, 196, 245, .20));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 0 1px rgba(156, 196, 245, .5);
-}
-
-/* —— 4. 顶栏深色玻璃 ——
-   只认顶栏的 .app-topbar：页面自己的标题也常用 <header>（工作台、AI 配置、任务页…），
-   早先裸选 header 会给标题区凭空刷一块深色底 + 下边框，看着像标题底下多了个黑框。 */
-body.proj-cosmic .app-topbar {
-  background-color: rgba(20, 26, 44, .72);
-  border-bottom: 1px solid var(--color-line);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-/* 右上角用户头像：名字首字 + 极光渐变圆（华丽） */
-body.proj-cosmic .proj-avatar {
-  background-image:
-    radial-gradient(130% 130% at 30% 20%, rgba(255, 255, 255, .30), transparent 52%),
-    linear-gradient(135deg, #c9a6ff, #7fb0ff 42%, #5fe0d8 78%, #ffe9a8);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .4),
-    0 0 0 1px rgba(216, 234, 255, .30),
-    0 2px 10px -2px rgba(0, 0, 0, .5),
-    0 0 18px -4px rgba(156, 196, 245, .65);
-  text-shadow: 0 1px 2px rgba(8, 11, 20, .35);
-}
-/* 深色主题标题：保留得意黑（与浅色页统一气质），只把字距微调得更舒展 */
-body.proj-cosmic header .font-display,
-body.proj-cosmic h1,
-body.proj-cosmic h2,
-body.proj-cosmic h3 {
-  letter-spacing: .06em;
-}
-
-/* 深色页主标题的「冰面质感」：白 → 冰蓝 → 淡紫的竖向渐变，
-   像深空里被星光照亮的金属字，而不是一块纯白 */
-body.proj-cosmic h1.font-display {
-  background-image: linear-gradient(180deg, #ffffff 0%, #e6efff 48%, #c6d2f0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 22px rgba(156, 196, 245, .28));
-}
-
-/* —— 5. 分层入场动画：标题 → 大框/卡片 → 文字 —— */
-@keyframes proj-rise {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes proj-rise-frame {
-  from { transform: translateY(24px); }
-  to   { transform: translateY(0); }
-}
-@keyframes proj-fade {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* 第一层：顶栏与页面标题区（header）整体浮入 */
-body.proj-cosmic header {
-  animation: proj-rise .6s cubic-bezier(.22, .72, .28, 1) .02s backwards;
-}
-/* header 内标题随 header 整体浮，不单独动画（避免双重位移） */
-body.proj-cosmic header h1,
-body.proj-cosmic header h2 {
-  animation: none;
-}
-
-/* 第一层补充：页面中游离的标题（不在 header 内）最先浮 */
-body.proj-cosmic h1,
-body.proj-cosmic h2 {
-  animation: proj-rise .6s cubic-bezier(.22, .72, .28, 1) .02s backwards;
-}
-
-/* 第二层 A：大框（看板列 / 面板）随后滑入，立即可见 */
-body.proj-cosmic .proj-column {
-  animation: proj-rise-frame .55s cubic-bezier(.22, .72, .28, 1) .08s backwards;
-}
-body.proj-cosmic .ac-card {
-  animation: proj-rise-frame .55s cubic-bezier(.22, .72, .28, 1) .08s backwards;
-}
-
-/* 第二层 B：小卡片（任务卡）比大框再晚一拍 */
-body.proj-cosmic .proj-card {
-  animation: proj-rise-frame .55s cubic-bezier(.22, .72, .28, 1) .16s backwards;
-}
-
-/* 第二层 A 补充：非 ac-card 的普通大框（如筛选栏）同样滑入 */
-body.proj-cosmic .proj-frame {
-  animation: proj-rise-frame .55s cubic-bezier(.22, .72, .28, 1) .08s backwards;
-}
-
-/* 组框（如里程碑区）：框连同内部文字整体自下而上浮入，内部不再各自动画 */
-body.proj-cosmic .proj-group {
-  animation: proj-rise .6s cubic-bezier(.22, .72, .28, 1) .08s backwards;
-}
-body.proj-cosmic .proj-group > *,
-body.proj-cosmic .proj-group .ac-card,
-body.proj-cosmic .proj-group .ac-card > * {
-  animation: none;
-}
-
-/* 第三层：框内文字内容最后淡入 */
-body.proj-cosmic .ac-card > * {
-  animation: proj-fade .5s ease .32s backwards;
-}
-
-/* 弹窗（role=dialog）不参与分层入场：打开/重开时立即显示，避免延迟或二次淡入 */
-body.proj-cosmic [role="dialog"],
-body.proj-cosmic [role="dialog"] * {
-  animation: none !important;
-}
-
-/* —— 顶栏「设置」菜单与弹窗的打开动画 ——
-   与全站入场动画同一曲线（cubic-bezier(.22,.72,.28,1)）+ 自下而上浮入。 */
-@keyframes ac-pop-in {
-  from { opacity: 0; transform: translateY(-6px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes ac-modal-in {
-  from { opacity: 0; transform: translateY(14px) scale(.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes ac-backdrop-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.ac-pop-in {
-  transform-origin: top right;
-  animation: ac-pop-in .22s cubic-bezier(.22, .72, .28, 1) both;
-}
-
-/* —— 上拉菜单：从按钮下方浮入（附件来源菜单等） —— */
-@keyframes ac-pop-up-in {
-  from { opacity: 0; transform: translateY(6px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-.ac-pop-up-in {
-  transform-origin: bottom left;
-  animation: ac-pop-up-in .2s cubic-bezier(.22, .72, .28, 1) both;
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(5vw, 4vh) scale(1.12);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ac-pop-up-in {
+  .proj-blob {
     animation: none;
   }
 }
-.ac-modal-in {
-  animation: ac-modal-in .3s cubic-bezier(.22, .72, .28, 1) both;
-}
-.ac-backdrop-in {
-  animation: ac-backdrop-in .25s ease both;
-}
-/* 星空主题里上面那条规则会把弹窗自身的动画也一并禁掉——恢复它 */
-body.proj-cosmic .ac-modal-in {
-  animation: ac-modal-in .3s cubic-bezier(.22, .72, .28, 1) both !important;
+
+/* —— 2. 顶栏：半透明白玻璃，柔和投影代替 1px 下边框 —— */
+.app-topbar {
+  background-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 34px -28px rgba(71, 85, 105, 0.5);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
-/* —— 新手教程小窗的换步动画：内容淡入上浮，同款曲线 ——
-   弹窗内元素被 [role="dialog"] * 的 animation:none 禁掉，星空主题下需同款 !important 恢复 */
-/* 编辑器侧栏（历史版本/权限）滑入 */
-@keyframes ac-sidebar-in {
-  from { opacity: 0; transform: translateX(14px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-.ac-sidebar-in {
-  animation: ac-sidebar-in .2s cubic-bezier(.22, .72, .28, 1) both;
-}
-
-@keyframes ac-step-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.ac-step-in {
-  animation: ac-step-in .25s cubic-bezier(.22, .72, .28, 1) both;
-}
-body.proj-cosmic .ac-step-in {
-  animation: ac-step-in .25s cubic-bezier(.22, .72, .28, 1) both !important;
+/* 右上角用户头像：靛蓝 → 粉的柔光圆 */
+.proj-avatar {
+  background-image:
+    radial-gradient(120% 120% at 28% 18%, rgba(255, 255, 255, 0.35), transparent 52%),
+    linear-gradient(135deg, #818cf8, #6366f1 52%, #ec4899);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 20px -8px rgba(99, 102, 241, 0.55);
 }
 
-/* —— 6. 任务卡：追光 + 3D 微倾斜 —— */
-body.proj-cosmic .proj-card {
+/* —— 3. 项目页右上角导航：与时间线 / 关系图 / 流程图统一成柔光胶囊 —— */
+.proj-nav-link {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  transition:
+    transform 0.3s var(--soft-ease),
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s var(--soft-ease);
+}
+.proj-nav-link:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  box-shadow: 0 16px 30px -18px rgba(99, 102, 241, 0.5);
+  transform: translateY(-2px);
+}
+.proj-nav-link svg {
+  transition: transform 0.3s var(--soft-ease);
+}
+.proj-nav-link:hover svg {
+  transform: scale(1.12);
+}
+
+/* —— 4. 项目看板 —— */
+.proj-column {
+  background-color: #f8fafc;
+  border: 0;
+  border-radius: 1.5rem;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.proj-column.drop {
+  background-color: var(--color-primary-soft);
+  box-shadow:
+    inset 0 0 0 2px rgba(99, 102, 241, 0.35),
+    0 18px 36px -24px rgba(99, 102, 241, 0.4);
+}
+.proj-column.drop .proj-card {
+  opacity: 0.5;
+}
+
+/* 任务卡：白底、大圆角、柔和投影；hover 轻浮起 */
+.proj-card {
   position: relative;
-  transition: transform .18s ease, box-shadow .3s ease;
-  will-change: transform;
+  border-radius: 1.25rem;
+  transition:
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
 }
-body.proj-cosmic .proj-card::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(216, 234, 255, .10), transparent 65%);
-  opacity: 0; transition: opacity .3s; pointer-events: none;
+.proj-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 38px -22px rgba(99, 102, 241, 0.42);
 }
-body.proj-cosmic .proj-card:hover::before { opacity: 1; }
-body.proj-cosmic .proj-card:hover {
-  transform: perspective(700px) translateY(-3px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .6), 0 0 24px -12px rgba(156, 196, 245, .5);
-}
-body.proj-cosmic .proj-card.dragging { opacity: .35; transform: none !important; }
-
-/* —— 7. 看板列：深色玻璃 + drop 发光 —— */
-body.proj-cosmic .proj-column {
-  background: rgba(28, 36, 56, .55);
-  border: 1px solid var(--color-line);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+.proj-card.dragging {
+  opacity: 0.35;
+  transform: none !important;
 }
 
-/* 项目看板：每列最多约 6 张卡，超出在列内滚动；滚动条隐藏，
-   与工作台看板保持同样的「可滚动但不留滚动条」观感。 */
+/* 看板列最多约 6 张卡，超出在列内滚动；滚动条隐藏，与工作台看板一致 */
 @media (min-width: 640px) {
   .proj-board-column {
     max-height: 40rem;
@@ -405,81 +154,147 @@ body.proj-cosmic .proj-column {
     display: none;
   }
 }
-body.proj-cosmic .proj-column.drop {
-  border-color: rgba(156, 196, 245, .85);
-  background: rgba(156, 196, 245, .10);
-  animation: proj-breathe 1.2s ease-in-out infinite;
-}
 
-/* 拖拽悬停：目标列的卡片变淡，暗示将落入 */
-body.proj-cosmic .proj-column.drop .proj-card { opacity: .45; }
-
-/* DragOverlay 的清晰拖拽副本（原卡片已淡化为原地残影） */
-body.proj-cosmic .proj-ghost {
+/* DragOverlay 的拖拽副本：柔光浮起 */
+.proj-ghost {
   pointer-events: none;
   animation: none !important;
   opacity: 1;
   transform: rotate(2deg) scale(1.03);
-  box-shadow: 0 18px 42px -14px rgba(0, 0, 0, .65), 0 0 32px -8px rgba(156, 196, 245, .6);
-}
-@keyframes proj-breathe {
-  0%, 100% { box-shadow: 0 0 18px -8px rgba(156, 196, 245, .4); }
-  50%      { box-shadow: 0 0 30px -6px rgba(156, 196, 245, .65); }
+  box-shadow: 0 24px 48px -20px rgba(99, 102, 241, 0.5);
 }
 
-/* —— 8. 自定义光标：星云箭头（默认）+ 瞄准镜（交互）—— */
-body.proj-cosmic {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.38' stop-color='%23cfe4ff'/%3E%3Cstop offset='1' stop-color='%2324406f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M6 4 L6 21 L11 15.5 L14 22.5 L17.5 20.5 L14 13.5 L20 13.5 Z' fill='url(%23g)' stroke='%238fb9e8' stroke-width='1.1' stroke-linejoin='round'/%3E%3Ccircle cx='9.5' cy='9' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='13.5' cy='17.5' r='0.8' fill='%23cfe4ff'/%3E%3Ccircle cx='8.5' cy='13' r='0.6' fill='%239cc4f5'/%3E%3C/svg%3E") 6 4, auto;
+/* —— 5. 全局动效：300–500ms 的柔和入场 —— */
+@keyframes ac-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-body.proj-cosmic .ac-card,
-body.proj-cosmic a,
-body.proj-cosmic button,
-body.proj-cosmic select,
-body.proj-cosmic input[type="submit"],
-body.proj-cosmic .ac-btn,
-body.proj-cosmic .ac-btn-ghost {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='ring' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.3' stop-color='%23c9a6ff'/%3E%3Cstop offset='0.6' stop-color='%237fb0ff'/%3E%3Cstop offset='0.85' stop-color='%235fe0d8'/%3E%3Cstop offset='1' stop-color='%23ffe9a8'/%3E%3C/linearGradient%3E%3CradialGradient id='glow' cx='0.5' cy='0.5' r='0.5'%3E%3Cstop offset='0' stop-color='%23b48cff' stop-opacity='0.45'/%3E%3Cstop offset='1' stop-color='%236fb7ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23glow)'/%3E%3Cpath d='M16 2 L16 11 M16 21 L16 30 M2 16 L11 16 M21 16 L30 16' stroke='url(%23ring)' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='url(%23ring)' stroke-width='1.1'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%237fb0ff' stroke-width='0.5' opacity='0.55'/%3E%3Cpath d='M3.5 3.5 L6.5 6.5 M28.5 3.5 L25.5 6.5 M3.5 28.5 L6.5 25.5 M28.5 28.5 L25.5 25.5' stroke='%23ffe9a8' stroke-width='0.8' stroke-linecap='round'/%3E%3Cpath d='M16 12.5 L19.5 16 L16 19.5 L12.5 16 Z' fill='url(%23ring)' stroke='%23ffffff' stroke-width='0.7'/%3E%3Ccircle cx='16' cy='16' r='1' fill='%23ffffff'/%3E%3Ccircle cx='28' cy='9' r='0.8' fill='%235fe0d8'/%3E%3Ccircle cx='5' cy='26' r='0.7' fill='%23c9a6ff'/%3E%3C/svg%3E") 13 13, pointer;
+@keyframes ac-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ac-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ac-pop-in {
+  transform-origin: top right;
+  animation: ac-pop-in 0.3s var(--soft-ease) both;
+}
+.ac-modal-in {
+  animation: ac-modal-in 0.35s var(--soft-ease) both;
+}
+.ac-backdrop-in {
+  animation: ac-backdrop-in 0.3s ease both;
 }
 
-
-/* —— 9. 彗星拖尾 canvas —— */
-body.proj-cosmic #proj-comet {
-  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+@keyframes ac-pop-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.ac-pop-up-in {
+  transform-origin: bottom left;
+  animation: ac-pop-up-in 0.3s var(--soft-ease) both;
 }
 
-/* —— 10. 消息页过渡 + 未读红点 —— */
-/* 点进消息页：整块自下而上浮入，与其他页面的分层入场同一节奏 */
-body.proj-cosmic .proj-page-enter {
-  animation: proj-rise .5s cubic-bezier(.22, .72, .28, 1) backwards;
+@keyframes ac-sidebar-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-/* 导航未读角标：出现与数字变化时弹一下（key=unread 重挂载触发） */
+.ac-sidebar-in {
+  animation: ac-sidebar-in 0.3s var(--soft-ease) both;
+}
+
+@keyframes ac-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ac-step-in {
+  animation: ac-step-in 0.35s var(--soft-ease) both;
+}
+
+@keyframes proj-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.proj-page-enter {
+  animation: proj-rise 0.45s var(--soft-ease) backwards;
+}
+
 @keyframes proj-badge-pop {
-  0%   { transform: scale(0); }
-  60%  { transform: scale(1.3); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
-body.proj-cosmic .nav-unread-badge {
-  animation: proj-badge-pop .3s cubic-bezier(.22, .72, .28, 1) backwards;
+.nav-unread-badge {
+  animation: proj-badge-pop 0.35s var(--soft-ease) backwards;
 }
-/* 减弱动态偏好：这两处纯装饰动画直接关掉 */
+
 @media (prefers-reduced-motion: reduce) {
-  body.proj-cosmic .proj-page-enter,
-  body.proj-cosmic .nav-unread-badge {
-    animation: none;
+  .ac-pop-in,
+  .ac-pop-up-in,
+  .ac-modal-in,
+  .ac-backdrop-in,
+  .ac-sidebar-in,
+  .ac-step-in,
+  .proj-page-enter,
+  .nav-unread-badge {
+    animation: none !important;
   }
 }
 
-/* —— 11. 关系图：粘性任务列 —— */
-/* 横向滚动时左侧任务列必须挡住下方内容，故用不透明底；
-   深色主题下若用 --color-canvas 会在玻璃卡片里出现一条纯黑边带，
-   这里改用与卡片同色系的近不透明深蓝。 */
-body.proj-cosmic .graph-sticky {
-  background-color: rgba(14, 19, 34, 0.96);
+/* —— 6. 关系图：粘性任务列 —— */
+.graph-sticky {
+  background-color: var(--color-surface);
 }
 
-/* —— 12. 右侧 AI 助手面板 —— */
-/* 挤压层宽度：面板抽屉与正文 padding 共用同一个变量；默认值放 CSS，
-   首屏/水合前也有正确宽度。桌面端才挤压，手机端抽屉覆盖。 */
+/* —— 7. 右侧 AI 助手 / 消息抽屉 —— */
 .assistant-shell-push {
   --right-panel-width: 570px;
 }
@@ -488,18 +303,13 @@ body.proj-cosmic .graph-sticky {
     padding-right: var(--right-panel-width);
   }
 }
-/* 宇宙主题的 --color-surface 只有 45% 不透明度，铺在页面内容上会透底、字也糊。
-   面板单独压厚，并保留一层模糊让边缘与星空背景过渡。浅色主题用 bg-surface（纯白）。 */
-body.proj-cosmic .assistant-panel {
-  background-color: rgba(14, 19, 34, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-/* 拖动宽度时直接跟手：暂停挤压 padding 的补间，松手后再恢复 */
 html[data-panel-resizing] .assistant-shell-push {
   transition: none !important;
 }
-/* 挤压/滑入都用 transition（不是 animation），这里一并尊重减弱动态偏好 */
+.assistant-panel {
+  will-change: transform, translate;
+  backface-visibility: hidden;
+}
 @media (prefers-reduced-motion: reduce) {
   .assistant-panel,
   .assistant-shell-push {
@@ -507,55 +317,35 @@ html[data-panel-resizing] .assistant-shell-push {
   }
 }
 
-/* —— 13. 附件预览弹窗 —— */
-/* 同第 12 节：宇宙主题的 --color-surface 只有 45% 不透明度，
-   预览弹窗若直接用 bg-surface 会把星空和底下的页面文字透上来。 */
-body.proj-cosmic .ac-file-preview {
-  /* 纯色不透明：预览窗口要读文字，不该透出背后的星空 */
-  background-color: #0e1322;
+/* —— 8. 附件预览弹窗 / 手机端导航：实色白底，避免透字 —— */
+.ac-file-preview {
+  background-color: var(--color-surface);
 }
-
-/* —— 14. 手机端导航菜单 —— */
-/* 同第 12 / 13 节：宇宙主题的 --color-surface 只有 45% 不透明度，
-   菜单浮在正文上方会透出底下的标题和卡片，字也糊。 */
-body.proj-cosmic .mobile-nav-sheet {
-  background-color: rgba(14, 19, 34, 0.97);
+.mobile-nav-sheet {
+  background-color: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 
-/* —— 15. 正文宽度 —— */
-/* 默认 64rem（原 max-w-5xl）。工作台与项目详情声明 .page-wide 时，
-   共享容器放宽到 90rem（1440px），两页内容宽度严格相等；
-   消息、设置等其他页面不受影响。旧浏览器不支持 :has() 时自动保持 64rem。 */
+/* —— 9. 正文宽度：设计稿上限 1200px —— */
 .app-content {
-  max-width: 64rem;
+  max-width: 75rem;
 }
 .app-content:has(.page-wide) {
   max-width: none;
 }
-/* 在线文档编辑器：占满整个正文区，左右不再被 64rem 限宽 */
+/* 在线文档编辑器：占满整个正文区 */
 .app-content:has([data-doc-editor-root]) {
   max-width: none;
 }
 .page-wide {
   width: 100%;
-  max-width: 90rem;
+  max-width: 75rem;
   margin-inline: auto;
 }
 
-/* —— 16. 合成层提示（只影响性能，不改变任何画面）—— */
-/* 右侧抽屉的滑入/滑出只改 transform：提前给它一层合成层，动画一开始就交给合成线程，
-   不用在第一帧临时提升图层（那一下最容易掉帧）。面板里需要浮层的组件都 portal 到
-   body，不会被这层包含块影响。 */
-.assistant-panel {
-  /* Tailwind v4 的 translate-x-* 走独立的 translate 属性，这里两个都提示，
-     抽屉滑入/滑出才稳定交给合成线程 */
-  will-change: transform, translate;
-  backface-visibility: hidden;
-}
-/* 光晕靠 transform 漂移，身上却挂着 95px 的 blur：提示浏览器把滤镜结果留在一层里，
-   漂移时只做合成，不反复重算模糊。 */
-body.proj-cosmic .proj-blob {
-  will-change: transform;
+/* —— 10. 键盘焦点：柔和外环 —— */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-ring);
+  outline-offset: 2px;
 }

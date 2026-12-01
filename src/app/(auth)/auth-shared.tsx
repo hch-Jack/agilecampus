@@ -1,17 +1,13 @@
 "use client";
 
-import { ParticleMorph } from "./particle-morph";
-
-// 登录 / 注册共用的深空背景层：发光粒子矩阵 morph + 遮罩压暗
+// 登录 / 注册共用的柔光背景层：粉紫靛的低饱和光晕
 export function AuthBackground() {
   return (
     <>
       <div className="aurora" />
-      <ParticleMorph />
       <div className="blob b1" />
       <div className="blob b2" />
       <div className="blob b3" />
-      <div className="shade" />
     </>
   );
 }
