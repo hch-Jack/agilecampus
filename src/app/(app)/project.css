@@ -325,12 +325,16 @@
 .assistant-shell-push {
   --right-panel-width: 570px;
 }
+/* 挤压只发生在顶栏下方的正文行：顶栏保持整宽，展开抽屉时完全不动 */
+.app-body {
+  transition: padding-right 0.3s ease-out;
+}
 @media (min-width: 1024px) {
-  .assistant-shell-pushed {
+  .assistant-shell-pushed .app-body {
     padding-right: var(--right-panel-width);
   }
 }
-html[data-panel-resizing] .assistant-shell-push {
+html[data-panel-resizing] .app-body {
   transition: none !important;
 }
 .assistant-panel {
@@ -339,7 +343,7 @@ html[data-panel-resizing] .assistant-shell-push {
 }
 @media (prefers-reduced-motion: reduce) {
   .assistant-panel,
-  .assistant-shell-push {
+  .app-body {
     transition: none !important;
   }
 }

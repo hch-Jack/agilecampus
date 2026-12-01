@@ -21,10 +21,6 @@
     bottom: 6px;
     height: auto;
   }
-  /* 挤压只作用于正文：顶栏保持整宽，导航不会因为抽屉展开被挤成竖排字 */
-  .assistant-shell-pushed .app-topbar {
-    margin-right: calc(-1 * var(--right-panel-width));
-  }
 }
 .assistant-panel > :not([role="separator"]) {
   min-height: 0;

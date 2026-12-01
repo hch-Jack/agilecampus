@@ -158,7 +158,7 @@ export default async function AppLayout({
               </div>
             </header>
             {/* 常驻栏与正文并排；正文居中在 75rem（设计稿 1200px 上限） */}
-            <div className="flex items-stretch">
+            <div className="app-body flex items-stretch">
               <DashboardEditProvider>
                 <AppRail
                   initialLayout={railLayout}
