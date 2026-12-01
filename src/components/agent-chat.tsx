@@ -568,8 +568,8 @@ export function AgentChat({
     pending && lastMessage?.role === "user" && isContinuationText(lastMessage.content);
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-3">
-      <div className="flex shrink-0 items-start justify-between gap-2">
+    <section className="agent-chat flex h-full min-h-0 flex-col gap-3">
+      <div className="agent-chat-head flex shrink-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="font-display text-[15px] font-semibold tracking-tight text-ink">
             {title}
@@ -586,7 +586,7 @@ export function AgentChat({
       <div
         ref={listRef}
         onScroll={handleListScroll}
-        className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-3 [scrollbar-gutter:stable]"
+        className="agent-chat-list min-h-0 flex-1 space-y-3 overflow-y-auto pr-3 [scrollbar-gutter:stable]"
       >
         {messages.map((m, i) => {
           // 「继续处理后续动作」发出去的是写给模型的提示词（原请求复述 + 续做规矩），
@@ -697,12 +697,12 @@ export function AgentChat({
                 </div>
               ) : (
                 <div
-                  className={`rounded-lg p-2.5 text-sm ${
+                  className={`agent-bubble rounded-lg p-2.5 text-sm ${
                     m.localHint
-                      ? "border border-dashed border-primary/40 bg-primary-soft/40"
+                      ? "agent-bubble-hint border border-dashed border-primary/40 bg-primary-soft/40"
                       : m.role === "user"
-                        ? "bg-sunken"
-                        : "bg-primary-soft"
+                        ? "agent-bubble-user bg-sunken"
+                        : "agent-bubble-assistant bg-primary-soft"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -848,7 +848,9 @@ export function AgentChat({
             </div>
           );
         })}
-        {messages.length === 0 && <p className="text-sm text-ink-soft">{emptyHint}</p>}
+        {messages.length === 0 && (
+          <p className="agent-empty text-sm text-ink-soft">{emptyHint}</p>
+        )}
         {/* 续做时上一条已经是带转圈的「正在继续处理后续动作…」，这里不再重复 */}
         {pending && !continuingTurn && (
           <div
@@ -903,7 +905,7 @@ export function AgentChat({
           {uploadError && <p className="text-xs text-high">{uploadError}</p>}
         </div>
       )}
-      <div className="flex shrink-0 gap-2">
+      <div className="agent-composer flex shrink-0 gap-2">
         {/* 上传只开在个人助手：项目助手会话是团队共享的，文件却有主人 */}
         {scope === "personal" && (
           <>
@@ -932,13 +934,13 @@ export function AgentChat({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={placeholder}
-          className="ac-field flex-1 text-sm"
+          className="agent-composer-input ac-field flex-1 text-sm"
           disabled={pending || disabled || uploading}
         />
         <button
           onClick={send}
           disabled={pending || disabled || uploading}
-          className="ac-btn px-3 py-2 text-sm"
+          className="agent-send ac-btn px-3 py-2 text-sm"
         >
           {pending ? "思考中…" : "发送"}
         </button>

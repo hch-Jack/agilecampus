@@ -385,10 +385,10 @@ function GroupBubble({
       <div className={`max-w-[75%] ${m.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
         {!m.mine && <span className="px-1 text-[11px] text-ink-faint">{m.senderName}</span>}
         <div
-          className={`break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+          className={`message-bubble break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
             m.mine
-              ? "rounded-br-sm bg-primary text-white"
-              : "rounded-bl-sm border border-line bg-sunken text-ink"
+              ? "message-bubble-mine rounded-br-sm bg-primary text-white"
+              : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
           } ${highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
         >
           {m.content && <p className="whitespace-pre-wrap">{m.content}</p>}
@@ -1356,8 +1356,8 @@ export function MessagesClient({
   ];
 
   function rowCls(active: boolean) {
-    return `flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-      active ? "bg-primary-soft" : "hover:bg-sunken"
+    return `message-row flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+      active ? "is-active bg-primary-soft" : "hover:bg-sunken"
     }`;
   }
 
@@ -1369,7 +1369,7 @@ export function MessagesClient({
         : "";
 
   const sendForm = (
-    <form onSubmit={handleSend} className="shrink-0 border-t border-line p-3">
+    <form onSubmit={handleSend} className="message-composer shrink-0 border-t border-line p-3">
       {(file || staged) && (
         <p className="mb-2 flex items-center gap-2 rounded-field bg-sunken px-2.5 py-1.5 text-xs text-ink-soft">
           <FileTypeIcon
@@ -1446,7 +1446,11 @@ export function MessagesClient({
   );
 
   return (
-    <div className={variant === "panel" ? "flex min-h-0 flex-1 flex-col" : "proj-page-enter"}>
+    <div
+      className={
+        variant === "panel" ? "flex min-h-0 flex-1 flex-col" : "proj-page-enter messages-page"
+      }
+    >
       {detailRow && (
         <SystemApprovalModal
           approvalId={detailRow.approvalId}
@@ -1517,12 +1521,12 @@ export function MessagesClient({
       <div
         ref={paneGridRef}
         style={{ "--msg-list-width": `${listWidth}px` } as CSSProperties}
-        className={
+        className={`messages-shell relative grid grid-cols-1 overflow-hidden sm:grid-cols-[var(--msg-list-width,280px)_minmax(0,1fr)] ${
           variant === "panel"
             ? // 浮窗里撑满抽屉、不要外框（抽屉自带边框与底色），左栏收窄给聊天区腾地方
-              "relative grid min-h-0 flex-1 grid-cols-1 overflow-hidden sm:grid-cols-[var(--msg-list-width,220px)_minmax(0,1fr)]"
-            : "relative grid h-[72vh] min-h-[480px] grid-cols-1 overflow-hidden rounded-field border border-line bg-surface sm:grid-cols-[var(--msg-list-width,280px)_minmax(0,1fr)]"
-        }
+              "min-h-0 flex-1 sm:grid-cols-[var(--msg-list-width,220px)_minmax(0,1fr)]"
+            : "h-[72vh] min-h-[480px] rounded-field border border-line bg-surface"
+        }`}
       >
         {/* 左栏与聊天区之间的可拖动分界（桌面端） */}
         <div
@@ -1851,10 +1855,10 @@ export function MessagesClient({
                     >
                       <div className={`max-w-[75%] ${dm.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
                         <div
-                          className={`break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+                          className={`message-bubble break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
                             dm.mine
-                              ? "rounded-br-sm bg-primary text-white"
-                              : "rounded-bl-sm border border-line bg-sunken text-ink"
+                              ? "message-bubble-mine rounded-br-sm bg-primary text-white"
+                              : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
                           } ${highlightId === dm.id ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
                         >
                           {dm.content && <p className="whitespace-pre-wrap">{dm.content}</p>}
@@ -2210,7 +2214,7 @@ export function MessagesClient({
               </div>
             </>
           ) : (
-            <div className="grid flex-1 place-items-center text-sm text-ink-faint">
+            <div className="message-empty grid flex-1 place-items-center text-sm text-ink-faint">
               选择左侧会话，或搜索用户名开始聊天
             </div>
           )}

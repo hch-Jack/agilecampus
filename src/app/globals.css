@@ -364,6 +364,113 @@ h1.font-display {
   }
 }
 
+/* —— 轻量交互与入场动画 ——
+   参考 Soft UI showcase：内容上浮淡入、按钮/徽章 hover 轻浮起、按下回缩。 */
+@keyframes soft-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 非 <main> 根（消息页、资源库等）整块浮入 */
+  .app-content > .messages-page,
+  .app-content > div.mx-auto {
+    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
+  }
+  /* 页面主内容逐块上浮：只做首屏/路由切换，不影响后续状态更新 */
+  .app-content > main > * {
+    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
+  }
+  .app-content > main > *:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .app-content > main > *:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .app-content > main > *:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .app-content > main > *:nth-child(5) {
+    animation-delay: 0.16s;
+  }
+  .app-content > main > *:nth-child(6) {
+    animation-delay: 0.2s;
+  }
+  .app-content > main > *:nth-child(7) {
+    animation-delay: 0.24s;
+  }
+  .app-content > main > *:nth-child(n + 8) {
+    animation-delay: 0.28s;
+  }
+
+  /* 工作台卡片按列错开浮入 */
+  .dashboard-grid > .dashboard-widget {
+    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
+  }
+  .dashboard-grid > .dashboard-widget:nth-child(2) {
+    animation-delay: 0.03s;
+  }
+  .dashboard-grid > .dashboard-widget:nth-child(3) {
+    animation-delay: 0.06s;
+  }
+  .dashboard-grid > .dashboard-widget:nth-child(4) {
+    animation-delay: 0.09s;
+  }
+  .dashboard-grid > .dashboard-widget:nth-child(5) {
+    animation-delay: 0.12s;
+  }
+  .dashboard-grid > .dashboard-widget:nth-child(n + 6) {
+    animation-delay: 0.15s;
+  }
+}
+
+/* 徽章 / 胶囊按钮：hover 浮起，按下回缩 */
+a.ac-badge,
+button.ac-badge {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.25s var(--soft-ease),
+    box-shadow 0.25s var(--soft-ease);
+}
+a.ac-badge:hover,
+button.ac-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -12px rgba(99, 102, 241, 0.45);
+}
+button.ac-badge:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+/* 原生按钮也统一缓动，避免 hover 时颜色硬切 */
+button:not(:disabled) {
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s var(--soft-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-content > .messages-page,
+  .app-content > div.mx-auto,
+  .app-content > main > *,
+  .dashboard-grid > .dashboard-widget {
+    animation: none !important;
+  }
+  a.ac-badge:hover,
+  button.ac-badge:hover {
+    transform: none;
+  }
+}
+
 /* 卡片内的滚动区域：隐藏滚动条，滚轮 / 触控板仍可滚动 */
 .ac-scroll-hidden {
   scrollbar-width: none;

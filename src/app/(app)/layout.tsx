@@ -25,6 +25,7 @@ import { MobileNav } from "./mobile-nav";
 import { TzSync } from "./tz-sync";
 import { UserMenu } from "./user-menu";
 import "./project.css";
+import "./panels.css";
 
 export default async function AppLayout({
   children,

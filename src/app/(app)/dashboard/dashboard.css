@@ -20,6 +20,15 @@
   min-width: 0;
   min-height: 0;
   position: relative;
+  /* 柔光阴影必须挂在**外层**：宽屏下本元素有 content-visibility:auto，
+     它会给后代加绘制包含（paint containment），把内层 ac-card 的圆角阴影
+     裁成外层的方框——圆角处就露出一块深色直角。外套自身不随后代被裁。 */
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-widget > .dashboard-widget-inner {
+  box-shadow: none;
 }
 
 /* 宽屏网格里，屏幕外的卡片跳过渲染：抽屉挤压正文、常驻栏开合都会让整页宽度在
@@ -868,12 +877,13 @@ html[data-dashboard-freezing] .app-content {
 .dashboard-widget-active {
   z-index: 5;
   will-change: transform;
+  /* 阴影挂外层（内层的会被 content-visibility 裁成方角） */
+  box-shadow: 0 24px 48px -20px rgba(99, 102, 241, 0.42);
 }
 
 .dashboard-widget-active .dashboard-widget-inner {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
-  box-shadow: 0 24px 48px -20px rgba(99, 102, 241, 0.42);
 }
 
 /* 覆盖内容区的拖拽层：挡点击，但不挡移除按钮与缩放手柄 */
@@ -1054,10 +1064,15 @@ body.proj-cosmic .workbench-card.is-overdue.proj-ghost {
 
 /* 待办审批卡还有未处理申请：整卡暖橙底 + 橙边，和「逾期」同一套橙色语义。
    宇宙主题的 `body.proj-cosmic .ac-card` 会压回深蓝玻璃，需要更高层级覆盖。 */
+.dashboard-widget-alert {
+  box-shadow:
+    0 0 0 1px var(--dw-overdue-line),
+    0 18px 36px -22px rgba(239, 68, 68, 0.25);
+}
 .dashboard-widget-alert .dashboard-widget-inner {
-  border-color: var(--dw-overdue-line);
+  border-color: transparent;
   background-color: var(--dw-overdue-soft);
-  box-shadow: inset 0 0 0 1px var(--dw-overdue-line);
+  box-shadow: none;
 }
 body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   border-color: var(--dw-overdue-line);
@@ -1606,4 +1621,154 @@ body.proj-cosmic .schedule-day-modal {
   background-color: var(--color-primary-soft);
   transform: translateY(-2px);
   box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.45);
+}
+
+/* ============================================================
+   日程表 · 柔和界面风（Soft UI）
+   内层区块改成雾灰圆角块，月历格子改成独立白色小卡，
+   去掉 1px 网格线与硬边框，动效跟随全站 300ms 曲线。
+   ============================================================ */
+.dw-schedule {
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.dw-schedule-toggle {
+  border: 0;
+  background: var(--color-canvas);
+  padding: 0 12px;
+  line-height: 22px;
+  color: var(--color-ink-soft);
+  box-shadow: 0 6px 16px -14px rgba(100, 116, 139, 0.45);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-schedule-toggle:hover {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -16px rgba(99, 102, 241, 0.45);
+}
+.dw-schedule-toggle[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(99, 102, 241, 0.55);
+}
+.dw-schedule-toggle[aria-pressed="true"]:hover {
+  background: var(--color-primary-hover);
+  color: #fff;
+}
+
+/* 甘特 / 任务池 / 月历：内层不再叠一张白色 ac-card，改成雾灰圆角区块 */
+.dw-schedule-gantt,
+.dw-cal-pool,
+.dw-cal-grid,
+.dw-unscheduled {
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-canvas) 72%, var(--color-surface));
+  box-shadow: none;
+}
+
+.dw-gantt-head {
+  border-bottom-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dw-schedule-gantt .border-b {
+  border-bottom-color: color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+.dw-schedule-gantt li {
+  border-radius: 0.75rem;
+  transition: background-color 0.25s ease;
+}
+.dw-schedule-gantt li:hover {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+}
+.dw-schedule-gantt span.dw-micro.rounded {
+  border-radius: 0.5rem;
+  box-shadow: 0 3px 8px -3px rgba(15, 23, 42, 0.28);
+}
+
+/* 月历：格子之间留白，每个日期是一张白色小卡 */
+.dw-cal-grid {
+  padding: 12px;
+}
+.dw-cal-grid > .grid-cols-7 {
+  gap: 4px;
+}
+.dw-cal-day {
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  box-shadow: 0 6px 14px -12px rgba(100, 116, 139, 0.45);
+  transition:
+    transform 0.25s var(--soft-ease),
+    box-shadow 0.25s var(--soft-ease),
+    background-color 0.25s ease;
+}
+.dw-cal-day:hover {
+  background: var(--color-surface);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -14px rgba(99, 102, 241, 0.42);
+}
+.dw-cal-day.text-ink-faint {
+  background: transparent;
+  box-shadow: none;
+}
+.dw-cal-day.border-primary {
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+}
+.dw-cal-day .dw-micro.rounded {
+  border-radius: 0.4375rem;
+  padding: 1px 5px;
+}
+
+/* 任务池 */
+.dw-cal-pool {
+  padding: 12px;
+}
+.dw-cal-pool-item {
+  border-radius: 0.75rem;
+  transition:
+    transform 0.25s var(--soft-ease),
+    background-color 0.25s ease,
+    box-shadow 0.25s var(--soft-ease);
+}
+.dw-cal-pool-item:hover {
+  transform: translateX(1px);
+  box-shadow: 0 8px 16px -14px rgba(99, 102, 241, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-schedule-toggle,
+  .dw-cal-day,
+  .dw-cal-pool-item,
+  .dw-schedule-gantt li {
+    transition: none !important;
+  }
+}
+
+/* 日程表内的滚动条：去掉系统箭头，拇指改成低饱和靛蓝 */
+.dw-cal-scroll,
+.dw-schedule-gantt,
+.dw-cal-pool-list,
+.dw-unscheduled {
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 30%, transparent) transparent;
+}
+.dw-cal-scroll::-webkit-scrollbar-button,
+.dw-schedule-gantt::-webkit-scrollbar-button,
+.dw-cal-pool-list::-webkit-scrollbar-button,
+.dw-unscheduled::-webkit-scrollbar-button {
+  display: none;
+}
+.dw-cal-scroll::-webkit-scrollbar-thumb,
+.dw-schedule-gantt::-webkit-scrollbar-thumb,
+.dw-cal-pool-list::-webkit-scrollbar-thumb,
+.dw-unscheduled::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
