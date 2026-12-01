@@ -142,6 +142,16 @@
     transform 0.3s var(--soft-ease),
     box-shadow 0.3s var(--soft-ease);
 }
+.proj-task-card {
+  padding: 14px;
+}
+.proj-task-card .proj-task-meta {
+  line-height: 1.5;
+}
+.proj-task-card .ac-badge {
+  font-size: 0.6875rem;
+  padding: 0.08rem 0.5rem;
+}
 .proj-card:hover {
   /* 与工作台任务卡同一套：跟随指针轻微 3D 倾斜 + 上浮 */
   transform: perspective(700px) translateY(-3px)

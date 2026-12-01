@@ -37,7 +37,13 @@ import type {
   GroupMessageView,
   UnifiedConversation,
 } from "@/lib/group-chat";
-import { dateIn, formatClockTime, formatShortDateTime, todayIn } from "@/lib/time";
+import {
+  dateIn,
+  formatClockTime,
+  formatDateShort,
+  formatShortDateTime,
+  todayIn,
+} from "@/lib/time";
 import {
   createGroupAction,
   dissolveGroupAction,
@@ -77,6 +83,27 @@ function fmtTime(tz: string, iso: string): string {
   const d = new Date(iso);
   if (dateIn(tz, d) === todayIn(tz)) return formatClockTime(tz, d);
   return formatShortDateTime(tz, d);
+}
+
+/**
+ * 会话列表右上角的时间：今天只显示时刻，昨天/前天用相对词，再往前只保留月日。
+ * 列表很窄，完整「M/D HH:mm」会把名字挤掉。
+ */
+function fmtListTime(tz: string, iso: string): string {
+  const d = new Date(iso);
+  const day = dateIn(tz, d);
+  if (day === todayIn(tz)) return formatClockTime(tz, d);
+
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (day === todayIn(tz, yesterday)) return "昨天";
+
+  const beforeYesterday = new Date(now);
+  beforeYesterday.setDate(beforeYesterday.getDate() - 2);
+  if (day === todayIn(tz, beforeYesterday)) return "前天";
+
+  return formatDateShort(tz, d);
 }
 
 type ChatMessage = DmMessageView | GroupMessageView;
@@ -220,14 +247,14 @@ function AttachmentLink({
         </button>
       )}
       <div
-        className={`flex items-center gap-1.5 rounded-field px-2 py-1.5 text-xs ${
+        className={`flex min-w-0 max-w-full items-center gap-1.5 rounded-field px-2 py-1.5 text-xs ${
           kind === "image" ? "mt-1" : ""
         } ${mine ? "bg-primary-hover text-white" : "bg-surface text-primary"}`}
       >
         <button
           type="button"
           onClick={() => setPreviewing(true)}
-          className="flex min-w-0 items-center gap-1.5 text-left hover:underline"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:underline"
           title="在线预览"
         >
           <FileTypeIcon
@@ -235,7 +262,7 @@ function AttachmentLink({
             mimeType={att.mimeType}
             className="h-4 w-4 shrink-0"
           />
-          <span className="max-w-48 truncate">{att.filename}</span>
+          <span className="min-w-0 truncate">{att.filename}</span>
         </button>
         <span className={mine ? "text-white/70" : "text-ink-faint"}>{fmtSize(att.size)}</span>
         <a
@@ -380,12 +407,12 @@ function GroupBubble({
   return (
     <div
       data-message-id={m.id}
-      className={`flex scroll-mt-4 ${m.mine ? "justify-end" : "justify-start"}`}
+      className={`flex min-w-0 scroll-mt-4 ${m.mine ? "justify-end" : "justify-start"}`}
     >
-      <div className={`max-w-[75%] ${m.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
+      <div className={`min-w-0 max-w-[75%] ${m.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
         {!m.mine && <span className="px-1 text-[11px] text-ink-faint">{m.senderName}</span>}
         <div
-          className={`message-bubble break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+          className={`message-bubble min-w-0 max-w-full break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
             m.mine
               ? "message-bubble-mine rounded-br-sm bg-primary text-white"
               : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
@@ -1520,6 +1547,7 @@ export function MessagesClient({
       )}
       <div
         ref={paneGridRef}
+        data-selection={selection ? "1" : "0"}
         style={{ "--msg-list-width": `${listWidth}px` } as CSSProperties}
         className={`messages-shell relative grid grid-cols-1 overflow-hidden sm:grid-cols-[var(--msg-list-width,280px)_minmax(0,1fr)] ${
           variant === "panel"
@@ -1730,7 +1758,7 @@ export function MessagesClient({
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     {systemMsgs[0] && (
                       <span className="text-[11px] text-ink-faint">
-                        {fmtTime(timeZone, systemMsgs[0].createdAt.toISOString())}
+                        {fmtListTime(timeZone, systemMsgs[0].createdAt.toISOString())}
                       </span>
                     )}
                     {systemMsgs.some((m) => !m.readAt) && (
@@ -1762,7 +1790,7 @@ export function MessagesClient({
                         <span className="flex shrink-0 flex-col items-end gap-1">
                           {c.lastAt && (
                             <span className="whitespace-nowrap text-[11px] text-ink-faint">
-                              {fmtTime(timeZone, c.lastAt)}
+                              {fmtListTime(timeZone, c.lastAt)}
                             </span>
                           )}
                           {c.unread > 0 && <UnreadBadge count={c.unread} />}
@@ -1790,7 +1818,7 @@ export function MessagesClient({
                         <span className="flex shrink-0 flex-col items-end gap-1">
                           {c.lastAt && (
                             <span className="whitespace-nowrap text-[11px] text-ink-faint">
-                              {fmtTime(timeZone, c.lastAt)}
+                              {fmtListTime(timeZone, c.lastAt)}
                             </span>
                           )}
                           {c.unread > 0 && <UnreadBadge count={c.unread} />}
@@ -1818,7 +1846,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -1831,7 +1859,9 @@ export function MessagesClient({
                   {peer.name}
                 </span>
                 <IdentityBadge identity={peer.identity} className="shrink-0" />
-                <span className="ml-auto shrink-0 text-xs text-ink-faint">消息自动留存</span>
+                <span className="chat-head-hint ml-auto shrink-0 text-xs text-ink-faint">
+                  消息自动留存
+                </span>
               </header>
 
 
@@ -1851,11 +1881,11 @@ export function MessagesClient({
                     <div
                       key={dm.id}
                       data-message-id={dm.id}
-                      className={`flex scroll-mt-4 ${dm.mine ? "justify-end" : "justify-start"}`}
+                      className={`flex min-w-0 scroll-mt-4 ${dm.mine ? "justify-end" : "justify-start"}`}
                     >
                       <div className={`max-w-[75%] ${dm.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
                         <div
-                          className={`message-bubble break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+                          className={`message-bubble min-w-0 max-w-full break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
                             dm.mine
                               ? "message-bubble-mine rounded-br-sm bg-primary text-white"
                               : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
@@ -1882,7 +1912,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -1896,7 +1926,9 @@ export function MessagesClient({
                 </span>
                 {group && (
                   <>
-                    <span className="shrink-0 text-xs text-ink-faint">{group.memberCount} 人</span>
+                    <span className="chat-head-hint shrink-0 text-xs text-ink-faint">
+                      {group.memberCount} 人
+                    </span>
                     {/* 群管理（邀请/踢人/退群/解散）入口：给个明确的按键，别让人靠猜「N 人」找入口 */}
                     <button
                       type="button"
@@ -2179,7 +2211,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -2190,8 +2222,10 @@ export function MessagesClient({
                 >
                   🔔
                 </span>
-                <span className="text-sm font-semibold text-ink">系统消息</span>
-                <span className="ml-auto text-xs text-ink-faint">审批申请与结果</span>
+                <span className="min-w-0 truncate text-sm font-semibold text-ink">系统消息</span>
+                <span className="chat-head-hint ml-auto text-xs text-ink-faint">
+                  审批申请与结果
+                </span>
               </header>
 
               {/* 系统消息只是通知流：没有输入框，审批人可直接通过/拒绝并填写拒绝原因 */}
@@ -2199,7 +2233,7 @@ export function MessagesClient({
                 {systemMsgs.length === 0 ? (
                   <p className="pt-8 text-center text-xs text-ink-faint">暂无系统消息</p>
                 ) : (
-                  <ul className="divide-y divide-line">
+                  <ul className="system-msg-list divide-y divide-line">
                     {systemMsgs.map((m) => (
                       <SystemMessageItem
                         key={m.id}

@@ -44,7 +44,7 @@ export default async function ContributorsPage({
           <h1 className="font-display text-2xl font-semibold text-ink">贡献度</h1>
           <p className="mt-0.5 truncate text-sm text-ink-faint">{projectName}</p>
         </div>
-        <Link href={`/projects/${projectId}`} className="ac-btn-ghost whitespace-nowrap">
+        <Link href={`/projects/${projectId}`} className="back-link">
           ← 返回项目
         </Link>
       </div>

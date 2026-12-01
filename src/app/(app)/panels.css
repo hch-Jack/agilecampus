@@ -14,6 +14,18 @@
   box-shadow: -24px 0 64px -36px rgba(51, 65, 85, 0.34);
   overflow: hidden;
 }
+/* 桌面端从顶栏下方开始，留一条呼吸缝：抽屉的圆角不会被顶栏底边压成直角 */
+@media (min-width: 1024px) {
+  .assistant-panel {
+    top: calc(var(--app-topbar-h, 4rem) + 6px);
+    bottom: 6px;
+    height: auto;
+  }
+  /* 挤压只作用于正文：顶栏保持整宽，导航不会因为抽屉展开被挤成竖排字 */
+  .assistant-shell-pushed .app-topbar {
+    margin-right: calc(-1 * var(--right-panel-width));
+  }
+}
 .assistant-panel > :not([role="separator"]) {
   min-height: 0;
   border-radius: 1.25rem;
@@ -120,24 +132,29 @@
   letter-spacing: -0.01em;
 }
 .agent-chat-list {
-  padding: 2px 2px 4px;
+  /* 右侧留出气泡阴影的空间，否则滚动容器的 overflow 会把光影切直 */
+  padding: 2px 12px 6px 2px;
 }
 .agent-bubble {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 1.25rem;
   padding: 14px 16px;
+  overflow-wrap: anywhere;
   animation: soft-msg-in 0.3s var(--soft-ease) backwards;
 }
 .agent-bubble-assistant {
   border: 0;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  /* 面板本身是白底：助手气泡用雾灰底区分，不再靠可能被裁切的阴影 */
+  background: var(--color-canvas);
+  box-shadow: none;
   border-bottom-left-radius: 0.5rem;
 }
 .agent-bubble-user {
   border: 0;
   background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
   color: #fff;
-  box-shadow: 0 12px 26px -16px rgba(99, 102, 241, 0.6);
+  box-shadow: 0 12px 26px -18px rgba(99, 102, 241, 0.55);
   border-bottom-right-radius: 0.5rem;
 }
 .agent-bubble-user :is(.text-ink-faint, .text-ink-soft) {
@@ -196,8 +213,60 @@
 
 /* —— 消息：抽屉与整页共用 —— */
 .messages-shell {
+  min-width: 0;
   border: 0;
   background: var(--color-surface);
+}
+.messages-shell > aside,
+.messages-shell > section,
+.messages-shell > section > div {
+  min-width: 0;
+}
+/* 消息抽屉按自身宽度切换单栏：窄到放不下两栏时，选中会话后列表让位给聊天区 */
+.messages-content {
+  container: messages / inline-size;
+}
+.back-circle.chat-back {
+  display: none;
+}
+@media (max-width: 639.98px) {
+  .back-circle.chat-back {
+    display: grid;
+  }
+}
+@container messages (max-width: 500px) {
+  .assistant-panel .messages-shell {
+    grid-template-columns: 1fr;
+  }
+  .assistant-panel .messages-shell[data-selection="1"] > aside {
+    display: none;
+  }
+  .assistant-panel .messages-shell[data-selection="0"] > section {
+    display: none;
+  }
+  .assistant-panel .messages-shell .chat-back {
+    display: grid;
+  }
+}
+/* 聊天区按自身宽度响应：窄的时候收起次要说明，标题只截断不与右侧文字重叠 */
+.messages-shell > section {
+  container-type: inline-size;
+}
+.messages-shell > section > header {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.messages-shell > section > header > * {
+  min-width: 0;
+}
+@container (max-width: 300px) {
+  .chat-head-hint {
+    display: none;
+  }
+}
+.messages-shell .overflow-y-auto {
+  overflow-x: hidden;
 }
 .messages-page .messages-shell {
   border-radius: 1.5rem;
@@ -223,41 +292,86 @@
   /* 按钮的 width:auto 是 shrink-to-fit，会按内容撑破窄左栏；显式扣掉两侧外边距 */
   width: calc(100% - 16px);
   margin: 2px 8px;
+  /* 头像左移一点、与文字间距收紧，把宽度留给名字 */
+  padding-left: 8px !important;
+  padding-right: 10px !important;
+  gap: 10px !important;
   border-radius: 0.875rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.45);
   transition:
     background-color 0.3s ease,
     box-shadow 0.3s ease,
     transform 0.3s var(--soft-ease);
 }
 .message-row:hover {
+  background: var(--color-surface);
   transform: translateX(2px);
   box-shadow: 0 10px 22px -18px rgba(99, 102, 241, 0.45);
 }
 .message-row.is-active {
+  background: var(--color-primary-soft);
   box-shadow: 0 10px 22px -18px rgba(99, 102, 241, 0.55);
 }
+.back-circle {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.back-circle:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.back-circle:active {
+  transform: scale(0.94);
+}
 .message-bubble {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 1.25rem;
   padding: 9px 14px;
+  overflow-wrap: anywhere;
   animation: soft-msg-in 0.3s var(--soft-ease) backwards;
 }
 .message-bubble-mine {
   border: 0;
   background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
   color: #fff;
-  box-shadow: 0 12px 26px -16px rgba(99, 102, 241, 0.6);
+  box-shadow: 0 12px 26px -18px rgba(99, 102, 241, 0.55);
   border-bottom-right-radius: 0.5rem;
 }
 .message-bubble-other {
   border: 0;
-  background: var(--color-surface);
+  /* 聊天区是白底，对方气泡用雾灰底，避免白色叠白色看不出气泡边界 */
+  background: var(--color-canvas);
   color: var(--color-ink);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   border-bottom-left-radius: 0.5rem;
 }
 .message-composer {
   border-top: 0;
   background: var(--color-surface);
+}
+/* 系统消息：右侧通知流也改成一张张柔光小卡 */
+.system-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.system-msg-list > li {
+  border: 0 !important;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 12px 14px;
+  box-shadow: 0 10px 24px -20px rgba(100, 116, 139, 0.55);
 }
 .message-empty {
   margin: 14px;

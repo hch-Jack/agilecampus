@@ -35,7 +35,7 @@ export default async function RelationshipGraphPage({
     <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
       <header className="space-y-1">
         <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <Link href={`/projects/${projectId}`} className="ac-hit hover:text-primary">
+          <Link href={`/projects/${projectId}`} className="back-link">
             ← 返回项目
           </Link>
           <Link href={`/projects/${projectId}/timeline`} className="ac-hit hover:text-primary">

@@ -448,7 +448,7 @@ export function LibraryBrowser({
         {view.folder && (
           <button
             type="button"
-            className="ac-btn-ghost shrink-0 px-2.5 py-1 text-xs"
+            className="back-link library-back shrink-0"
             onClick={goUp}
             title="返回上一级文件夹"
           >
@@ -608,7 +608,10 @@ export function LibraryBrowser({
           : ""}
       </p>
 
-      <div className="library-list ac-card overflow-hidden p-0">
+      <div
+        key={`${view.folder?.id ?? "root"}|${view.searching ? view.query.q : ""}`}
+        className="library-list library-list-enter ac-card overflow-hidden p-0"
+      >
         <div
           className={`library-list-head hidden gap-2 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-faint sm:grid ${ROW_GRID}`}
         >

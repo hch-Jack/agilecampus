@@ -71,18 +71,49 @@
   background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface)) !important;
 }
 
-/* 图标块：文件夹用主色淡底，文件用雾灰底 */
+/* 图标不再套外圈：直接放大，所有行同一尺寸，看起来更均匀 */
 .library-row > div:first-child > svg {
-  width: 18px;
-  height: 18px;
-  padding: 6px;
-  box-sizing: content-box;
-  border-radius: 0.75rem;
-  background: var(--color-canvas);
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
+  flex: none;
 }
-.library-row-folder > div:first-child > svg {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+
+/* 打开文件夹 / 返回上一级：列表整体上浮，行依次跟上 */
+.library-list-enter .library-row {
+  animation: library-row-in 0.36s var(--soft-ease) backwards;
+}
+.library-list-enter .library-row:nth-child(2) {
+  animation-delay: 0.025s;
+}
+.library-list-enter .library-row:nth-child(3) {
+  animation-delay: 0.05s;
+}
+.library-list-enter .library-row:nth-child(4) {
+  animation-delay: 0.075s;
+}
+.library-list-enter .library-row:nth-child(5) {
+  animation-delay: 0.1s;
+}
+.library-list-enter .library-row:nth-child(n + 6) {
+  animation-delay: 0.125s;
+}
+@keyframes library-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.back-link.library-back {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 /* 行内动作：从「下划线文字」改成柔和小胶囊 */
@@ -124,5 +155,8 @@
   }
   .library-row:hover {
     transform: none;
+  }
+  .library-list-enter .library-row {
+    animation: none !important;
   }
 }

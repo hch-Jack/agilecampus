@@ -471,6 +471,39 @@ button:not(:disabled) {
   }
 }
 
+/* 返回键：统一成柔光胶囊，不再是一行灰色小字 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+  box-shadow: 0 8px 20px -14px rgba(100, 116, 139, 0.5);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.back-link:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.45);
+}
+.back-link:active {
+  transform: translateY(0) scale(0.97);
+}
+.back-link:focus-visible {
+  outline: 2px solid var(--color-primary-ring);
+  outline-offset: 2px;
+}
+
 /* 卡片内的滚动区域：隐藏滚动条，滚轮 / 触控板仍可滚动 */
 .ac-scroll-hidden {
   scrollbar-width: none;

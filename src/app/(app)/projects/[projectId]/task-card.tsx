@@ -85,7 +85,7 @@ export function TaskCard({
         e.currentTarget.style.setProperty("--rx", "0deg");
         e.currentTarget.style.setProperty("--ry", "0deg");
       }}
-      className={`ac-card proj-card relative p-3 text-sm transition ${
+      className={`proj-task-card ac-card proj-card relative p-3 text-sm transition ${
         isDragging ? "dragging" : ""
       }`}
     >
@@ -94,22 +94,31 @@ export function TaskCard({
         {...attributes}
         className={canWrite ? "cursor-grab" : ""}
       >
-        <Link
-          href={`/projects/${projectId}/tasks/${task.id}`}
-          onClick={(e) => {
-            if (suppressClickRef.current) {
-              e.preventDefault();
-              suppressClickRef.current = false;
-            }
-          }}
-          // card-link 把可点区域铺满整张卡；可拖拽时保留抓手光标
-          className={`card-link font-medium text-ink hover:text-primary ${
-            canWrite ? "cursor-grab" : "cursor-pointer"
-          }`}
-        >
-          {task.title}
-        </Link>
-        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            href={`/projects/${projectId}/tasks/${task.id}`}
+            onClick={(e) => {
+              if (suppressClickRef.current) {
+                e.preventDefault();
+                suppressClickRef.current = false;
+              }
+            }}
+            // card-link 把可点区域铺满整张卡；可拖拽时保留抓手光标
+            className={`card-link min-w-0 flex-1 font-medium text-ink hover:text-primary ${
+              canWrite ? "cursor-grab" : "cursor-pointer"
+            }`}
+          >
+            {task.title}
+          </Link>
+          <span
+            className={`ac-badge shrink-0 ${
+              PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"
+            }`}
+          >
+            {PRIORITY_TEXT[task.priority] ?? task.priority}
+          </span>
+        </div>
+        <p className="proj-task-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
           <span>{task.assigneeName ?? "未分配"}</span>
           {(task.startDate || task.dueDate) && (
             <span>· {task.startDate ?? "…"}→{task.dueDate ?? "…"}</span>
@@ -117,9 +126,6 @@ export function TaskCard({
           {task.pendingApproval && (
             <span className="ac-badge bg-medium-soft text-medium">待审批</span>
           )}
-          <span className={`ac-badge ${PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"}`}>
-            {PRIORITY_TEXT[task.priority] ?? task.priority}
-          </span>
         </p>
         {task.labels.length > 0 && (
           <p className="mt-1 flex flex-wrap items-center gap-1">
