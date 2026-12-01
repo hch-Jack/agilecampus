@@ -1,0 +1,128 @@
+/* ============================================================
+   资源库 · 柔和界面风（Soft UI）
+   工具栏与操作日志是白色柔光卡；文件/文件夹列表改成一张张独立小卡，
+   去掉表格分隔线与硬边框。
+   ============================================================ */
+
+.library-browser {
+  --library-row-radius: 1.125rem;
+}
+
+.library-toolbar {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  padding: 12px;
+}
+.library-toolbar label,
+.library-toolbar span {
+  white-space: nowrap;
+}
+.library-row [class*="pointer-events-auto"] {
+  gap: 4px;
+}
+
+/* 列表容器本身透明：卡片感来自每一行，而不是一个被 overflow 裁掉阴影的大框 */
+.library-list {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.library-list-head {
+  margin: 0;
+  padding: 6px 18px !important;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-faint);
+}
+
+.library-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.library-list-body > li {
+  border: 0 !important;
+}
+
+.library-row {
+  align-items: center;
+  margin: 0;
+  padding: 14px 18px !important;
+  border-radius: var(--library-row-radius);
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease),
+    background-color 0.3s ease;
+}
+.library-row:hover {
+  transform: translateY(-2px);
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-card-hover);
+}
+.library-row-folder {
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface)) !important;
+}
+
+/* 图标块：文件夹用主色淡底，文件用雾灰底 */
+.library-row > div:first-child > svg {
+  width: 18px;
+  height: 18px;
+  padding: 6px;
+  box-sizing: content-box;
+  border-radius: 0.75rem;
+  background: var(--color-canvas);
+}
+.library-row-folder > div:first-child > svg {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* 行内动作：从「下划线文字」改成柔和小胶囊 */
+.library-row [class*="pointer-events-auto"] :is(a, button) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 4px 9px;
+  font-size: 11px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s var(--soft-ease),
+    box-shadow 0.25s var(--soft-ease);
+}
+.library-row [class*="pointer-events-auto"] :is(a, button):hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -10px rgba(99, 102, 241, 0.45);
+}
+.library-row [class*="pointer-events-auto"] .text-high:hover {
+  background: var(--color-high-soft);
+  color: var(--color-high);
+}
+
+.library-ops {
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-row,
+  .library-row [class*="pointer-events-auto"] :is(a, button) {
+    transition: none !important;
+  }
+  .library-row:hover {
+    transform: none;
+  }
+}

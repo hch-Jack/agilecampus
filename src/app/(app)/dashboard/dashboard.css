@@ -1772,3 +1772,17 @@ body.proj-cosmic .schedule-day-modal {
 .dw-unscheduled::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
+
+/* 工作台/常驻栏卡片内的紧凑按钮：外层卡片有 overflow 裁切，
+   按钮自带的大半径柔光会在卡片边角被切成直角。卡片内改用扁平按钮，
+   靠底色与圆角表达层级；hover 只做轻微位移，不再画可能被裁掉的阴影。 */
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost) {
+  box-shadow: none;
+}
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost):hover:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost):active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}

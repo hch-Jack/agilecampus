@@ -9,6 +9,7 @@ import { detectEditableFormat } from "@/lib/documents/format";
 import { formatShortDateTime } from "@/lib/time";
 import { MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from "@/lib/file-limits";
 import { uploadFileRaw } from "@/lib/upload-client";
+import "./library.css";
 import {
   LIBRARY_FILE_TYPE_LABELS,
   LIBRARY_FILE_TYPES,
@@ -75,7 +76,7 @@ const SORT_LABELS: Record<LibrarySortField, string> = {
 // 会把前面的固定列推得左右错位（表头也和行对不上）。统一固定末列宽，
 // 表头与所有行共用同一套轨道，修改时间 / 类型 / 大小严格竖向对齐。
 const ROW_GRID =
-  "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_9.5rem_7rem_6.5rem_12rem]";
+  "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_9.5rem_7rem_6.5rem_15rem]";
 
 /** 小窗口外壳：点击遮罩取消（busy 时由调用方拦住） */
 function Dialog({
@@ -442,7 +443,7 @@ export function LibraryBrowser({
   const folderCount = view.folders.length;
 
   return (
-    <div className="space-y-4">
+    <div className="library-browser space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {view.folder && (
           <button
@@ -518,7 +519,7 @@ export function LibraryBrowser({
       {error && <p className="text-sm text-high">{error}</p>}
 
       {/* Windows 资源管理器式工具栏：类型在左、搜索居中、排序与升降序成组靠右 */}
-      <div className="ac-card flex flex-wrap items-center gap-2 p-2.5">
+      <div className="library-toolbar ac-card flex flex-wrap items-center gap-2 p-2.5">
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
           文件类型
           <select
@@ -607,9 +608,9 @@ export function LibraryBrowser({
           : ""}
       </p>
 
-      <div className="ac-card overflow-hidden p-0">
+      <div className="library-list ac-card overflow-hidden p-0">
         <div
-          className={`hidden gap-2 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-faint sm:grid ${ROW_GRID}`}
+          className={`library-list-head hidden gap-2 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-faint sm:grid ${ROW_GRID}`}
         >
           <span>名称</span>
           <span>修改时间</span>
@@ -627,11 +628,11 @@ export function LibraryBrowser({
                 : "团队资源库还没有文件。团队成员上传的任务附件会自动汇总到这里。"}
           </p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="library-list-body divide-y divide-line">
             {view.folders.map((folder) => (
               <li
                 key={folder.id}
-                className={`group relative grid items-start gap-1 px-3 py-2 hover:bg-sunken sm:gap-2 ${ROW_GRID}`}
+                className={`library-row library-row-folder group relative grid items-start gap-1 px-3 py-2 hover:bg-sunken sm:gap-2 ${ROW_GRID}`}
               >
                 <div className="flex min-w-0 items-start gap-2">
                   <FolderIcon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -690,7 +691,7 @@ export function LibraryBrowser({
               return (
                 <li
                   key={item.id}
-                  className={`group relative grid items-start gap-1 px-3 py-2 hover:bg-sunken sm:gap-2 ${ROW_GRID}`}
+                  className={`library-row library-row-file group relative grid items-start gap-1 px-3 py-2 hover:bg-sunken sm:gap-2 ${ROW_GRID}`}
                 >
                   <div className="flex min-w-0 items-start gap-2">
                     <FileTypeIcon
@@ -788,12 +789,12 @@ export function LibraryBrowser({
         )}
       </div>
 
-      <section className="ac-card overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+      <section className="library-ops ac-card overflow-hidden p-0">
+        <div className="flex items-center justify-between px-4 py-2.5">
           <h2 className="text-sm font-semibold text-ink">操作日志</h2>
           <span className="text-xs text-ink-faint">{operations.length} 条</span>
         </div>
-        <div className="h-48 overflow-y-auto overscroll-contain px-4 py-2.5">
+        <div className="max-h-48 min-h-24 overflow-y-auto overscroll-contain px-4 py-2.5">
           <ul className="space-y-1.5 pr-1">
             {operations.map((op) => (
               <li key={op.id} className="text-xs text-ink-soft">

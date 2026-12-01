@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDraggable } from "@dnd-kit/core";
 import { LABEL_COLOR_CLASS } from "@/lib/board-columns";
-import { PRIORITY_BADGE } from "@/lib/task-constants";
+import { PRIORITY_BADGE, PRIORITY_TEXT } from "@/lib/task-constants";
 import { SubtaskProgress } from "@/components/subtask-progress";
 import { RejectReasonDialog } from "@/components/reject-reason-dialog";
 import { ACTIVITY_NEW_EVENT } from "@/components/activity-feed";
@@ -118,7 +118,7 @@ export function TaskCard({
             <span className="ac-badge bg-medium-soft text-medium">待审批</span>
           )}
           <span className={`ac-badge ${PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"}`}>
-            {task.priority}
+            {PRIORITY_TEXT[task.priority] ?? task.priority}
           </span>
         </p>
         {task.labels.length > 0 && (
@@ -135,9 +135,6 @@ export function TaskCard({
               <span className="text-xs text-ink-faint">+{task.labels.length - 3}</span>
             )}
           </p>
-        )}
-        {task.description && (
-          <p className="mt-1 text-xs text-ink-soft line-clamp-2">{task.description}</p>
         )}
         {(task.status === "done" || task.pendingApproval) && task.completionNote && (
           <p className="mt-1 rounded bg-done/10 px-2 py-1 text-xs text-done">

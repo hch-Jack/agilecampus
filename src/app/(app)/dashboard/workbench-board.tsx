@@ -38,16 +38,10 @@ import {
   workbenchColumnForTask,
   type WorkbenchColumnKey,
 } from "@/lib/workbench-board-columns";
+import { columnKeyAt } from "@/lib/board-hit-test";
 
-export /** 看板列命中：用指针位置兜底，避免 dnd-kit 的 over 在某些布局/缩放下为空 */
-function columnKeyAt(x: number, y: number): string | null {
-  // 拖拽浮层可能盖在指针下面，用 elementsFromPoint 找到第一个真正属于列的节点
-  for (const el of document.elementsFromPoint(x, y)) {
-    const col = el.closest<HTMLElement>("[data-board-column]");
-    if (col) return col.dataset.boardColumn ?? null;
-  }
-  return null;
-}
+// 兼容既有导出（看板与工作台现在共用同一份指针命中实现）
+export { columnKeyAt };
 
 export type WorkbenchTask = {
   id: string;
