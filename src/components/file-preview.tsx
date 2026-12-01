@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   TEXT_PREVIEW_MAX_BYTES,
   decodeTextWithFallback,
@@ -363,7 +364,7 @@ export function FilePreviewModal({
       ? "旧版 .ppt 暂不支持在线预览，请下载后用 PowerPoint / WPS 打开"
       : "该格式暂不支持在线预览";
 
-  return (
+  const modal = (
     <div
       className="ac-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-5"
       onClick={onClose}
@@ -603,6 +604,8 @@ export function FilePreviewModal({
       </div>
     </div>
   );
+  // 预览必须挂到 body：消息/助手抽屉带 transform，fixed 后代会被困在抽屉里居中
+  return typeof document === "undefined" ? null : createPortal(modal, document.body);
 }
 
 function VersionSidebarPanel({

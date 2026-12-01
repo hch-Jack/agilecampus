@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { PRIORITY_BADGE } from "@/lib/task-constants";
+import { PRIORITY_BADGE, PRIORITY_TEXT } from "@/lib/task-constants";
 import {
   DndContext,
   DragOverlay,
@@ -136,22 +136,28 @@ function WorkbenchCardBody({
 
   return (
     <>
-      <Link
-        href={`/projects/${task.projectId}/tasks/${task.id}`}
-        onClick={onTitleClick}
-        className={`dw-body font-medium text-ink hover:text-primary ${
-          canWrite ? "cursor-grab" : "cursor-pointer"
-        }`}
-      >
-        {task.title}
-      </Link>
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          href={`/projects/${task.projectId}/tasks/${task.id}`}
+          onClick={onTitleClick}
+          className={`dw-body min-w-0 flex-1 font-medium text-ink hover:text-primary ${
+            canWrite ? "cursor-grab" : "cursor-pointer"
+          }`}
+        >
+          {task.title}
+        </Link>
+        <span
+          className={`ac-badge shrink-0 ${
+            PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"
+          }`}
+        >
+          {PRIORITY_TEXT[task.priority] ?? task.priority}
+        </span>
+      </div>
       <p className="dw-meta mt-1.5 flex flex-wrap items-center gap-1.5">
         <span className="ac-badge bg-primary-soft text-primary">{task.projectName}</span>
         {onOpenApproval && <ApprovalBadge task={task} onOpen={onOpenApproval} />}
         {!canWrite && <span className="ac-badge bg-sunken text-ink-faint">只读</span>}
-        <span className={`ac-badge ${PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"}`}>
-          {task.priority}
-        </span>
         {task.dueDate &&
           (overdue ? (
             <span className="ac-badge bg-high-soft text-high">{task.dueDate} 逾期</span>

@@ -1786,3 +1786,243 @@ body.proj-cosmic .schedule-day-modal {
 .dashboard-widget :is(.ac-btn, .ac-btn-ghost):active:not(:disabled) {
   transform: translateY(0) scale(0.97);
 }
+
+/* ============================================================
+   工作台卡片统一 Soft UI 层
+   所有卡片共用：随卡片宽度变化的留白、标题彩色圆点、柔和内层列表 / 瓦片。
+   容器查询 + --dw-fs-factor 保证拉伸、缩放、编辑态下视觉一致。
+   ============================================================ */
+.dashboard-widget {
+  --dw-accent: var(--color-primary);
+}
+.dashboard-widget[data-widget-type="stat_overdue"],
+.dashboard-widget[data-widget-type="approvals"] {
+  --dw-accent: var(--color-high);
+}
+.dashboard-widget[data-widget-type="stat_today"],
+.dashboard-widget[data-widget-type="upcoming"],
+.dashboard-widget[data-widget-type="milestones"] {
+  --dw-accent: var(--color-medium);
+}
+.dashboard-widget[data-widget-type="activity_feed"],
+.dashboard-widget[data-widget-type="my_teams"],
+.dashboard-widget[data-widget-type="clock"] {
+  --dw-accent: var(--color-violet);
+}
+.dashboard-widget[data-widget-type="my_projects"],
+.dashboard-widget[data-widget-type="focus_timer"],
+.dashboard-widget[data-widget-type="resource_usage"],
+.dashboard-widget[data-widget-type="quick_links"] {
+  --dw-accent: var(--color-teal);
+}
+.dashboard-widget[data-widget-type="unread_messages"],
+.dashboard-widget[data-widget-type="library"] {
+  --dw-accent: var(--color-accent);
+}
+.dashboard-widget[data-widget-type="note"],
+.dashboard-widget[data-widget-type="countdown"] {
+  --dw-accent: var(--color-violet);
+}
+
+/* 卡片左上的低饱和柔光：每张卡有轻微主色相，不抢内容 */
+.dashboard-widget-inner {
+  background-image: radial-gradient(
+    135% 95% at 0% 0%,
+    color-mix(in srgb, var(--dw-accent) 7%, transparent),
+    transparent 58%
+  );
+  background-repeat: no-repeat;
+}
+
+.dashboard-widget-content {
+  /* 卡片尺寸与单卡内容缩放一起决定留白，缩小时不会显得「边框挤内容」 */
+  --dw-pad: calc(clamp(12px, 2.4cqi, 18px) * var(--dw-card-scale, 1));
+}
+.dw-shell,
+.dw-stat,
+.dw-note,
+.dw-clock,
+.dw-countdown,
+.dw-focus {
+  padding: var(--dw-pad);
+}
+.dw-shell-body {
+  margin-top: 10px;
+}
+
+/* 标题：统一 15–16px 字级 + 彩色圆点 */
+.dw-shell-title,
+.dw-title,
+.dw-stat-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.dw-shell-title,
+.dw-title {
+  font-size: calc(clamp(0.875rem, 2.2cqi, 1rem) * var(--dw-fs-factor));
+}
+.dw-shell-title::before,
+.dw-title::before,
+.dw-stat-label::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+
+/* 列表行：统一的柔光内层卡片；hover 只染色，不硬边框 */
+.dw-list {
+  gap: calc(6px * var(--dw-card-scale, 1));
+}
+.dw-shell-body > ul,
+.dw-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--dw-card-scale, 1));
+  margin-inline: 0;
+}
+.dw-shell-body > ul > li + li {
+  margin-top: 0;
+}
+.dw-list > li,
+.dw-shell-body > ul > li,
+.dw-activity > ul > li {
+  padding: calc(8px * var(--dw-card-scale, 1)) 10px;
+  margin-inline: -4px;
+  border-radius: 0.875rem;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.dw-list > li:hover,
+.dw-shell-body > ul > li:hover,
+.dw-activity > ul > li:hover {
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+}
+/* 最新记录卡：padding 跟卡片缩放走，列表行与其它卡保持同一套行卡 */
+.dw-activity {
+  padding: var(--dw-pad);
+}
+.dw-activity > ul {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--dw-card-scale, 1));
+}
+.dw-activity > ul > li + li {
+  margin-top: 0;
+}
+
+/* 空状态：一块浅雾灰圆角提示，而不是一行无处安放的灰字 */
+.dashboard-widget-content .dw-shell-body > p:only-child {
+  margin: 2px 0;
+  padding: 14px 16px;
+  border-radius: 0.875rem;
+  background: var(--color-canvas);
+  line-height: 1.6;
+}
+
+/* 消息瓦片 / 快捷入口瓦片：无描边、浅主色底、hover 浮起 */
+.dw-tile,
+.dw-link {
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+  box-shadow: 0 8px 20px -18px color-mix(in srgb, var(--dw-accent) 40%, transparent);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-tile {
+  padding: 8px 4px;
+}
+.dw-tile:hover,
+.dw-link:hover {
+  background: color-mix(in srgb, var(--dw-accent) 10%, var(--color-surface));
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--dw-accent) 45%, transparent);
+}
+.dw-link {
+  padding: calc(10px * var(--dw-card-scale, 1)) 12px;
+}
+/* 资源库顶部的个人 / 团队文件数瓦片 */
+.dw-lib-tile {
+  border: 0;
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+  box-shadow: 0 8px 18px -18px color-mix(in srgb, var(--dw-accent) 40%, transparent);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-lib-tile:hover {
+  background: color-mix(in srgb, var(--dw-accent) 10%, var(--color-surface));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--dw-accent) 45%, transparent);
+}
+/* 倒计时标题与其它卡标题使用同一颗语义色圆点 */
+.dw-countdown .dw-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.dw-countdown .dw-item::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+
+/* 卡片内的细动作 / 计时按钮：与卡片圆角一致 */
+.dw-mini-btn {
+  border-radius: 999px;
+}
+.dw-focus-btn {
+  border-radius: 999px;
+}
+.dw-focus-head > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dw-focus-head > p:first-child::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+.dw-clock-zones {
+  border-top-color: color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-tile,
+  .dw-link,
+  .dw-lib-tile,
+  .dw-list > li,
+  .dw-shell-body > ul > li,
+  .dw-activity > ul > li {
+    transition: none !important;
+  }
+  .dw-tile:hover,
+  .dw-link:hover,
+  .dw-lib-tile:hover {
+    transform: none;
+  }
+}
