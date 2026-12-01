@@ -33,6 +33,7 @@ import { FilterBar } from "./filter-bar";
 import { ProjectCommentList } from "./project-comment-list";
 import { TaskStatusPie } from "./task-status-pie";
 import { LastProjectTracker } from "./last-project-tracker";
+import { ProjectPageHeader } from "./project-nav";
 
 export default async function ProjectPage({
   params,
@@ -132,123 +133,11 @@ export default async function ProjectPage({
   return (
     <main className="page-wide space-y-8 py-5 sm:py-8">
       <LastProjectTracker projectId={projectId} />
-      <header>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 font-display text-2xl font-semibold text-ink">
-            {project.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/projects/${projectId}/timeline`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="3" cy="8" r="1.5" />
-                <circle cx="8" cy="8" r="1.5" />
-                <circle cx="13" cy="8" r="1.5" />
-                <path d="M4.5 8h2M9.5 8h2" />
-              </svg>
-              时间线
-            </Link>
-            <Link
-              href={`/projects/${projectId}/burndown`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <path d="M2 3.5h12M2 12.5h12" />
-                <path d="M3 4.5v3M6 4.5v1M9.5 4.5v6.5M13 4.5v2" />
-              </svg>
-              燃尽图
-            </Link>
-            <Link
-              href={`/projects/${projectId}/contributors`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="5.5" cy="5" r="2.2" />
-                <circle cx="11" cy="6.5" r="1.7" />
-                <path d="M2 13c.4-2.2 1.8-3.4 3.5-3.4S8.6 10.8 9 13M10 12.6c.3-1.5 1.2-2.4 2.5-2.4 1 0 1.9.6 2.4 1.8" />
-              </svg>
-              贡献度
-            </Link>
-            <Link
-              href={`/projects/${projectId}/graph`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="4" cy="4" r="2" />
-                <circle cx="12" cy="8" r="2" />
-                <circle cx="4" cy="12" r="2" />
-                <path d="M5.7 4.8 10.3 7.2M10.3 8.8 5.7 11.2" />
-              </svg>
-              关系图
-            </Link>
-            <Link
-              href={`/projects/${projectId}/flow`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <rect x="1.5" y="2.5" width="4.5" height="3.5" rx="1" />
-                <rect x="10" y="6.2" width="4.5" height="3.5" rx="1" />
-                <rect x="1.5" y="10" width="4.5" height="3.5" rx="1" />
-                <path d="M6 4.2h2.2v3.8H10M6 11.8h2.2V7.9H10" />
-              </svg>
-              流程图
-            </Link>
-            <Link
-              href={`/teams/${project.teamId}/library?fromProject=${projectId}`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.1l1.2 1.4h6.3a1.2 1.2 0 0 1 1.2 1.2v7.2a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2Z" />
-              </svg>
-              团队资源库
-            </Link>
-          </div>
-        </div>
-      </header>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={project.teamId}
+        title={project.name}
+      />
 
       {/* 项目概览：Notion 属性面板式信息卡，集中呈现状态/周期/进度/成员/里程碑/描述 */}
       <ProjectOverview

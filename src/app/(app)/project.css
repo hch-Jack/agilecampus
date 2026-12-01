@@ -380,3 +380,42 @@ html[data-panel-resizing] .app-body {
   outline: 2px solid var(--color-primary-ring);
   outline-offset: 2px;
 }
+
+/* —— 项目内页统一抬头：返回键在左、视图导航在右，所有子页同一套 —— */
+.proj-page-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+@media (max-width: 639.98px) {
+  .proj-page-head {
+    flex-wrap: wrap;
+  }
+}
+.proj-page-head-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.proj-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+.proj-nav-link.is-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  box-shadow: 0 12px 24px -18px rgba(99, 102, 241, 0.45);
+}
+.proj-nav-link.is-active:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}

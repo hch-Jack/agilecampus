@@ -14,6 +14,7 @@ import {
   TERMINAL_GAP_X,
   TERMINAL_H,
   TERMINAL_W,
+  V_NODE_W,
   computeDependencyFlow,
   type FlowTask,
 } from "@/lib/dependency-flow";
@@ -577,5 +578,41 @@ describe("computeDependencyFlow · 流程语义", () => {
     expect(layout.start).toBeNull();
     expect(layout.end).toBeNull();
     expect(layout.terminalEdges).toEqual([]);
+  });
+});
+
+
+describe("computeDependencyFlow · 竖版", () => {
+  it("上→下堆叠层，开始在上、结束在下，卡片加宽", () => {
+    const layout = computeDependencyFlow(
+      {
+        tasks: [
+          task("a", { sortOrder: 0 }),
+          task("b", { sortOrder: 1 }),
+          task("c", { sortOrder: 2 }),
+        ],
+        dependencies: [dep("a", "b"), dep("b", "c")],
+      },
+      "vertical",
+    );
+
+    expect(layout.nodeWidth).toBe(V_NODE_W);
+    const a = nodeOf(layout, "a");
+    const b = nodeOf(layout, "b");
+    const c = nodeOf(layout, "c");
+    expect(a.y).toBeLessThan(b.y);
+    expect(b.y).toBeLessThan(c.y);
+    expect(a.layer).toBe(0);
+    expect(b.layer).toBe(1);
+    expect(layout.start!.y).toBeLessThan(a.y);
+    expect(layout.end!.y).toBeGreaterThan(c.y);
+    // 连线从前置底部中心到后置顶部中心
+    const edge = layout.edges.find(
+      (e) => e.predecessorId === "a" && e.successorId === "b",
+    )!;
+    expect(edge.x1).toBe(a.centerX);
+    expect(edge.y1).toBe(a.y + layout.nodeHeight);
+    expect(edge.x2).toBe(b.centerX);
+    expect(edge.y2).toBe(b.y);
   });
 });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { getProjectForUser } from "@/lib/project";
 import { listProjectAttachmentCenter } from "@/lib/attachment";
 import { resolveUserTimeZone } from "@/lib/time-pref";
@@ -35,19 +36,13 @@ export default async function AttachmentCenterPage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
-      <header className="space-y-1">
-        <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <Link href={`/projects/${projectId}`} className="back-link">
-            ← 返回项目
-          </Link>
-        </div>
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          {project.name} · 附件中心
-        </h1>
-        <p className="text-sm text-ink-soft">
-          按任务汇总项目里所有文件：任务分配者提供的资料与成员上传的成果都在这里。
-        </p>
-      </header>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={project.teamId}
+        title={`${project.name} · 附件中心`}
+        subtitle="按任务汇总项目里所有文件：任务分配者提供的资料与成员上传的成果都在这里。"
+        back
+      />
 
       <AttachmentCenter
         projectId={projectId}

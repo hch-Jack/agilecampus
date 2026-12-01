@@ -2026,3 +2026,21 @@ body.proj-cosmic .schedule-day-modal {
     transform: none;
   }
 }
+
+/* 编辑/拖拽期间关闭卡片的内容可见性跳过：
+   从下往上挤动时，别的卡片会在「屏外跳过」与「屏内绘制」之间切换，
+   配合 FLIP 位移动画看起来就是抽搐。编辑态与拖拽中让所有卡片保持完整渲染。 */
+.dashboard-shell.is-editing .dashboard-widget,
+body.dashboard-dragging .dashboard-widget {
+  content-visibility: visible;
+}
+
+/* 拖动最底部卡片时，网格高度会随预览变化；关掉滚动锚定，
+   避免浏览器为「保持可视位置」反推滚动条，配合 FLIP 产生上下抽搐。 */
+.dashboard-shell,
+.dashboard-grid {
+  overflow-anchor: none;
+}
+body.dashboard-dragging {
+  overflow-anchor: none;
+}

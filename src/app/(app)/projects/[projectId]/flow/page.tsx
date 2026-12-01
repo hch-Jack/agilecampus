@@ -3,6 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { getProjectForUser } from "@/lib/project";
 import { listProjectDependencies, listProjectTasks } from "@/lib/task";
 import { resolveFlowScope } from "@/lib/flow-scope";
@@ -69,22 +70,15 @@ export default async function DependencyFlowPage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
-      <header className="space-y-1">
-        <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <Link href={`/projects/${projectId}`} className="back-link">
-            ← 返回项目
-          </Link>
-          <Link href={`/projects/${projectId}/timeline`} className="ac-hit hover:text-primary">
-            时间线 →
-          </Link>
-          <Link href={`/projects/${projectId}/graph`} className="ac-hit hover:text-primary">
-            关系图 →
-          </Link>
-        </div>
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          {access.project.name} · 流程图
-        </h1>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={access.project.teamId}
+        title={`${access.project.name} · 流程图`}
+        back
+        active="flow"
+      />
 
+      <div className="space-y-2">
         <div
           className="flex flex-wrap items-center gap-1.5 text-xs text-ink-soft"
           aria-label="流程层级"
@@ -120,14 +114,13 @@ export default async function DependencyFlowPage({
             );
           })}
         </div>
-
         <p className="text-sm text-ink-soft">
           {scope.parent
             ? `当前展示「${scope.parent.title}」的直接子任务流程（${scope.tasks.length} 个）。`
             : `当前展示顶层任务流程（${scope.tasks.length} 个）。`}
           父任务内部的子流程，点卡片上的「子流程 N」或左侧层级树逐层进入。
         </p>
-      </header>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start">
         <FlowTree

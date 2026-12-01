@@ -2,6 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { getProjectForUser, listProjectMilestones } from "@/lib/project";
 import { listProjectTasks } from "@/lib/task";
 import {
@@ -61,25 +62,14 @@ export default async function TimelinePage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
-      <header className="space-y-1">
-        <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <Link href={`/projects/${projectId}`} className="back-link">
-            ← 返回项目
-          </Link>
-          <Link href={`/projects/${projectId}/graph`} className="ac-hit hover:text-primary">
-            关系图 →
-          </Link>
-          <Link href={`/projects/${projectId}/flow`} className="ac-hit hover:text-primary">
-            流程图 →
-          </Link>
-        </div>
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          {access.project.name} · 时间线
-        </h1>
-        <p className="text-sm text-ink-soft">
-          按里程碑分组，横条为任务的 [起始日→截止日]。逾期任务标红，竖线为今日。
-        </p>
-      </header>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={access.project.teamId}
+        title={`${access.project.name} · 时间线`}
+        subtitle="按里程碑分组，横条为任务的 [起始日→截止日]。逾期任务标红，竖线为今日。"
+        back
+        active="timeline"
+      />
 
       {scheduled.length === 0 ? (
         <div className="ac-card p-8 text-center text-sm text-ink-soft">

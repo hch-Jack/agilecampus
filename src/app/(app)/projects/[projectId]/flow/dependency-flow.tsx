@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  NODE_H,
-  NODE_W,
   computeDependencyFlow,
   type Dependency,
   type FlowEdge,
@@ -38,7 +36,7 @@ export function DependencyFlow({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const layout = useMemo(
-    () => computeDependencyFlow({ tasks, dependencies }),
+    () => computeDependencyFlow({ tasks, dependencies }, "vertical"),
     [tasks, dependencies],
   );
   const taskById = useMemo(
@@ -129,7 +127,7 @@ export function DependencyFlow({
 
           <div className="max-h-[70vh] overflow-auto overscroll-contain">
             <div
-              className="relative"
+              className="relative mx-auto"
               style={{ width: layout.width, height: layout.height }}
             >
               {/* 阶段底色（z-0） */}
@@ -280,8 +278,8 @@ export function DependencyFlow({
                     style={{
                       left: node.x,
                       top: node.y,
-                      width: NODE_W,
-                      height: NODE_H,
+                      width: layout.nodeWidth,
+                      height: layout.nodeHeight,
                     }}
                     onMouseEnter={() => setHoveredId(node.task.id)}
                     onMouseLeave={() => setHoveredId(null)}

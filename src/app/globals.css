@@ -408,26 +408,6 @@ h1.font-display {
   .app-content > main > *:nth-child(n + 8) {
     animation-delay: 0.28s;
   }
-
-  /* 工作台卡片按列错开浮入 */
-  .dashboard-grid > .dashboard-widget {
-    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
-  }
-  .dashboard-grid > .dashboard-widget:nth-child(2) {
-    animation-delay: 0.03s;
-  }
-  .dashboard-grid > .dashboard-widget:nth-child(3) {
-    animation-delay: 0.06s;
-  }
-  .dashboard-grid > .dashboard-widget:nth-child(4) {
-    animation-delay: 0.09s;
-  }
-  .dashboard-grid > .dashboard-widget:nth-child(5) {
-    animation-delay: 0.12s;
-  }
-  .dashboard-grid > .dashboard-widget:nth-child(n + 6) {
-    animation-delay: 0.15s;
-  }
 }
 
 /* 徽章 / 胶囊按钮：hover 浮起，按下回缩 */
@@ -461,8 +441,7 @@ button:not(:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .app-content > .messages-page,
   .app-content > div.mx-auto,
-  .app-content > main > *,
-  .dashboard-grid > .dashboard-widget {
+  .app-content > main > * {
     animation: none !important;
   }
   a.ac-badge:hover,
