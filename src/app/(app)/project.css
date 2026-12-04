@@ -419,3 +419,46 @@ html[data-panel-resizing] .app-body {
   background-color: var(--color-primary-soft);
   color: var(--color-primary);
 }
+
+/* —— 项目卡：移除旧版星光/抖动，改为柔和风的上浮 + 靛蓝柔光 —— */
+.project-card {
+  transition:
+    transform 0.5s var(--soft-ease),
+    box-shadow 0.5s var(--soft-ease),
+    background-color 0.3s ease;
+}
+.project-card-grid:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(99, 102, 241, 0.18);
+}
+.project-card-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -20px rgba(99, 102, 241, 0.35);
+}
+.project-card .project-ring {
+  transition: transform 0.5s var(--soft-ease);
+}
+.project-card:hover .project-ring {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card .project-ring {
+    transition: none !important;
+  }
+  .project-card:hover,
+  .project-card:hover .project-ring {
+    transform: none;
+  }
+}
+
+/* 顶栏导航：雾灰轨道 + 白色浮起胶囊，替代旧版文字下划线 */
+.app-nav {
+  background: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  padding: 3px;
+}
+.app-nav .nav-active-pill {
+  box-shadow:
+    0 8px 18px -12px rgba(99, 102, 241, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}

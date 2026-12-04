@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CardSparkles } from "@/components/card-sparkles";
 import type { ProjectStatus } from "@/db/schema";
 import {
   filterAndSortProjects,
@@ -69,10 +68,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+      className={`ac-badge transition ${
         on
-          ? "border-primary bg-primary-soft text-primary"
-          : "border-line bg-surface text-ink-soft hover:border-primary/50 hover:text-primary"
+          ? "bg-primary text-white"
+          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
       }`}
     >
       {children}
@@ -191,10 +190,10 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
-                  className="ac-card ac-card-link group relative block p-4"
+                  className="project-card project-card-grid ac-card ac-card-link group relative block p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 truncate font-display text-base font-semibold text-ink group-hover:text-primary">
+                    <span className="min-w-0 truncate font-display text-base font-semibold text-ink transition-colors duration-300 group-hover:text-primary">
                       {p.name}
                     </span>
                     <span className={`ac-badge ${STATUS_BADGE[p.status]}`}>
@@ -210,7 +209,7 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
                         {p.doneCount}/{p.taskTotal}
                       </div>
                     </div>
-                    <div className="relative h-14 w-14 shrink-0">
+                    <div className="project-ring relative h-14 w-14 shrink-0">
                       <svg viewBox="0 0 48 48" className="h-full w-full">
                         <defs>
                           <linearGradient id={`ring-${p.id}`} x1="0" y1="0" x2="1" y2="1">
@@ -237,7 +236,6 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
                       </span>
                     </div>
                   </div>
-                  <CardSparkles />
                 </Link>
               </li>
             );

@@ -325,7 +325,7 @@ export function MessagesToggle() {
       aria-expanded={panel.mode === "drawer" ? panel.open : undefined}
       onClick={() => (panel.mode === "drawer" ? panel.toggleDrawer() : panel.openMessages())}
       className={`ac-btn-ghost relative inline-flex items-center gap-1.5 ${
-        active ? "border-primary bg-primary-soft text-primary" : ""
+        active ? "bg-primary-soft text-primary" : ""
       }`}
     >
       <svg

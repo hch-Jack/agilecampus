@@ -817,7 +817,7 @@ function DraftCard({
               onClick={() => setData({ ...d, accept: opt.value })}
               className={`rounded border px-2 py-0.5 text-xs ${
                 d.accept === opt.value
-                  ? "border-primary bg-primary-soft text-primary"
+                  ? "bg-primary-soft text-primary"
                   : "border-line text-ink-soft"
               }`}
             >

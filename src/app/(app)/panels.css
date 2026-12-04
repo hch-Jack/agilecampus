@@ -273,7 +273,15 @@
 }
 .messages-shell > aside {
   border-right-color: transparent;
-  background: var(--color-canvas);
+  /* 比白色外壳略深的雾灰，并在左缘自带圆角：
+     否则消息列表与外层白框同色，左下角的圆角根本看不出来 */
+  background: color-mix(in srgb, var(--color-canvas) 92%, var(--color-primary-soft));
+  border-radius: 1.125rem 0 0 1.125rem;
+}
+@media (max-width: 639.98px) {
+  .messages-shell > aside {
+    border-radius: 0;
+  }
 }
 .messages-shell header,
 .assistant-panel > div > header,

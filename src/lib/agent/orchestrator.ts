@@ -14,6 +14,7 @@ import {
 } from "./conversation";
 import { getAiHistoryLimit } from "./memory";
 import { getModel } from "./model";
+import { modelIdentityPrompt } from "./model-identity";
 import { DRAFT_TOOL_LABELS } from "./continuation";
 import { isNavigationEnvelope } from "./navigation";
 import { isFileOpenEnvelope } from "./file-open";
@@ -378,7 +379,7 @@ export async function runAgentTurn(params: RunAgentTurnParams) {
 
   const result = await generateText({
     model: model ?? getModel(),
-    system: `${SYSTEM_PREAMBLE}\n\n${scopeNote}\n\n${HISTORY_NOTE}\n\n${
+    system: `${SYSTEM_PREAMBLE}\n\n${modelIdentityPrompt()}\n\n${scopeNote}\n\n${HISTORY_NOTE}\n\n${
       skillBlock ? `${skillBlock}\n\n` : ""
     }${snapshot}`,
     tools,

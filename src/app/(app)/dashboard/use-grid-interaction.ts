@@ -199,11 +199,40 @@ export function useGridInteraction({
       // 连续跨格时多次驱动整页 React 重渲染（视觉仍按刷新率更新）。
       let previewRaf = 0;
       let pendingPreview: DashboardLayoutDoc | null = null;
+      // 长距离拖动时的边缘自动滚动：用一条 rAF 循环按距离给速度，
+      // 不再每次 pointermove 都 scrollBy(16)，避免滚动与网格预览互相追着抖。
+      let autoScrollRaf = 0;
+      let pointerClient = { x: event.clientX, y: event.clientY };
+
+      function autoScrollStep() {
+        autoScrollRaf = 0;
+        const sc = getScrollContainer?.() ?? null;
+        const rect = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+        const edge = 72;
+        let delta = 0;
+        if (pointerClient.y < rect.top + edge) {
+          delta = -Math.min(14, Math.max(2, Math.ceil((rect.top + edge - pointerClient.y) / 8)));
+        } else if (pointerClient.y > rect.bottom - edge) {
+          delta = Math.min(14, Math.max(2, Math.ceil((pointerClient.y - (rect.bottom - edge)) / 8)));
+        }
+        if (delta !== 0) {
+          if (sc) sc.scrollBy(0, delta);
+          else window.scrollBy(0, delta);
+          autoScrollRaf = requestAnimationFrame(autoScrollStep);
+        }
+      }
+      function armAutoScroll() {
+        if (!autoScrollRaf) autoScrollRaf = requestAnimationFrame(autoScrollStep);
+      }
 
       function cleanup() {
         if (previewRaf) {
           cancelAnimationFrame(previewRaf);
           previewRaf = 0;
+        }
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = 0;
         }
         pendingPreview = null;
         window.removeEventListener("pointermove", onMove);
@@ -305,18 +334,9 @@ export function useGridInteraction({
           }
         }
 
-        // 靠近可滚动区域的上下边缘时自动滚动，让长布局也能拖到屏幕外
-        const edge = 64;
-        const sc = getScrollContainer?.() ?? null;
-        if (sc) {
-          const scRect = sc.getBoundingClientRect();
-          if (ev.clientY < scRect.top + edge) sc.scrollBy(0, -16);
-          else if (ev.clientY > scRect.bottom - edge) sc.scrollBy(0, 16);
-        } else if (ev.clientY < edge) {
-          window.scrollBy(0, -16);
-        } else if (ev.clientY > window.innerHeight - edge) {
-          window.scrollBy(0, 16);
-        }
+        // 靠近上下边缘时交给 rAF 循环持续滚动；松手/离开边缘后自行停止
+        pointerClient = { x: ev.clientX, y: ev.clientY };
+        armAutoScroll();
       }
 
       function onUp(ev: PointerEvent) {

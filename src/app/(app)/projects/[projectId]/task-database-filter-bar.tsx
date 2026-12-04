@@ -39,7 +39,7 @@ function Chip({
       onClick={onClick}
       className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
         on
-          ? "border-primary bg-primary-soft text-primary"
+          ? "bg-primary-soft text-primary"
           : "border-line bg-surface text-ink-soft hover:border-primary/50 hover:text-primary"
       }`}
     >
