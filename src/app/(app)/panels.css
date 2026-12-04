@@ -592,6 +592,18 @@
   border-radius: 999px;
   background: var(--color-canvas);
 }
+.message-pane > header .ac-btn-ghost.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.message-member-count {
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 4px 10px;
+}
+.message-head-actions {
+  min-width: 0;
+}
 
 .message-thread {
   margin: 0 12px 12px;

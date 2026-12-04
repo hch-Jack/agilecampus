@@ -1858,10 +1858,7 @@ export function MessagesClient({
                 >
                   {peer.name}
                 </span>
-                <IdentityBadge identity={peer.identity} className="shrink-0" />
-                <span className="chat-head-hint ml-auto shrink-0 text-xs text-ink-faint">
-                  消息自动留存
-                </span>
+                <IdentityBadge identity={peer.identity} className="ml-auto shrink-0" />
               </header>
 
 
@@ -1926,29 +1923,30 @@ export function MessagesClient({
                 </span>
                 {group && (
                   <>
-                    <span className="chat-head-hint shrink-0 text-xs text-ink-faint">
+                    <span className="message-member-count shrink-0 text-xs text-ink-faint">
                       {group.memberCount} 人
                     </span>
                     {/* 群管理（邀请/踢人/退群/解散）入口：给个明确的按键，别让人靠猜「N 人」找入口 */}
-                    <button
-                      type="button"
-                      onClick={() => setMembersOpen((v) => !v)}
-                      className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${membersOpen ? "border-primary text-primary" : ""}`}
-                      title="成员与群管理"
-                    >
-                      群管理
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void toggleGroupFiles()}
-                      className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${groupFilesOpen ? "border-primary text-primary" : ""}`}
-                      title="查看并同步群文件到资源库"
-                    >
-                      群文件
-                    </button>
+                    <div className="message-head-actions ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setMembersOpen((v) => !v)}
+                        className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${membersOpen ? "is-active" : ""}`}
+                        title="成员与群管理"
+                      >
+                        群管理
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleGroupFiles()}
+                        className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${groupFilesOpen ? "is-active" : ""}`}
+                        title="查看并同步群文件到资源库"
+                      >
+                        群文件
+                      </button>
+                    </div>
                   </>
                 )}
-                <span className="ml-auto text-xs text-ink-faint">消息自动留存</span>
               </header>
 
               {membersOpen && group && (
