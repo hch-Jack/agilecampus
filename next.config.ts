@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
   // 的 125 个测试文件拖进每次构建。测试的类型仍由 IDE 与 `tsc --noEmit` 覆盖。
   typescript: {
     tsconfigPath: "tsconfig.build.json",
+    // 启动器的「快速构建」开关会把它置为 1。默认关闭：类型错误应当拦住生产构建。
+    // 打开后只是跳过这一步，不改产物；适合反复调界面、且本地已跑过 tsc 的场合。
+    ignoreBuildErrors: process.env.AC_SKIP_TYPECHECK === "1",
   },
 };
 
