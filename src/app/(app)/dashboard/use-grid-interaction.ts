@@ -216,13 +216,85 @@ export function useGridInteraction({
           delta = Math.min(14, Math.max(2, Math.ceil((pointerClient.y - (rect.bottom - edge)) / 8)));
         }
         if (delta !== 0) {
+          const before = sc ? sc.scrollTop : window.scrollY;
           if (sc) sc.scrollBy(0, delta);
           else window.scrollBy(0, delta);
-          autoScrollRaf = requestAnimationFrame(autoScrollStep);
+          const after = sc ? sc.scrollTop : window.scrollY;
+          // 指针没动，滚动后内容坐标却变了。必须在这里重算一次，
+          // 否则卡片会随页面滚走、离开指针，等下一个 pointermove 才追回来
+          // ——长距离拖动时看起来就是一跳一跳的抽搐。
+          if (after !== before) {
+            updateFromPointer(pointerClient.x, pointerClient.y);
+            autoScrollRaf = requestAnimationFrame(autoScrollStep);
+          }
+          // 滚到头（after === before）就停下；pointermove 会重新唤醒，
+          // 否则会贴着一个滚不动的边界空转一整个拖动过程。
         }
       }
       function armAutoScroll() {
         if (!autoScrollRaf) autoScrollRaf = requestAnimationFrame(autoScrollStep);
+      }
+
+      /** 按指针位置刷新卡片视觉位移与吸附预览；pointermove 与自动滚动共用。 */
+      function updateFromPointer(clientX: number, clientY: number) {
+        const s = sessionRef.current;
+        if (!s) return;
+
+        // 内容坐标：自动滚动时 clientY 不变，内容坐标会继续增长，卡片因此能拖到屏幕外
+        const point = contentPoint(clientX, clientY);
+        const dx = point.x - s.startX;
+        const dy = point.y - s.startY;
+        const dc = Math.round(dx / s.colStep);
+        const dr = Math.round(dy / s.rowStep);
+        const next =
+          s.mode === "move"
+            ? moveWidget(s.snapshot, s.id, s.startItem.x + dc, s.startItem.y + dr)
+            : resizeWidget(s.snapshot, s.id, s.startItem.w + dc, s.startItem.h + dr);
+
+        if (dx !== 0 || dy !== 0) s.moved = true;
+
+        // 拖动：卡片钉在起点，transform 就是完整的指针位移，连续跟手。
+        // 缩放：宽高按指针连续算出来（夹在最小/最大尺寸内），网格吸附只用于别人让位。
+        if (s.mode === "move" && s.node) {
+          s.node.style.transform = `translate3d(${s.offsetX + dx}px, ${s.offsetY + dy}px, 0)`;
+        } else if (s.mode === "resize" && s.node && s.baseW > 0 && s.baseH > 0) {
+          const min = DASHBOARD_WIDGETS[s.type].minSize;
+          const minW = min.w * s.colStep - s.gap;
+          const maxW = (GRID_COLUMNS - s.startItem.x) * s.colStep - s.gap;
+          const minH = min.h * s.rowStep - s.gap;
+          const width = Math.min(Math.max(s.baseW + dx, minW), maxW);
+          const height = Math.max(s.baseH + dy, minH);
+          s.node.style.width = `${width}px`;
+          s.node.style.height = `${height}px`;
+        }
+
+        // 吸附位置没变就不触发重渲染，省掉每个像素都重排一遍的开销
+        const prevActive = s.latest.items.find((it) => it.id === s.id);
+        const nextActive = next.items.find((it) => it.id === s.id);
+        const changed =
+          !prevActive ||
+          !nextActive ||
+          prevActive.x !== nextActive.x ||
+          prevActive.y !== nextActive.y ||
+          prevActive.w !== nextActive.w ||
+          prevActive.h !== nextActive.h;
+
+        s.latest = next;
+        if (changed) {
+          pendingPreview =
+            s.mode === "move"
+              ? pinMovedItem(next, s.id, s.startItem.x, s.startItem.y)
+              : next;
+          if (!previewRaf) {
+            previewRaf = requestAnimationFrame(() => {
+              previewRaf = 0;
+              if (pendingPreview) {
+                onPreview(pendingPreview);
+                pendingPreview = null;
+              }
+            });
+          }
+        }
       }
 
       function cleanup() {
@@ -278,61 +350,7 @@ export function useGridInteraction({
         if (!s || ev.pointerId !== s.pointerId) return;
         ev.preventDefault();
 
-        // 内容坐标：自动滚动时 clientY 不变，内容坐标会继续增长，卡片因此能拖到屏幕外
-        const point = contentPoint(ev.clientX, ev.clientY);
-        const dx = point.x - s.startX;
-        const dy = point.y - s.startY;
-        const dc = Math.round(dx / s.colStep);
-        const dr = Math.round(dy / s.rowStep);
-        const next =
-          s.mode === "move"
-            ? moveWidget(s.snapshot, s.id, s.startItem.x + dc, s.startItem.y + dr)
-            : resizeWidget(s.snapshot, s.id, s.startItem.w + dc, s.startItem.h + dr);
-
-        if (dx !== 0 || dy !== 0) s.moved = true;
-
-        // 拖动：卡片钉在起点，transform 就是完整的指针位移，连续跟手。
-        // 缩放：宽高按指针连续算出来（夹在最小/最大尺寸内），网格吸附只用于别人让位。
-        if (s.mode === "move" && s.node) {
-          s.node.style.transform = `translate3d(${s.offsetX + dx}px, ${s.offsetY + dy}px, 0)`;
-        } else if (s.mode === "resize" && s.node && s.baseW > 0 && s.baseH > 0) {
-          const min = DASHBOARD_WIDGETS[s.type].minSize;
-          const minW = min.w * s.colStep - s.gap;
-          const maxW = (GRID_COLUMNS - s.startItem.x) * s.colStep - s.gap;
-          const minH = min.h * s.rowStep - s.gap;
-          const width = Math.min(Math.max(s.baseW + dx, minW), maxW);
-          const height = Math.max(s.baseH + dy, minH);
-          s.node.style.width = `${width}px`;
-          s.node.style.height = `${height}px`;
-        }
-
-        // 吸附位置没变就不触发重渲染，省掉每个像素都重排一遍的开销
-        const prevActive = s.latest.items.find((it) => it.id === s.id);
-        const nextActive = next.items.find((it) => it.id === s.id);
-        const changed =
-          !prevActive ||
-          !nextActive ||
-          prevActive.x !== nextActive.x ||
-          prevActive.y !== nextActive.y ||
-          prevActive.w !== nextActive.w ||
-          prevActive.h !== nextActive.h;
-
-        s.latest = next;
-        if (changed) {
-          pendingPreview =
-            s.mode === "move"
-              ? pinMovedItem(next, s.id, s.startItem.x, s.startItem.y)
-              : next;
-          if (!previewRaf) {
-            previewRaf = requestAnimationFrame(() => {
-              previewRaf = 0;
-              if (pendingPreview) {
-                onPreview(pendingPreview);
-                pendingPreview = null;
-              }
-            });
-          }
-        }
+        updateFromPointer(ev.clientX, ev.clientY);
 
         // 靠近上下边缘时交给 rAF 循环持续滚动；松手/离开边缘后自行停止
         pointerClient = { x: ev.clientX, y: ev.clientY };
