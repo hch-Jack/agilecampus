@@ -815,10 +815,10 @@ function DraftCard({
               type="button"
               aria-pressed={d.accept === opt.value}
               onClick={() => setData({ ...d, accept: opt.value })}
-              className={`rounded border px-2 py-0.5 text-xs ${
+              className={`rounded-full px-2.5 py-0.5 text-xs transition-colors ${
                 d.accept === opt.value
-                  ? "bg-primary-soft text-primary"
-                  : "border-line text-ink-soft"
+                  ? "bg-primary text-white"
+                  : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
               }`}
             >
               {opt.label}

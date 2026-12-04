@@ -508,10 +508,10 @@ export function FilePreviewModal({
                       key={s.name}
                       type="button"
                       onClick={() => setActiveSheet(i)}
-                      className={`rounded-field px-2.5 py-1 text-xs ${
+                      className={`ac-badge transition ${
                         i === activeSheet
                           ? "bg-primary text-white"
-                          : "border border-line bg-surface text-ink-soft hover:border-primary hover:text-primary"
+                          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
                       }`}
                     >
                       {s.name}
@@ -623,10 +623,10 @@ function VersionSidebarPanel({
         <button
           type="button"
           onClick={() => onTab("versions")}
-          className={`flex-1 rounded-field px-2 py-1 text-xs ${
+          className={`ac-badge flex-1 justify-center transition ${
             tab === "versions"
               ? "bg-primary text-white"
-              : "border border-line bg-surface text-ink-soft hover:border-primary"
+              : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
           }`}
         >
           历史版本
@@ -634,10 +634,10 @@ function VersionSidebarPanel({
         <button
           type="button"
           onClick={() => onTab("operations")}
-          className={`flex-1 rounded-field px-2 py-1 text-xs ${
+          className={`ac-badge flex-1 justify-center transition ${
             tab === "operations"
               ? "bg-primary text-white"
-              : "border border-line bg-surface text-ink-soft hover:border-primary"
+              : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
           }`}
         >
           操作日志
