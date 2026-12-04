@@ -1158,20 +1158,31 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
    关键：常驻栏的 shell **不能**用 `.dashboard-shell`（那是名为 dashboard 的容器，
    会命中上面 `max-width: 719.98px` 的只读堆叠规则，把常驻栏永远压成单列）。 */
 .app-rail {
+  --rail-width: 304px;
   position: sticky;
   /* 顶栏高度：sticky top-0 的 app-topbar（py-3 + 40px 头像）约 64px */
   top: var(--app-topbar-h, 64px);
   z-index: 10;
   flex: 0 0 auto;
-  width: 304px;
+  width: var(--rail-width);
   height: calc(100vh - var(--app-topbar-h, 64px));
   border-right: 0;
   background: transparent;
-  transition: width 180ms ease;
+  transition: width 460ms var(--soft-ease);
 }
 
 .app-rail.is-collapsed {
   width: 30px;
+}
+
+/* 固定内容宽度 + 外层裁切：
+   展开时栏宽从 30 动画到 304，里面的网格始终按 304 排版，不会每过一帧
+   就重排一次卡片（这正是旧动画看起来「挤出来」的原因）；视觉上像一条
+   柔和的帘子被拉开。收起按钮挂在这个裁切层外面，不会被裁掉。 */
+.rail-clip {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* 滚动放在内层：收起按钮钉在栏的右缘中点，不能随内容滚走。
@@ -1179,6 +1190,7 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
    顺带解决抖动：没有滚动条就没有「内容变长 → 滚动条出现 → 栏宽缩 8px → 网格左右抖」，
    `overflow-anchor: none` 则关掉内容变化时的滚动锚定。 */
 .rail-scroll {
+  width: var(--rail-width);
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1186,6 +1198,31 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   overflow-anchor: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms ease 90ms,
+    transform 460ms var(--soft-ease),
+    visibility 0s;
+}
+
+/* 首次展开（此前从未挂载过）也走同一段入场，而不是「啪」地出现 */
+@starting-style {
+  .rail-scroll {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.app-rail.is-collapsed .rail-scroll {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-10px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 180ms ease,
+    visibility 0s linear 160ms;
 }
 
 .rail-scroll::-webkit-scrollbar {
@@ -1299,6 +1336,19 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   color: var(--color-ink-faint);
   cursor: pointer;
   transition: color 120ms, background-color 120ms;
+  /* 等栏宽基本收拢、内容淡出之后再出现，避免细条在半宽时被挤成一团 */
+  animation: rail-strip-in 220ms var(--soft-ease) 360ms both;
+}
+
+@keyframes rail-strip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .rail-strip:hover:not(:disabled) {
@@ -1367,6 +1417,19 @@ body.proj-cosmic .app-rail .dashboard-widget-remove {
 @media (max-width: 1023.98px) {
   .app-rail {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-rail {
+    transition: none !important;
+  }
+  .rail-scroll {
+    transition: none !important;
+    transform: none !important;
+  }
+  .rail-strip {
+    animation: none !important;
   }
 }
 
