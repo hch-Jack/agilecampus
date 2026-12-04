@@ -427,11 +427,13 @@ html[data-panel-resizing] .app-body {
     box-shadow 0.5s var(--soft-ease),
     background-color 0.3s ease;
 }
-.project-card-grid:hover {
+/* 两个类一起写：globals 里的 `a.ac-card:hover` 比单个类多一个元素选择器，
+   单写 `.project-card-grid:hover` 的优先级赢不了它，上浮距离会被压回 4px。 */
+.project-card.project-card-grid:hover {
   transform: translateY(-6px);
   box-shadow: 0 24px 48px rgba(99, 102, 241, 0.18);
 }
-.project-card-row:hover {
+.project-card.project-card-row:hover {
   transform: translateY(-2px);
   box-shadow: 0 18px 36px -20px rgba(99, 102, 241, 0.35);
 }
