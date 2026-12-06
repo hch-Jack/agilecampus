@@ -399,6 +399,76 @@ curl -X POST "$AGILECAMPUS_URL/api/agent/groups/<groupId>/invites" \
 
 已在群里 / 已邀请过 / 群满 / 查无此人 → `400`；非群成员 → `403`；`groupId` 非 uuid、未给用户名或未登录 → `400`/`401`。
 
+### 27. 统一动作入口 — `POST /api/agent/actions`
+
+除上面的资源型端点外，平台还把全部网页能力收敛成一个动作分发入口，供令牌调用。请求体固定为 `{"action":"<动作名>","input":{...}}`，`input` 省略等价于 `{}`。
+
+```bash
+curl -X POST "$AGILECAMPUS_URL/api/agent/actions" \
+  -H "Authorization: Bearer $AGILECAMPUS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"team.create","input":{"name":"888"}}'
+# → {"ok":true,"action":"team.create","data":{"id":"...","name":"888","inviteCode":"..."}}
+```
+
+`GET /api/agent/actions` 返回全部动作名与说明（同样需要 Bearer）。
+
+**团队**
+
+| 动作 | 说明 |
+|---|---|
+| `team.list` / `team.get` | 我加入的团队 / 团队详情（含成员与内容计数） |
+| `team.create` | 创建团队，创建者为管理员 |
+| `team.join` | 凭邀请码加入团队 |
+| `team.dissolve` | 解散团队（硬删除，不可恢复） |
+| `team.members.list` / `team.members.remove` | 列成员 / 移除成员（管理员） |
+| `team.leave` | 退出团队（`successorUserId` 接任；独自一人需 `dissolveIfSole:true`） |
+| `team.label.list/create/update/delete` | 团队标签增删改查 |
+| `team.resource.list/create/end` | 资源占用查询 / 登记（无审核权自动转审批）/ 结束 |
+
+**项目与任务**
+
+| 动作 | 说明 |
+|---|---|
+| `project.list` | 列项目（可选 `teamId`） |
+| `project.milestone.list/create` | 里程碑查询 / 新建（管理员） |
+| `project.comment.list/create/delete` | 项目留言板 |
+| `project.acceptance.request/complete/reopen` | 申请结题 / 直接结题 / 恢复进行中 |
+| `project.property.list/create/update/delete/reorder` | 项目自定义属性定义管理 |
+| `task.delete` | 删除任务（级联子任务与依赖） |
+| `task.plan.list/add/color/remove/clear` | 个人任务计划段 |
+| `task.comment.list/create/delete` | 任务留言 |
+| `task.attachment.upload` | 上传任务附件（`contentBase64`） |
+| `task.label.set` / `task.property.set` | 全量设置任务标签 / 自定义属性值 |
+
+**资源库**
+
+| 动作 | 说明 |
+|---|---|
+| `library.overview` / `library.browse` / `library.search` | 概览 / 浏览目录 / 跨库按文件名搜索 |
+| `library.item.get/rename/move/delete` | 文件详情 / 改名 / 移动 / 删除 |
+| `library.folder.create/rename/delete` | 文件夹新建 / 改名 / 删除（`mode`：`keep-files` 默认 / `delete-all`） |
+| `library.version.list/delete/restore` | 版本历史 / 删除版本 / 恢复版本 |
+| `library.upload` / `library.read` / `library.copy` | 上传（`contentBase64`）/ 读正文 / 复制到其他库或文件夹 |
+
+`library.*` 的库定位统一用 `scope`（`personal` / `team`）；`scope=team` 时必须给 `teamId`。
+
+**消息、审批与个人设置**
+
+| 动作 | 说明 |
+|---|---|
+| `message.conversations` / `message.unread` | 会话列表 / 未读统计 |
+| `message.dm.open` / `message.group.open` | 打开私信（标已读）/ 群聊 |
+| `message.invites.list` / `message.invite.respond` | 群邀请列表 / 接受或拒绝 |
+| `message.group.leave/kick/dissolve` | 退群 / 踢人 / 解散群 |
+| `message.system.list` / `message.system.read` | 系统消息 / 全部已读 |
+| `approval.pending` / `approval.history` / `approval.get` / `approval.decide` | 待办 / 历史 / 详情 / 审批决定 |
+| `me.get` / `me.update` / `me.timezone` / `me.password` | 账号资料 / 改名与身份 / 时区 / 改密码（需当前密码） |
+| `me.context.list/create/visibility/delete` | 个人上下文 |
+| `me.history.get/set/reset` | 助手历史条数偏好 / 清空聊天记录 |
+| `me.dashboardLayout.get/set`、`me.railLayout.get/set`、`me.railCollapsed.get/set` | 工作台与常驻栏布局偏好 |
+
+动作层的权限口径与网页完全一致：令牌只代表令牌主人，所有 lib 层校验照常执行，越权返回 `403`。
+
 ## 响应与错误
 
 - `200`：成功，返回创建/更新后的精简对象（含 `id`）。
