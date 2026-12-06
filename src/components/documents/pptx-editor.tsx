@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PptxFontFace } from "@betteroffice/pptx";
 import type { PptxAsyncEditorApi } from "@betteroffice/pptx-react";
 import { clearChunkReloadFlag, reloadOnceForChunkError } from "@/lib/chunk-reload";
+import { normalizePptxAutofit } from "@/lib/pptx-autofit";
 
 /**
  * PowerPoint 在线编辑：BetterOffice PPTX 引擎（Apache-2.0）。
@@ -53,7 +54,33 @@ function loadEditorFonts(): Promise<PptxFontFace[]> {
         "Liberation Sans", // Arial
       ]);
       const faces = BUNDLED_FONTS.filter((face) => wanted.has(face.family));
-      return Promise.all(
+      // 生成的 PPTX 里写的是 Windows 字体名（微软雅黑 / 宋体…）。引擎按
+      // `a:latin` / `a:ea` 的 typeface 精确查字体；不把内置字体同时注册成这些
+      // 别名，命中不到时字宽测量会坏掉，中文会挤成一团重叠。
+      const aliases: Record<string, string[]> = {
+        "Noto Sans SC": [
+          "Microsoft YaHei",
+          "微软雅黑",
+          "SimHei",
+          "黑体",
+          "DengXian",
+          "等线",
+          "Microsoft JhengHei",
+        ],
+        "Noto Serif SC": [
+          "SimSun",
+          "NSimSun",
+          "宋体",
+          "FangSong",
+          "仿宋",
+          "KaiTi",
+          "KaiTi_GB2312",
+          "楷体",
+        ],
+        Carlito: ["Calibri"],
+        "Liberation Sans": ["Arial", "Helvetica"],
+      };
+      const loaded = await Promise.all(
         faces.map(async (face) => ({
           family: face.family,
           bold: face.weight === 700,
@@ -61,6 +88,10 @@ function loadEditorFonts(): Promise<PptxFontFace[]> {
           bytes: new Uint8Array(await loadBundledFontBytes(face)),
         })),
       );
+      return loaded.flatMap((face) => [
+        face,
+        ...(aliases[face.family] ?? []).map((family) => ({ ...face, family })),
+      ]);
     })().catch((e) => {
       fontsPromise = null;
       throw e;
@@ -90,6 +121,11 @@ export function PptxEditorHost({
   const [fonts, setFonts] = useState<PptxFontFace[] | null>(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  // legacy/生成文件的 normAutofit 先落成显式字号，编辑器不实现 autofit
+  const [normalized, setNormalized] = useState<{
+    source: ArrayBuffer;
+    bytes: ArrayBuffer;
+  } | null>(null);
   const instanceRef = useRef<PptxAsyncEditorApi | null>(null);
   const dirtyRef = useRef(false);
   const onDirtyRef = useRef(onDirty);
@@ -117,6 +153,27 @@ export function PptxEditorHost({
       cancelled = true;
     };
   }, [retry]);
+
+  useEffect(() => {
+    if (!bytes) return;
+    let cancelled = false;
+    void normalizePptxAutofit(bytes)
+      .then((next) => {
+        if (!cancelled) setNormalized({ source: bytes, bytes: next });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          // 修排版失败也要能打开原文件
+          setNormalized({ source: bytes, bytes });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bytes, reloadToken]);
+
+  const renderBytes =
+    bytes && normalized?.source === bytes ? normalized.bytes : null;
 
   // next/dynamic 的 chunk 加载失败会以全局错误的形式冒出来
   useEffect(() => {
@@ -219,10 +276,10 @@ export function PptxEditorHost({
     );
   }
 
-  if (!bytes) {
+  if (!bytes || !renderBytes) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-sm text-ink-faint">
-        演示文稿加载中…
+        正在整理演示文稿排版…
       </div>
     );
   }
@@ -239,7 +296,7 @@ export function PptxEditorHost({
     <div className="flex min-h-0 flex-1 flex-col">
       <PptxEditor
         key={reloadToken}
-        file={bytes}
+        file={renderBytes}
         fonts={fonts}
         readOnly={readOnly}
         fileName={filename}

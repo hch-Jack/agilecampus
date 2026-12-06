@@ -11,12 +11,9 @@ export default function GlobalError({
 
   return (
     <main className="mx-auto mt-24 w-full max-w-sm space-y-4 p-6 text-center">
-      <h1 className="text-2xl font-bold">出了点问题</h1>
-      <p className="text-sm text-gray-500">操作未能完成，请稍后重试。</p>
-      <button
-        onClick={reset}
-        className="rounded bg-black px-4 py-2 text-sm text-white"
-      >
+      <h1 className="font-display text-2xl font-semibold text-ink">出了点问题</h1>
+      <p className="text-sm text-ink-faint">操作未能完成，请稍后重试。</p>
+      <button onClick={reset} className="ac-btn">
         重试
       </button>
     </main>

@@ -55,7 +55,7 @@ export function ProjectOverview({
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-28 overflow-hidden rounded bg-sunken">
               <span
-                className="block h-full rounded bg-primary transition-[width]"
+                className="ac-progress-fill block h-full rounded bg-primary"
                 style={{ width: `${pct}%` }}
               />
             </span>

@@ -14,6 +14,7 @@ import { ProfileModal } from "./user-menu/profile-modal";
 import { TimezoneModal } from "./user-menu/timezone-modal";
 import { TutorialModal } from "./user-menu/tutorial-modal";
 import { ConfirmDangerDialog } from "@/components/confirm-danger-dialog";
+import { useUiTheme } from "@/lib/ui-theme";
 
 type ModalKind = "profile" | "feishu" | "timezone" | "tutorial";
 
@@ -50,6 +51,7 @@ export function UserMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(initialShowWelcome);
+  const { theme, setTheme } = useUiTheme();
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   // 教程自动弹出走 useState 初值而非 effect：初值来自服务端给的 props，effect 里同步
   // setState 会造成级联渲染（react-hooks/set-state-in-effect）。
@@ -219,6 +221,41 @@ export function UserMenu({
                   />
                 </span>
               </button>
+              <div className="flex w-full items-center justify-between gap-3 rounded px-3 py-2 text-sm text-ink">
+                <span>界面风格</span>
+                <div
+                  role="radiogroup"
+                  aria-label="界面风格"
+                  className="inline-flex shrink-0 items-center rounded-full border border-line bg-sunken p-0.5 text-xs"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={theme === "soft"}
+                    onClick={() => setTheme("soft")}
+                    className={`rounded-full px-2 py-0.5 font-medium transition-colors ${
+                      theme === "soft"
+                        ? "bg-primary text-white"
+                        : "text-ink-soft hover:text-ink"
+                    }`}
+                  >
+                    亮
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={theme === "glass"}
+                    onClick={() => setTheme("glass")}
+                    className={`rounded-full px-2 py-0.5 font-medium transition-colors ${
+                      theme === "glass"
+                        ? "bg-primary text-white"
+                        : "text-ink-soft hover:text-ink"
+                    }`}
+                  >
+                    暗
+                  </button>
+                </div>
+              </div>
               <div className="my-1 h-px bg-line" />
               <form action={signOutAction} onSubmit={() => setOpen(false)}>
                 <button

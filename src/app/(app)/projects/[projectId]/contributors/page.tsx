@@ -2,6 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { listProjectContributors } from "@/lib/contributors";
 import { IdentityBadge, RoleBadge } from "@/components/badges";
 
@@ -14,7 +15,7 @@ function RateBar({ value, label }: { value: number | null; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5" title={`${label} ${pct}%`}>
       <span className="h-1.5 w-14 overflow-hidden rounded-full bg-sunken">
-        <span className="block h-full rounded-full bg-primary/70" style={{ width: `${pct}%` }} />
+        <span className="ac-progress-fill block h-full rounded-full bg-primary/70" style={{ width: `${pct}%` }} />
       </span>
       <span className="tabular-nums text-ink-soft">{pct}%</span>
     </span>
@@ -35,19 +36,18 @@ export default async function ContributorsPage({
   if (!session?.user) redirect("/login");
   if (!z.uuid().safeParse(projectId).success) notFound();
 
-  const { rows, projectName } = await listProjectContributors(session.user.id, projectId);
+  const { rows, projectName, teamId } = await listProjectContributors(session.user.id, projectId);
 
   return (
     <main className="mx-auto max-w-4xl space-y-5 py-5 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-ink">贡献度</h1>
-          <p className="mt-0.5 truncate text-sm text-ink-faint">{projectName}</p>
-        </div>
-        <Link href={`/projects/${projectId}`} className="ac-btn-ghost whitespace-nowrap">
-          ← 返回项目
-        </Link>
-      </div>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={teamId}
+        title="贡献度"
+        subtitle={projectName}
+        back
+        active="contributors"
+      />
 
       {rows.length === 0 ? (
         <div className="ac-card p-8 text-center text-sm text-ink-soft">

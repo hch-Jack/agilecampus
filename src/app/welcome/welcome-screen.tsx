@@ -99,7 +99,7 @@ export function WelcomeScreen({
         <div className="blob b3" />
 
       <div className="brand">
-        <div className="dot" />
+        <div className="dot" aria-hidden="true">A</div>
         <div className="name">
           <b>AgileCampus</b> · 敏捷校园
         </div>

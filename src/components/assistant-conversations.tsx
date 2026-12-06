@@ -191,14 +191,14 @@ export function AssistantConversations({
   }
 
   return (
-    <div className="shrink-0 border-b border-line pb-3">
+    <div className="assistant-conversations shrink-0 border-b border-line pb-3">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="assistant-conversation-list"
-          className="-mx-1 flex min-w-0 items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+          className="assistant-conversations-toggle -mx-1 flex min-w-0 items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
         >
           <svg
             viewBox="0 0 24 24"
@@ -241,7 +241,7 @@ export function AssistantConversations({
       {open && (
         <div
           id="assistant-conversation-list"
-          className="mt-2 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
+          className="assistant-conversation-list mt-2 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
         >
           <datalist id={CATEGORY_DATALIST_ID}>
             {categoryOptions.map((name) => (
@@ -311,7 +311,7 @@ export function AssistantConversations({
                       onClick={() => onSelect(c.id)}
                       disabled={busy}
                       aria-current={active ? "true" : undefined}
-                      className={`min-w-0 flex-1 truncate rounded px-2.5 py-2 text-left text-[13px] transition-colors disabled:opacity-60 ${
+                      className={`assistant-conversation-row min-w-0 flex-1 truncate rounded px-2.5 py-2 text-left text-[13px] transition-colors disabled:opacity-60 ${
                         active
                           ? "bg-primary-soft font-medium text-primary"
                           : "text-ink hover:bg-surface"

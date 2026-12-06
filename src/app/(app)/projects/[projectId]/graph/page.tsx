@@ -2,6 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { getProjectForUser, listProjectMilestones } from "@/lib/project";
 import { listProjectDependencies, listProjectTasks } from "@/lib/task";
 import { parseDay } from "@/lib/gantt";
@@ -33,25 +34,14 @@ export default async function RelationshipGraphPage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
-      <header className="space-y-1">
-        <div className="flex items-center gap-3 text-xs text-ink-soft">
-          <Link href={`/projects/${projectId}`} className="ac-hit hover:text-primary">
-            ← 返回项目
-          </Link>
-          <Link href={`/projects/${projectId}/timeline`} className="ac-hit hover:text-primary">
-            时间线 →
-          </Link>
-          <Link href={`/projects/${projectId}/flow`} className="ac-hit hover:text-primary">
-            流程图 →
-          </Link>
-        </div>
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          {access.project.name} · 关系图
-        </h1>
-        <p className="text-sm text-ink-soft">
-          按父子层级排列任务，横条为起止日期，箭头为任务依赖。点击任务查看详情。
-        </p>
-      </header>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={access.project.teamId}
+        title={`${access.project.name} · 关系图`}
+        subtitle="按父子层级排列任务，横条为起止日期，箭头为任务依赖。点击任务查看详情。"
+        back
+        active="graph"
+      />
 
       <RelationshipGraph
         projectId={projectId}

@@ -199,58 +199,49 @@ export function useGridInteraction({
       // 连续跨格时多次驱动整页 React 重渲染（视觉仍按刷新率更新）。
       let previewRaf = 0;
       let pendingPreview: DashboardLayoutDoc | null = null;
+      // 长距离拖动时的边缘自动滚动：用一条 rAF 循环按距离给速度，
+      // 不再每次 pointermove 都 scrollBy(16)，避免滚动与网格预览互相追着抖。
+      let autoScrollRaf = 0;
+      let pointerClient = { x: event.clientX, y: event.clientY };
 
-      function cleanup() {
-        if (previewRaf) {
-          cancelAnimationFrame(previewRaf);
-          previewRaf = 0;
+      function autoScrollStep() {
+        autoScrollRaf = 0;
+        const sc = getScrollContainer?.() ?? null;
+        const rect = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+        const edge = 72;
+        let delta = 0;
+        if (pointerClient.y < rect.top + edge) {
+          delta = -Math.min(14, Math.max(2, Math.ceil((rect.top + edge - pointerClient.y) / 8)));
+        } else if (pointerClient.y > rect.bottom - edge) {
+          delta = Math.min(14, Math.max(2, Math.ceil((pointerClient.y - (rect.bottom - edge)) / 8)));
         }
-        pendingPreview = null;
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onCancel);
-        window.removeEventListener("keydown", onKey);
-        window.removeEventListener("blur", onBlur);
-        captureTarget.removeEventListener("lostpointercapture", onLostCapture);
-        try {
-          if (captureTarget.hasPointerCapture(event.pointerId)) {
-            captureTarget.releasePointerCapture(event.pointerId);
+        if (delta !== 0) {
+          const before = sc ? sc.scrollTop : window.scrollY;
+          if (sc) sc.scrollBy(0, delta);
+          else window.scrollBy(0, delta);
+          const after = sc ? sc.scrollTop : window.scrollY;
+          // 指针没动，滚动后内容坐标却变了。必须在这里重算一次，
+          // 否则卡片会随页面滚走、离开指针，等下一个 pointermove 才追回来
+          // ——长距离拖动时看起来就是一跳一跳的抽搐。
+          if (after !== before) {
+            updateFromPointer(pointerClient.x, pointerClient.y);
+            autoScrollRaf = requestAnimationFrame(autoScrollStep);
           }
-        } catch {
-          // 已释放
+          // 滚到头（after === before）就停下；pointermove 会重新唤醒，
+          // 否则会贴着一个滚不动的边界空转一整个拖动过程。
         }
-        document.body.classList.remove("dashboard-dragging");
-        sessionRef.current = null;
-        cleanupRef.current = null;
-        setActiveId(null);
+      }
+      function armAutoScroll() {
+        if (!autoScrollRaf) autoScrollRaf = requestAnimationFrame(autoScrollStep);
       }
 
-      function finish(commit: boolean) {
+      /** 按指针位置刷新卡片视觉位移与吸附预览；pointermove 与自动滚动共用。 */
+      function updateFromPointer(clientX: number, clientY: number) {
         const s = sessionRef.current;
         if (!s) return;
-        cleanup();
-        if (!s.moved) {
-          if (s.mode === "resize" && s.node) {
-            s.node.style.removeProperty("width");
-            s.node.style.removeProperty("height");
-          }
-          return;
-        }
-        // 缩放松手先把尺寸滑回吸附尺寸；拖动则由 DashboardGrid 的 FLIP 收掉位移
-        if (s.mode === "resize") settleResize(s, commit);
-        // 即使吸附位置没变也提交一次：让 FLIP 收掉亚格子位移，
-        // 卡片从鼠标处滑入格子，而不是瞬间跳回去
-        if (commit) onCommit(s.latest);
-        else onPreview(s.snapshot);
-      }
-
-      function onMove(ev: PointerEvent) {
-        const s = sessionRef.current;
-        if (!s || ev.pointerId !== s.pointerId) return;
-        ev.preventDefault();
 
         // 内容坐标：自动滚动时 clientY 不变，内容坐标会继续增长，卡片因此能拖到屏幕外
-        const point = contentPoint(ev.clientX, ev.clientY);
+        const point = contentPoint(clientX, clientY);
         const dx = point.x - s.startX;
         const dy = point.y - s.startY;
         const dc = Math.round(dx / s.colStep);
@@ -304,19 +295,66 @@ export function useGridInteraction({
             });
           }
         }
+      }
 
-        // 靠近可滚动区域的上下边缘时自动滚动，让长布局也能拖到屏幕外
-        const edge = 64;
-        const sc = getScrollContainer?.() ?? null;
-        if (sc) {
-          const scRect = sc.getBoundingClientRect();
-          if (ev.clientY < scRect.top + edge) sc.scrollBy(0, -16);
-          else if (ev.clientY > scRect.bottom - edge) sc.scrollBy(0, 16);
-        } else if (ev.clientY < edge) {
-          window.scrollBy(0, -16);
-        } else if (ev.clientY > window.innerHeight - edge) {
-          window.scrollBy(0, 16);
+      function cleanup() {
+        if (previewRaf) {
+          cancelAnimationFrame(previewRaf);
+          previewRaf = 0;
         }
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = 0;
+        }
+        pendingPreview = null;
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onCancel);
+        window.removeEventListener("keydown", onKey);
+        window.removeEventListener("blur", onBlur);
+        captureTarget.removeEventListener("lostpointercapture", onLostCapture);
+        try {
+          if (captureTarget.hasPointerCapture(event.pointerId)) {
+            captureTarget.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // 已释放
+        }
+        document.body.classList.remove("dashboard-dragging");
+        sessionRef.current = null;
+        cleanupRef.current = null;
+        setActiveId(null);
+      }
+
+      function finish(commit: boolean) {
+        const s = sessionRef.current;
+        if (!s) return;
+        cleanup();
+        if (!s.moved) {
+          if (s.mode === "resize" && s.node) {
+            s.node.style.removeProperty("width");
+            s.node.style.removeProperty("height");
+          }
+          return;
+        }
+        // 缩放松手先把尺寸滑回吸附尺寸；拖动则由 DashboardGrid 的 FLIP 收掉位移
+        if (s.mode === "resize") settleResize(s, commit);
+        // 即使吸附位置没变也提交一次：让 FLIP 收掉亚格子位移，
+        // 卡片从鼠标处滑入格子，而不是瞬间跳回去
+        if (commit) onCommit(s.latest);
+        else onPreview(s.snapshot);
+      }
+
+      function onMove(ev: PointerEvent) {
+        const s = sessionRef.current;
+        if (!s || ev.pointerId !== s.pointerId) return;
+        ev.preventDefault();
+
+        updateFromPointer(ev.clientX, ev.clientY);
+
+        // 靠近上下边缘时交给 rAF 循环持续滚动；松手/离开边缘后自行停止
+        pointerClient = { x: ev.clientX, y: ev.clientY };
+        armAutoScroll();
       }
 
       function onUp(ev: PointerEvent) {

@@ -37,10 +37,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+      className={`ac-badge transition ${
         on
-          ? "border-primary bg-primary-soft text-primary"
-          : "border-line bg-surface text-ink-soft hover:border-primary/50 hover:text-primary"
+          ? "bg-primary text-white"
+          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
       }`}
     >
       {children}

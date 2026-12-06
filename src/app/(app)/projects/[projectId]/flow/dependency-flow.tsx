@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  NODE_H,
-  NODE_W,
   computeDependencyFlow,
   type Dependency,
   type FlowEdge,
@@ -38,7 +36,7 @@ export function DependencyFlow({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const layout = useMemo(
-    () => computeDependencyFlow({ tasks, dependencies }),
+    () => computeDependencyFlow({ tasks, dependencies }, "vertical"),
     [tasks, dependencies],
   );
   const taskById = useMemo(
@@ -129,7 +127,7 @@ export function DependencyFlow({
 
           <div className="max-h-[70vh] overflow-auto overscroll-contain">
             <div
-              className="relative"
+              className="relative mx-auto"
               style={{ width: layout.width, height: layout.height }}
             >
               {/* 阶段底色（z-0） */}
@@ -280,8 +278,8 @@ export function DependencyFlow({
                     style={{
                       left: node.x,
                       top: node.y,
-                      width: NODE_W,
-                      height: NODE_H,
+                      width: layout.nodeWidth,
+                      height: layout.nodeHeight,
                     }}
                     onMouseEnter={() => setHoveredId(node.task.id)}
                     onMouseLeave={() => setHoveredId(null)}
@@ -393,7 +391,7 @@ export function DependencyFlow({
                 <li key={task.id} className="flex items-center gap-1">
                   <Link
                     href={`/projects/${projectId}/tasks/${task.id}`}
-                    className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-ink-soft transition-colors hover:border-primary hover:text-primary"
+                    className="ac-badge flex items-center gap-1.5 bg-surface text-ink-soft transition hover:bg-primary-soft hover:text-primary"
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
@@ -411,7 +409,7 @@ export function DependencyFlow({
                   {stat && (
                     <Link
                       href={`/projects/${projectId}/flow?parent=${task.id}`}
-                      className="rounded-full border border-primary/40 bg-primary-soft px-2 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary hover:text-canvas"
+                      className="ac-badge bg-primary-soft text-[11px] font-medium text-primary transition hover:bg-primary hover:text-white"
                       title={`${stat.done}/${stat.total} 个子任务已完成`}
                       aria-label={`进入「${task.title}」的子流程，共 ${stat.total} 个任务`}
                     >

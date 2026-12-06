@@ -563,7 +563,7 @@ export function AssistantToggle() {
       aria-controls="assistant-panel"
       onClick={() => ui.setOpen(!ui.open)}
       className={`ac-btn-ghost inline-flex items-center gap-1.5 ${
-        ui.open ? "border-primary bg-primary-soft text-primary" : ""
+        ui.open ? "bg-primary-soft text-primary" : ""
       }`}
     >
       <svg

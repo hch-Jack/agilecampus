@@ -1,6 +1,7 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
@@ -20,6 +21,7 @@ import { moveTaskAction } from "./actions";
 import { TaskCard } from "./task-card";
 import { ACTIVITY_NEW_EVENT } from "@/components/activity-feed";
 import { CompletionRequestModal } from "@/components/completion-request-modal";
+import { columnKeyAt } from "@/lib/board-hit-test";
 
 export type Option = { id: string; name: string };
 
@@ -51,6 +53,7 @@ function Column({
   projectId,
   canWrite,
   stretch,
+  highlight,
 }: {
   column: BoardColumn;
   tasks: BoardTask[];
@@ -58,15 +61,18 @@ function Column({
   canWrite: boolean;
   /** 状态分组四列在宽屏均分整行；其他分组保持固定宽度横向滚动 */
   stretch?: boolean;
+  /** 指针命中兜底：dnd-kit 的 over 在缩放/浮层下可能为空 */
+  highlight?: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.key });
 
   return (
     <div
       ref={setNodeRef}
-      className={`proj-column proj-board-column min-h-40 shrink-0 space-y-2 rounded-xl border border-line p-3 transition-colors max-sm:snap-start ${
+      data-board-column={column.key}
+      className={`proj-column proj-board-column min-h-40 shrink-0 space-y-2 p-3 transition-colors max-sm:snap-start ${
         stretch ? "w-72 lg:w-auto lg:min-w-[13rem] lg:flex-1" : "w-72"
-      } ${isOver ? "drop" : ""}`}
+      } ${isOver || highlight ? "drop" : ""}`}
     >
       <h3 className={`flex items-center gap-2 text-sm font-semibold ${column.tone}`}>
         {column.label}
@@ -117,6 +123,9 @@ export function Board({
   const [activeTask, setActiveTask] = useState<BoardTask | null>(null);
   // 浮层宽度取被拖卡片的实际宽度：状态分组下四列均分，卡片不再是固定 288px
   const [dragWidth, setDragWidth] = useState<number | null>(null);
+  // 与工作台看板同一套指针命中：dnd-kit 的 over 在嵌套/缩放下可能为空
+  const [overKey, setOverKey] = useState<string | null>(null);
+  const dragPointRef = useRef<{ x: number; y: number } | null>(null);
   // 学生拖到「已完成」→ 完成申请弹窗（确认 + 完成情况/附件），任务留在原列
   const [completionTask, setCompletionTask] = useState<BoardTask | null>(null);
   // 桌面：按下移动 4px 即拖（与之前完全一致）。
@@ -125,6 +134,27 @@ export function Board({
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
   );
+
+  // 拖动中用指针位置驱动列高亮，结束时也用它兜底落列（浮层会盖住指针）
+  useEffect(() => {
+    if (!activeTask) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      dragPointRef.current = { x: e.clientX, y: e.clientY };
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const p = dragPointRef.current;
+        setOverKey(p ? columnKeyAt(p.x, p.y) : null);
+      });
+    };
+    window.addEventListener("pointermove", onMove, true);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove, true);
+      setOverKey(null);
+    };
+  }, [activeTask]);
 
   const columns = deriveColumns(groupBy, { members, milestones });
 
@@ -140,7 +170,9 @@ export function Board({
     setActiveTask(null);
     setDragWidth(null);
     const taskId = String(event.active.id);
-    const over = event.over?.id;
+    const point = dragPointRef.current;
+    dragPointRef.current = null;
+    const over = event.over?.id ?? (point ? columnKeyAt(point.x, point.y) : null);
     if (!over) return;
     const column = columns.find((c) => c.key === String(over));
     const task = optimisticTasks.find((t) => t.id === taskId);
@@ -199,7 +231,7 @@ export function Board({
       {/* 列数随分组维度而变，故横向滚动而非固定三栏；手机上逐列吸附，滑一列停一列。
           拖拽中临时关掉吸附，否则自动滚动每走一步都会被吸回列边。 */}
       <div
-        className={`flex gap-4 overflow-x-auto pb-2 ${
+        className={`flex gap-6 overflow-x-auto pb-2 ${
           activeTask ? "max-sm:snap-none" : "max-sm:snap-x max-sm:snap-mandatory"
         }`}
       >
@@ -211,6 +243,7 @@ export function Board({
             projectId={projectId}
             canWrite={canWrite}
             stretch={groupBy === "status"}
+            highlight={overKey === col.key}
           />
         ))}
       </div>
@@ -222,22 +255,26 @@ export function Board({
           onClose={() => setCompletionTask(null)}
         />
       )}
-      {/* 拖拽浮层：卡片跟手，原位留低透明幽灵（样式见 project.css 的 proj-ghost） */}
-      <DragOverlay dropAnimation={null}>
-        {activeTask ? (
-          <div
-            className="ac-card proj-card proj-ghost w-72 p-3 text-sm"
-            style={dragWidth ? { width: dragWidth } : undefined}
-          >
-            <p className="font-medium text-ink">{activeTask.title}</p>
-            <p className="mt-1 text-xs text-ink-soft">
-              {activeTask.assigneeName ?? "未分配"}
-              {(activeTask.startDate || activeTask.dueDate) &&
-                ` · ${activeTask.startDate ?? "…"}→${activeTask.dueDate ?? "…"}`}
-            </p>
-          </div>
-        ) : null}
-      </DragOverlay>
+      {/* 拖拽浮层：与工作台看板一致，portal 到 body，避免被任何祖先 transform 缩放；
+          原位卡片留低透明幽灵（样式见 project.css 的 proj-ghost） */}
+      {activeTask &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <DragOverlay dropAnimation={null}>
+            <div
+              className="ac-card proj-card proj-ghost w-72 p-3 text-sm"
+              style={dragWidth ? { width: dragWidth } : undefined}
+            >
+              <p className="font-medium text-ink">{activeTask.title}</p>
+              <p className="mt-1 text-xs text-ink-soft">
+                {activeTask.assigneeName ?? "未分配"}
+                {(activeTask.startDate || activeTask.dueDate) &&
+                  ` · ${activeTask.startDate ?? "…"}→${activeTask.dueDate ?? "…"}`}
+              </p>
+            </div>
+          </DragOverlay>,
+          document.body,
+        )}
     </DndContext>
   );
 }

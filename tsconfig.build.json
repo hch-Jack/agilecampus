@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  // next build 只查应用源码与配置文件。tests/ 有 125 个文件，每个都拖进生产
+  // 构建的类型检查里，而它们对构建产物没有任何影响；测试类型由 IDE 与全量
+  // `tsc --noEmit` 覆盖。
+  "include": [
+    "next-env.d.ts",
+    "*.ts",
+    "*.mts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "tests"]
+}

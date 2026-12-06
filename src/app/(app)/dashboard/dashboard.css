@@ -13,13 +13,22 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: 32px;
-  gap: 12px;
+  gap: 20px;
 }
 
 .dashboard-widget {
   min-width: 0;
   min-height: 0;
   position: relative;
+  /* 柔光阴影必须挂在**外层**：宽屏下本元素有 content-visibility:auto，
+     它会给后代加绘制包含（paint containment），把内层 ac-card 的圆角阴影
+     裁成外层的方框——圆角处就露出一块深色直角。外套自身不随后代被裁。 */
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard-widget > .dashboard-widget-inner {
+  box-shadow: none;
 }
 
 /* 宽屏网格里，屏幕外的卡片跳过渲染：抽屉挤压正文、常驻栏开合都会让整页宽度在
@@ -137,16 +146,26 @@
   margin-top: 8px;
 }
 
-/* 统计卡的字号同时跟卡片的宽、高走：拖宽按宽度系数放大，拖高按高度系数放大，
-   取两者较小值 —— 卡片怎么变都既铺满又不溢出。标签也按同一套轴缩放。 */
+/* 统计卡：左字右数横向居中对齐（soft 与 glass 同步生效） */
+.dw-stat {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .dw-stat-label {
-  font-size: calc(clamp(0.75rem, min(5cqi, 11cqh), 1.25rem) * var(--dw-fs-factor));
+  font-size: calc(0.95rem * var(--dw-fs-factor));
+  font-weight: 500;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .dw-stat-value {
   font-size: calc(clamp(1.5rem, min(22cqi, 64cqh), 7rem) * var(--dw-fs-factor));
-  line-height: 1.05;
+  line-height: 1;
+  margin-top: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -868,12 +887,13 @@ html[data-dashboard-freezing] .app-content {
 .dashboard-widget-active {
   z-index: 5;
   will-change: transform;
+  /* 阴影挂外层（内层的会被 content-visibility 裁成方角） */
+  box-shadow: 0 24px 48px -20px rgba(99, 102, 241, 0.42);
 }
 
 .dashboard-widget-active .dashboard-widget-inner {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
-  box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.35);
 }
 
 /* 覆盖内容区的拖拽层：挡点击，但不挡移除按钮与缩放手柄 */
@@ -889,14 +909,15 @@ html[data-dashboard-freezing] .app-content {
 /* 移除按钮浮在右上角：不占卡片高度（统计卡只有 76px），也不压住左侧标题 */
 .dashboard-widget-remove {
   position: absolute;
-  top: 2px;
-  right: 4px;
+  top: 4px;
+  right: 6px;
   z-index: 3;
-  border-radius: 4px;
-  padding: 1px 6px;
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   color: var(--color-high);
-  transition: background-color 0.15s ease;
+  box-shadow: 0 6px 14px -10px rgba(100, 116, 139, 0.45);
+  transition: background-color 0.3s ease;
   cursor: pointer;
   font-size: 11px;
   line-height: 16px;
@@ -932,9 +953,9 @@ html[data-dashboard-freezing] .app-content {
   display: flex;
   align-items: center;
   gap: 1px;
-  border-radius: 6px;
-  padding: 1px 2px;
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   color: var(--color-ink-soft);
   font-size: 11px;
   line-height: 18px;
@@ -943,8 +964,8 @@ html[data-dashboard-freezing] .app-content {
 }
 
 .dashboard-widget-scale button {
-  border-radius: 4px;
-  padding: 0 5px;
+  border-radius: 999px;
+  padding: 0 6px;
   color: var(--color-ink-soft);
   cursor: pointer;
 }
@@ -996,9 +1017,10 @@ body.proj-cosmic.dashboard-dragging * {
    浅色主题用暖橙底 + 描边；宇宙主题调亮字色、压低底色，避免跟深蓝背景打架。 */
 .dashboard-shell,
 .rail-shell {
-  --dw-overdue-ink: #c2410c;
-  --dw-overdue-soft: #fff4e8;
-  --dw-overdue-line: #e9a15c;
+  /* 逾期 / 待处理 = 红；中优先级与今日截止另行用琥珀黄，完成态用薄荷绿 */
+  --dw-overdue-ink: #dc2626;
+  --dw-overdue-soft: #fef2f2;
+  --dw-overdue-line: #fca5a5;
 }
 body.proj-cosmic .dashboard-shell,
 body.proj-cosmic .rail-shell {
@@ -1036,9 +1058,9 @@ body.proj-cosmic .workbench-card.is-overdue {
 /* 拖拽浮层 portal 到 body，离开了 .dashboard-shell，拿不到上面的
    --dw-overdue-* 变量；这里给浮层单独补一套，逾期卡拖起来颜色也一致。 */
 .workbench-card.is-overdue.proj-ghost {
-  --dw-overdue-ink: #c2410c;
-  --dw-overdue-soft: #fff4e8;
-  --dw-overdue-line: #e9a15c;
+  --dw-overdue-ink: #dc2626;
+  --dw-overdue-soft: #fef2f2;
+  --dw-overdue-line: #fca5a5;
   border-color: var(--dw-overdue-line);
   background-color: var(--dw-overdue-soft);
 }
@@ -1052,10 +1074,15 @@ body.proj-cosmic .workbench-card.is-overdue.proj-ghost {
 
 /* 待办审批卡还有未处理申请：整卡暖橙底 + 橙边，和「逾期」同一套橙色语义。
    宇宙主题的 `body.proj-cosmic .ac-card` 会压回深蓝玻璃，需要更高层级覆盖。 */
+.dashboard-widget-alert {
+  box-shadow:
+    0 0 0 1px var(--dw-overdue-line),
+    0 18px 36px -22px rgba(239, 68, 68, 0.25);
+}
 .dashboard-widget-alert .dashboard-widget-inner {
-  border-color: var(--dw-overdue-line);
+  border-color: transparent;
   background-color: var(--dw-overdue-soft);
-  box-shadow: inset 0 0 0 1px var(--dw-overdue-line);
+  box-shadow: none;
 }
 body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   border-color: var(--dw-overdue-line);
@@ -1090,7 +1117,7 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   .dashboard-grid {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 20px;
   }
   .dashboard-widget {
     grid-column: auto !important;
@@ -1141,20 +1168,38 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
    关键：常驻栏的 shell **不能**用 `.dashboard-shell`（那是名为 dashboard 的容器，
    会命中上面 `max-width: 719.98px` 的只读堆叠规则，把常驻栏永远压成单列）。 */
 .app-rail {
+  --rail-width: 304px;
   position: sticky;
   /* 顶栏高度：sticky top-0 的 app-topbar（py-3 + 40px 头像）约 64px */
   top: var(--app-topbar-h, 64px);
   z-index: 10;
   flex: 0 0 auto;
-  width: 304px;
+  width: var(--rail-width);
   height: calc(100vh - var(--app-topbar-h, 64px));
-  border-right: 1px solid var(--color-line);
-  background: var(--color-canvas);
-  transition: width 180ms ease;
+  border-right: 0;
+  background: transparent;
+  transition: width 460ms var(--soft-ease);
 }
 
 .app-rail.is-collapsed {
   width: 30px;
+}
+
+/* 固定内容宽度 + 外层裁切：
+   展开时栏宽从 30 动画到 304，里面的网格始终按 304 排版，不会每过一帧
+   就重排一次卡片（这正是旧动画看起来「挤出来」的原因）；视觉上像一条
+   柔和的帘子被拉开。收起按钮挂在这个裁切层外面，不会被裁掉。 */
+.rail-clip {
+  /* 绝对定位铺在栏里：收起时细条仍能占满整条高度，而裁切层不会因为
+     还留着 304px 宽/全高的内容把页面撑出多余滚动。 */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.app-rail.is-collapsed .rail-clip {
+  pointer-events: none;
 }
 
 /* 滚动放在内层：收起按钮钉在栏的右缘中点，不能随内容滚走。
@@ -1162,6 +1207,7 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
    顺带解决抖动：没有滚动条就没有「内容变长 → 滚动条出现 → 栏宽缩 8px → 网格左右抖」，
    `overflow-anchor: none` 则关掉内容变化时的滚动锚定。 */
 .rail-scroll {
+  width: var(--rail-width);
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1169,6 +1215,31 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   overflow-anchor: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms ease 90ms,
+    transform 460ms var(--soft-ease),
+    visibility 0s;
+}
+
+/* 首次展开（此前从未挂载过）也走同一段入场，而不是「啪」地出现 */
+@starting-style {
+  .rail-scroll {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.app-rail.is-collapsed .rail-scroll {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-10px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 180ms ease,
+    visibility 0s linear 160ms;
 }
 
 .rail-scroll::-webkit-scrollbar {
@@ -1181,46 +1252,49 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   container: rail / inline-size;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 10px 20px;
+  gap: 12px;
+  padding: 14px 12px 24px;
 }
 
 .rail-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0 4px;
 }
 
 .rail-title {
   font-family: var(--font-display, inherit);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--color-ink-soft);
 }
 
 /* 栏头右侧：常驻栏自己的编辑开关（与工作台编辑互不影响） */
 .rail-edit {
-  border: 1px solid var(--color-line);
+  border: 0;
   border-radius: 999px;
-  padding: 0 10px;
+  background: var(--color-surface);
+  padding: 0 12px;
   color: var(--color-ink-soft);
   cursor: pointer;
   font-size: 11px;
-  line-height: 20px;
-  transition: color 120ms, background-color 120ms, border-color 120ms;
+  line-height: 22px;
+  box-shadow: 0 8px 18px -12px rgba(100, 116, 139, 0.5);
+  transition: color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .rail-edit:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: 0 12px 24px -14px rgba(99, 102, 241, 0.45);
 }
 
 .rail-edit.is-on {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: var(--shadow-button);
 }
 
 /* 收起按钮：挂在展开栏右缘中线的页边留白里（正文 p-6 的 24px）。
@@ -1237,23 +1311,27 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   height: 72px;
   place-items: center;
   transform: translateY(-50%);
-  border: 1px solid var(--color-line);
-  border-left: none;
-  /* 平左缘贴住栏边框、右侧圆角：看起来是挂在栏边上的小把手，而不是压在栏上 */
-  border-radius: 0 12px 12px 0;
+  border: 0;
+  /* 柔光小把手：一枚浮在栏边的白色胶囊 */
+  border-radius: 999px;
   background: var(--color-surface);
-  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 24px -12px rgba(100, 116, 139, 0.55);
   color: var(--color-ink-soft);
   cursor: pointer;
   font-size: 17px;
   line-height: 1;
-  transition: color 120ms, background-color 120ms, border-color 120ms;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s ease;
 }
 
 .rail-collapse:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  box-shadow: 0 14px 28px -14px rgba(99, 102, 241, 0.5);
+  transform: translateY(-50%) scale(1.04);
 }
 
 .rail-collapse:focus-visible,
@@ -1275,6 +1353,19 @@ body.proj-cosmic .dashboard-widget-alert .dashboard-widget-inner {
   color: var(--color-ink-faint);
   cursor: pointer;
   transition: color 120ms, background-color 120ms;
+  /* 等栏宽基本收拢、内容淡出之后再出现，避免细条在半宽时被挤成一团 */
+  animation: rail-strip-in 220ms var(--soft-ease) 360ms both;
+}
+
+@keyframes rail-strip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .rail-strip:hover:not(:disabled) {
@@ -1346,11 +1437,24 @@ body.proj-cosmic .app-rail .dashboard-widget-remove {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app-rail {
+    transition: none !important;
+  }
+  .rail-scroll {
+    transition: none !important;
+    transform: none !important;
+  }
+  .rail-strip {
+    animation: none !important;
+  }
+}
+
 @container dashboard (max-width: 719.98px) {
   .dashboard-grid {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 20px;
   }
   .dashboard-widget {
     grid-column: auto !important;
@@ -1467,49 +1571,50 @@ body.proj-cosmic .schedule-day-modal {
 .dashboard-shell a.ac-badge,
 .dashboard-shell button.ac-badge {
   padding: 0.24rem 0.75rem;
-  box-shadow: 0 1px 0 rgba(28, 22, 12, 0.04);
+  box-shadow: 0 6px 14px -12px rgba(100, 116, 139, 0.4);
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
 }
 .dashboard-shell a.ac-badge:hover,
 .dashboard-shell button.ac-badge:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px -6px rgba(41, 74, 120, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -14px rgba(99, 102, 241, 0.45);
 }
 
 /* 快捷入口瓦片：悬停时轻浮起 + 更清晰的投影，和胶囊同一套「可点」语言 */
 .dw-link {
   transition:
-    border-color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
 }
 .dw-link:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -10px rgba(41, 74, 120, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.42);
 }
 
 /* 编辑工作台入口：胶囊形 + 主色渐变底 + 悬停金属扫光 —— 编辑态的门面按钮 */
 .dashboard-edit-toggle {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(41, 74, 120, 0.3);
-  background-image: linear-gradient(180deg, var(--color-primary-soft), var(--color-surface) 72%);
+  border: 0;
+  background-color: var(--color-surface);
+  background-image: none;
   color: var(--color-primary);
-  box-shadow: 0 1px 2px rgba(28, 22, 12, 0.06);
+  box-shadow: 0 10px 24px -16px rgba(100, 116, 139, 0.5);
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    border-color 0.18s ease;
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease),
+    background-color 0.3s ease;
 }
 .dashboard-edit-toggle:hover {
-  border-color: rgba(41, 74, 120, 0.55);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px -8px rgba(41, 74, 120, 0.5);
+  background-color: var(--color-primary-soft);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 32px -18px rgba(99, 102, 241, 0.5);
 }
 /* 悬停时一道高光从左扫到右，像刷了一层金属漆 */
 .dashboard-edit-toggle::after {
@@ -1549,8 +1654,8 @@ body.proj-cosmic .schedule-day-modal {
 .dw-mini-btn:hover {
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
-  border-color: rgba(41, 74, 120, 0.22);
-  transform: translateY(-1px);
+  border-color: transparent;
+  transform: translateY(-2px);
 }
 
 /* 专注 / 休息计时按钮 */
@@ -1570,19 +1675,16 @@ body.proj-cosmic .schedule-day-modal {
     color 0.18s ease,
     border-color 0.18s ease;
 }
-/* 主按钮：藏青→靛的渐变底 + 一点自发光，像计时器的「启动键」 */
+/* 主按钮：靛蓝柔光，像计时器的「启动键」 */
 .dw-focus-btn-primary {
   color: #fff;
-  background-image: linear-gradient(160deg, #3a63a6 0%, #294a78 55%, #33356e 100%);
-  box-shadow:
-    0 2px 8px -4px rgba(41, 74, 120, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-button);
 }
 .dw-focus-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 7px 18px -8px rgba(41, 74, 120, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-button-hover);
 }
 .dw-focus-btn-primary:active {
   transform: translateY(0);
@@ -1590,12 +1692,541 @@ body.proj-cosmic .schedule-day-modal {
 /* 次按钮：幽灵描边，悬停染主色 */
 .dw-focus-btn-ghost {
   color: var(--color-ink-soft);
-  border: 1px solid var(--color-line-strong);
+  border: 0;
   background-color: var(--color-surface);
+  box-shadow: 0 8px 18px -14px rgba(100, 116, 139, 0.5);
 }
 .dw-focus-btn-ghost:hover {
   color: var(--color-primary);
-  border-color: var(--color-primary);
   background-color: var(--color-primary-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.45);
+}
+
+/* ============================================================
+   日程表 · 柔和界面风（Soft UI）
+   内层区块改成雾灰圆角块，月历格子改成独立白色小卡，
+   去掉 1px 网格线与硬边框，动效跟随全站 300ms 曲线。
+   ============================================================ */
+.dw-schedule {
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.dw-schedule-toggle {
+  border: 0;
+  background: var(--color-canvas);
+  padding: 0 12px;
+  line-height: 22px;
+  color: var(--color-ink-soft);
+  box-shadow: 0 6px 16px -14px rgba(100, 116, 139, 0.45);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-schedule-toggle:hover {
+  background: var(--color-surface);
+  color: var(--color-primary);
   transform: translateY(-1px);
+  box-shadow: 0 12px 22px -16px rgba(99, 102, 241, 0.45);
+}
+.dw-schedule-toggle[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(99, 102, 241, 0.55);
+}
+.dw-schedule-toggle[aria-pressed="true"]:hover {
+  background: var(--color-primary-hover);
+  color: #fff;
+}
+
+/* 甘特 / 任务池 / 月历：内层不再叠一张白色 ac-card，改成雾灰圆角区块 */
+.dw-schedule-gantt,
+.dw-cal-pool,
+.dw-cal-grid,
+.dw-unscheduled {
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-canvas) 72%, var(--color-surface));
+  box-shadow: none;
+}
+
+.dw-gantt-head {
+  border-bottom-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dw-schedule-gantt .border-b {
+  border-bottom-color: color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+.dw-schedule-gantt li {
+  border-radius: 0.75rem;
+  transition: background-color 0.25s ease;
+}
+.dw-schedule-gantt li:hover {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+}
+.dw-schedule-gantt span.dw-micro.rounded {
+  border-radius: 0.5rem;
+  box-shadow: 0 3px 8px -3px rgba(15, 23, 42, 0.28);
+}
+
+/* 月历：格子之间留白，每个日期是一张白色小卡 */
+.dw-cal-grid {
+  padding: 12px;
+}
+.dw-cal-grid > .grid-cols-7 {
+  gap: 4px;
+}
+.dw-cal-day {
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  box-shadow: 0 6px 14px -12px rgba(100, 116, 139, 0.45);
+  transition:
+    transform 0.25s var(--soft-ease),
+    box-shadow 0.25s var(--soft-ease),
+    background-color 0.25s ease;
+}
+.dw-cal-day:hover {
+  background: var(--color-surface);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -14px rgba(99, 102, 241, 0.42);
+}
+.dw-cal-day.text-ink-faint {
+  background: transparent;
+  box-shadow: none;
+}
+.dw-cal-day.border-primary {
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+}
+.dw-cal-day .dw-micro.rounded {
+  border-radius: 0.4375rem;
+  padding: 1px 5px;
+}
+
+/* 任务池 */
+.dw-cal-pool {
+  padding: 12px;
+}
+.dw-cal-pool-item {
+  border-radius: 0.75rem;
+  transition:
+    transform 0.25s var(--soft-ease),
+    background-color 0.25s ease,
+    box-shadow 0.25s var(--soft-ease);
+}
+.dw-cal-pool-item:hover {
+  transform: translateX(1px);
+  box-shadow: 0 8px 16px -14px rgba(99, 102, 241, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-schedule-toggle,
+  .dw-cal-day,
+  .dw-cal-pool-item,
+  .dw-schedule-gantt li {
+    transition: none !important;
+  }
+}
+
+/* 日程表内的滚动条：去掉系统箭头，拇指改成低饱和靛蓝 */
+.dw-cal-scroll,
+.dw-schedule-gantt,
+.dw-cal-pool-list,
+.dw-unscheduled {
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 30%, transparent) transparent;
+}
+.dw-cal-scroll::-webkit-scrollbar-button,
+.dw-schedule-gantt::-webkit-scrollbar-button,
+.dw-cal-pool-list::-webkit-scrollbar-button,
+.dw-unscheduled::-webkit-scrollbar-button {
+  display: none;
+}
+.dw-cal-scroll::-webkit-scrollbar-thumb,
+.dw-schedule-gantt::-webkit-scrollbar-thumb,
+.dw-cal-pool-list::-webkit-scrollbar-thumb,
+.dw-unscheduled::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+/* 工作台/常驻栏卡片内的紧凑按钮：外层卡片有 overflow 裁切，
+   按钮自带的大半径柔光会在卡片边角被切成直角。卡片内改用扁平按钮，
+   靠底色与圆角表达层级；hover 只做轻微位移，不再画可能被裁掉的阴影。 */
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost) {
+  box-shadow: none;
+}
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost):hover:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+.dashboard-widget :is(.ac-btn, .ac-btn-ghost):active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ============================================================
+   工作台卡片统一 Soft UI 层
+   所有卡片共用：随卡片宽度变化的留白、标题彩色圆点、柔和内层列表 / 瓦片。
+   容器查询 + --dw-fs-factor 保证拉伸、缩放、编辑态下视觉一致。
+   ============================================================ */
+.dashboard-widget {
+  --dw-accent: var(--color-primary);
+}
+.dashboard-widget[data-widget-type="stat_overdue"],
+.dashboard-widget[data-widget-type="approvals"] {
+  --dw-accent: var(--color-high);
+}
+.dashboard-widget[data-widget-type="stat_today"],
+.dashboard-widget[data-widget-type="upcoming"],
+.dashboard-widget[data-widget-type="milestones"] {
+  --dw-accent: var(--color-medium);
+}
+.dashboard-widget[data-widget-type="activity_feed"],
+.dashboard-widget[data-widget-type="my_teams"],
+.dashboard-widget[data-widget-type="clock"] {
+  --dw-accent: var(--color-violet);
+}
+.dashboard-widget[data-widget-type="my_projects"],
+.dashboard-widget[data-widget-type="focus_timer"],
+.dashboard-widget[data-widget-type="resource_usage"],
+.dashboard-widget[data-widget-type="quick_links"] {
+  --dw-accent: var(--color-teal);
+}
+.dashboard-widget[data-widget-type="unread_messages"],
+.dashboard-widget[data-widget-type="library"] {
+  --dw-accent: var(--color-accent);
+}
+.dashboard-widget[data-widget-type="note"],
+.dashboard-widget[data-widget-type="countdown"] {
+  --dw-accent: var(--color-violet);
+}
+
+/* 卡片左上的低饱和柔光：每张卡有轻微主色相，不抢内容 */
+.dashboard-widget-inner {
+  background-image: radial-gradient(
+    135% 95% at 0% 0%,
+    color-mix(in srgb, var(--dw-accent) 7%, transparent),
+    transparent 58%
+  );
+  background-repeat: no-repeat;
+}
+
+.dashboard-widget-content {
+  /* 卡片尺寸与单卡内容缩放一起决定留白，缩小时不会显得「边框挤内容」 */
+  --dw-pad: calc(clamp(12px, 2.4cqi, 18px) * var(--dw-card-scale, 1));
+}
+.dw-shell,
+.dw-stat,
+.dw-note,
+.dw-clock,
+.dw-countdown,
+.dw-focus {
+  padding: var(--dw-pad);
+}
+.dw-shell-body {
+  margin-top: 10px;
+}
+
+/* 标题：统一 15–16px 字级 + 彩色圆点 */
+.dw-shell-title,
+.dw-title,
+.dw-stat-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.dw-shell-title,
+.dw-title {
+  font-size: calc(clamp(0.875rem, 2.2cqi, 1rem) * var(--dw-fs-factor));
+}
+.dw-shell-title::before,
+.dw-title::before,
+.dw-stat-label::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+
+/* 列表行：统一的柔光内层卡片；hover 只染色，不硬边框 */
+.dw-list {
+  gap: calc(6px * var(--dw-card-scale, 1));
+}
+.dw-shell-body > ul,
+.dw-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--dw-card-scale, 1));
+  margin-inline: 0;
+}
+.dw-shell-body > ul > li + li {
+  margin-top: 0;
+}
+.dw-list > li,
+.dw-shell-body > ul > li,
+.dw-activity > ul > li {
+  padding: calc(8px * var(--dw-card-scale, 1)) 10px;
+  margin-inline: -4px;
+  border-radius: 0.875rem;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.dw-list > li:hover,
+.dw-shell-body > ul > li:hover,
+.dw-activity > ul > li:hover {
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+}
+/* 最新记录卡：padding 跟卡片缩放走，列表行与其它卡保持同一套行卡 */
+.dw-activity {
+  padding: var(--dw-pad);
+}
+.dw-activity > ul {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--dw-card-scale, 1));
+}
+.dw-activity > ul > li + li {
+  margin-top: 0;
+}
+
+/* 空状态：一块浅雾灰圆角提示，而不是一行无处安放的灰字 */
+.dashboard-widget-content .dw-shell-body > p:only-child {
+  margin: 2px 0;
+  padding: 14px 16px;
+  border-radius: 0.875rem;
+  background: var(--color-canvas);
+  line-height: 1.6;
+}
+
+/* 消息瓦片 / 快捷入口瓦片：无描边、浅主色底、hover 浮起 */
+.dw-tile,
+.dw-link {
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+  box-shadow: 0 8px 20px -18px color-mix(in srgb, var(--dw-accent) 40%, transparent);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-tile {
+  padding: 8px 4px;
+}
+.dw-tile:hover,
+.dw-link:hover {
+  background: color-mix(in srgb, var(--dw-accent) 10%, var(--color-surface));
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--dw-accent) 45%, transparent);
+}
+.dw-link {
+  padding: calc(10px * var(--dw-card-scale, 1)) 12px;
+}
+/* 资源库顶部的个人 / 团队文件数瓦片 */
+.dw-lib-tile {
+  border: 0;
+  background: color-mix(in srgb, var(--dw-accent) 6%, var(--color-surface));
+  box-shadow: 0 8px 18px -18px color-mix(in srgb, var(--dw-accent) 40%, transparent);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.dw-lib-tile:hover {
+  background: color-mix(in srgb, var(--dw-accent) 10%, var(--color-surface));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--dw-accent) 45%, transparent);
+}
+/* 倒计时标题与其它卡标题使用同一颗语义色圆点 */
+.dw-countdown .dw-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.dw-countdown .dw-item::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+
+/* 卡片内的细动作 / 计时按钮：与卡片圆角一致 */
+.dw-mini-btn {
+  border-radius: 999px;
+}
+.dw-focus-btn {
+  border-radius: 999px;
+}
+.dw-focus-head > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dw-focus-head > p:first-child::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--dw-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dw-accent) 11%, transparent);
+}
+.dw-clock-zones {
+  border-top-color: color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-tile,
+  .dw-link,
+  .dw-lib-tile,
+  .dw-list > li,
+  .dw-shell-body > ul > li,
+  .dw-activity > ul > li {
+    transition: none !important;
+  }
+  .dw-tile:hover,
+  .dw-link:hover,
+  .dw-lib-tile:hover {
+    transform: none;
+  }
+}
+
+/* 编辑/拖拽期间关闭卡片的内容可见性跳过：
+   从下往上挤动时，别的卡片会在「屏外跳过」与「屏内绘制」之间切换，
+   配合 FLIP 位移动画看起来就是抽搐。编辑态与拖拽中让所有卡片保持完整渲染。 */
+.dashboard-shell.is-editing .dashboard-widget,
+body.dashboard-dragging .dashboard-widget {
+  content-visibility: visible;
+}
+
+/* 拖动最底部卡片时，网格高度会随预览变化；关掉滚动锚定，
+   避免浏览器为「保持可视位置」反推滚动条，配合 FLIP 产生上下抽搐。 */
+.dashboard-shell,
+.dashboard-grid {
+  overflow-anchor: none;
+}
+body.dashboard-dragging {
+  overflow-anchor: none;
+}
+
+/* ============================================================
+   Glassmorphism 工作台暗夜玻璃皮肤 —— 严格限定在 html[data-ui="glass"]
+   换皮不换骨：只覆写颜色、背景、边框、阴影与模糊，严禁改动网格、宽高与间距
+   ============================================================ */
+html[data-ui="glass"] .dashboard-widget {
+  box-shadow: var(--shadow-card);
+}
+html[data-ui="glass"] .dashboard-widget-inner {
+  background-color: var(--color-glass-fill);
+  border: 1px solid var(--color-glass-border);
+  -webkit-backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+}
+
+/* 内层任务卡、瓦片与子项：中性微透玻璃底（低模糊保可读性，禁用深蓝/深黑实底） */
+html[data-ui="glass"] .dw-tile,
+html[data-ui="glass"] .dw-link,
+html[data-ui="glass"] .dw-lib-tile,
+html[data-ui="glass"] .dashboard-widget-content .bg-sunken,
+html[data-ui="glass"] .dashboard-widget-content .bg-surface {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+html[data-ui="glass"] .dw-tile:hover,
+html[data-ui="glass"] .dw-link:hover,
+html[data-ui="glass"] .dw-lib-tile:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+/* 工作台统计数字：高对比度纯白 + Nocturne 展示衬线，去暗色油墨渐变 */
+html[data-ui="glass"] .dw-stat-value,
+html[data-ui="glass"] .dw-tile-value,
+html[data-ui="glass"] .dw-clock-time,
+html[data-ui="glass"] .dw-countdown-value,
+html[data-ui="glass"] .dw-focus-time {
+  font-family: var(--font-ui-display);
+  font-variant-numeric: tabular-nums;
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* 消灭白/淡粉实底与左侧红边：零红边，仅靠内部珊瑚红文字与逾期胶囊预警 */
+html[data-ui="glass"] .dashboard-shell,
+html[data-ui="glass"] .rail-shell {
+  --dw-overdue-ink: #fda4af;
+  --dw-overdue-soft: rgba(255, 255, 255, 0.06);
+  --dw-overdue-line: var(--color-glass-border);
+}
+html[data-ui="glass"] .dw-stat.is-alert {
+  background-color: transparent;
+  box-shadow: none;
+}
+html[data-ui="glass"] .dashboard-widget-alert {
+  box-shadow: var(--shadow-card);
+}
+html[data-ui="glass"] .dashboard-widget-alert .dashboard-widget-inner {
+  background-color: var(--color-glass-fill);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: none;
+}
+html[data-ui="glass"] .workbench-card.is-overdue,
+html[data-ui="glass"] .workbench-card.is-overdue.proj-ghost {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: none;
+}
+html[data-ui="glass"] .schedule-day-modal {
+  background-color: rgba(11, 19, 34, 0.94);
+  border: 1px solid var(--color-glass-border);
+}
+
+/* 日程表工具胶囊与日历清爽微透条 */
+html[data-ui="glass"] .dw-schedule-toggle {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-ink-soft);
+}
+html[data-ui="glass"] .dw-schedule-toggle[aria-pressed="true"] {
+  border-color: rgba(228, 184, 99, 0.38);
+  background: rgba(228, 184, 99, 0.16);
+  color: var(--color-champagne);
+}
+html[data-ui="glass"] .dw-cal-bar {
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+html[data-ui="glass"] .dw-cal-bar:hover {
+  background-color: rgba(228, 184, 99, 0.18);
+  border-color: rgba(228, 184, 99, 0.38);
+}
+
+/* 最新记录与列表链接：默认去下划线，仅 hover 显示 */
+html[data-ui="glass"] .dashboard-widget-content a {
+  text-decoration: none;
+}
+html[data-ui="glass"] .dashboard-widget-content a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 拖拽浮影改暗夜香槟光晕 */
+html[data-ui="glass"] .dashboard-widget-drag-overlay {
+  box-shadow: 0 24px 48px -18px rgba(3, 7, 18, 0.72), 0 0 0 1px rgba(228, 184, 99, 0.35);
 }

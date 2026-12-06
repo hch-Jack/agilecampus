@@ -1,162 +1,183 @@
 @import "tailwindcss";
 
-/* 得意黑 Smiley Sans —— 中文标题专用（人文+几何的中文黑体，窄身斜体，更有设计感） */
-@font-face {
-  font-family: "Smiley Sans";
-  src: url("/fonts/SmileySans-Oblique.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ============================================================
-   AgileCampus 设计系统 · 「学术工作台」
-   净暖白纸背景 · 雅靛蓝主色 · 琥珀点缀 · 衬线标题 + Geist 正文
+   AgileCampus 设计系统 ·「柔和界面风 Soft UI」
+   雾灰画布 · 白色柔光卡片 · 靛蓝主色 · 粉/薄荷/琥珀点缀
+   大圆角（卡片 24px / 按钮输入 16px）· 彩色柔光阴影 · 300–500ms 动效
+   规范见 docs/soft-ui-style.md
    ============================================================ */
 
 @theme {
-  /* 中性 · 净暖白纸感（略提对比，更清透）
-     文字三档：ink 正文 / ink-soft 次级 / ink-faint 辅助，各自对应内容重要性 */
-  --color-canvas: #f3f1ea;
+  /* 画布与层级：Mist 打底，Cloud White 托起卡片 */
+  --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
-  --color-sunken: #f0ede4;
-  --color-ink: #1a1913;
-  --color-ink-soft: #494438;
-  --color-ink-faint: #7b7364;
-  /* 标题墨色：偏藏青的深墨（不是纯黑），与主色同源、比正文更有「品牌感」 */
-  --color-ink-heading: #223449;
-  --color-line: #e8e3d8;
-  --color-line-strong: #d8d1c2;
+  --color-sunken: #eef2f8;
 
-  /* 主色 · 藏青（更沉稳有分量） */
-  --color-primary: #294a78;
-  --color-primary-hover: #1e3a60;
-  --color-primary-soft: #e8eef8;
-  --color-primary-ring: #bcccea;
+  /* 文字四档：不用纯黑，最深的标题也只到 #111827 */
+  --color-ink: #1f2937;
+  --color-ink-soft: #475569;
+  --color-ink-faint: #64748b;
+  --color-ink-heading: #111827;
 
-  /* 点缀 · 赭陶（更暖润） */
-  --color-accent: #bf6a34;
-  --color-accent-soft: #f6e7d5;
+  /* 分隔线只做极轻的层次提示，不承担「切块」职责 */
+  --color-line: #e6ebf3;
+  --color-line-strong: #dbe3ee;
 
-  /* 点缀 · 暮紫 / 松石（第三、第四色：次级强调、状态区分、渐变搭档） */
-  --color-violet: #6d5ba8;
-  --color-violet-soft: #edeafa;
-  --color-teal: #2b7a72;
-  --color-teal-soft: #e2f1ee;
+  /* 主色 · 靛蓝 Indigo */
+  --color-primary: #6366f1;
+  --color-primary-hover: #4f46e5;
+  --color-primary-soft: #eef2ff;
+  --color-primary-ring: #c7d2fe;
 
-  /* 语义 · 看板列（颜色即含义：灰蓝=还没碰、湛蓝=正在动、青绿=已落地） */
-  --color-todo: #7b869b;     /* 待办 · 静的灰蓝 */
-  --color-doing: #34588f;    /* 进行中 · 活跃的湛蓝 */
-  --color-done: #2e7d68;     /* 已完成 · 让人安心的青绿 */
+  /* 点缀 · 樱花粉 Blossom */
+  --color-accent: #ec4899;
+  --color-accent-soft: #fce7f3;
 
-  /* 语义 · 优先级（暖色与紧急度同向：越暖越急，中性=不急） */
-  --color-high: #b6482f;     /* 高 · 赭红 */
-  --color-high-soft: #f7e4dd;
-  --color-medium: #a9722a;   /* 中 · 琥珀 */
-  --color-medium-soft: #f5e9d2;
-  --color-low: #6f7987;      /* 低 · 中性灰 */
-  --color-low-soft: #ecedf0;
+  /* 第三、第四色：紫 / 薄荷 */
+  --color-violet: #8b5cf6;
+  --color-violet-soft: #f3e8ff;
+  --color-teal: #10b981;
+  --color-teal-soft: #d1fae5;
 
-  /* 语义 · 未读提醒（微信/QQ 式红点；proj-cosmic 深色主题不覆盖它，红点恒红） */
-  --color-danger: #fa5151;
+  /* 语义 · 看板列（红黄绿灰四支） */
+  --color-todo: #94a3b8;     /* 待办 · 静默石板灰 */
+  --color-doing: #6366f1;    /* 进行中 · 靛蓝 */
+  --color-done: #10b981;     /* 已完成 · 薄荷绿 */
 
-  /* 字体 */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-display: var(--font-fraunces), "Smiley Sans", Georgia, "Songti SC", serif;
+  /* 语义 · 优先级（越暖越急） */
+  --color-high: #ef4444;     /* 高 · 柔红 */
+  --color-high-soft: #fee2e2;
+  --color-medium: #f59e0b;   /* 中 · 琥珀黄 */
+  --color-medium-soft: #fef3c7;
+  --color-low: #94a3b8;      /* 低 · 中性灰 */
+  --color-low-soft: #f1f5f9;
 
-  /* 字号层次：正文 16px 起、标题阶梯拉开（≈1.3 倍率），避免糊成一片 */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.3125rem;
-  --text-xl: 1.625rem;
-  --text-2xl: 2rem;
-  --text-3xl: 2.5rem;
+  /* 语义 · 未读提醒 / 危险动作：柔红 */
+  --color-danger: #ef4444;
 
-  /* 形状 */
-  --radius-card: 0.75rem;
-  --radius-field: 0.5rem;
+  /* 语义字体变量映射：实际值由 :root（soft）与 html[data-ui="glass"] 隔离定义 */
+  --font-sans: var(--font-ui-sans);
+  --font-display: var(--font-ui-display);
+  --font-mono: var(--font-ui-mono);
+
+  /* 字号阶梯：12 / 14 / 16 / 20 / 28 / 36 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.75rem;
+
+  /* 形状：卡片 24px，按钮 / 输入 16px
+     同时抬高 Tailwind 默认圆角档位，避免组件里残留的 rounded-md / rounded-sm
+     出现小于 16px 的直角感 */
+  --radius-card: 1.5rem;
+  --radius-field: 1rem;
+  --radius: 1rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
 }
 
 :root {
-  --shadow-card: 0 1px 2px rgba(28, 22, 12, 0.05), 0 8px 22px -10px rgba(28, 22, 12, 0.10);
-  --shadow-pop: 0 4px 10px rgba(28, 22, 12, 0.07), 0 18px 40px -14px rgba(28, 22, 12, 0.18);
+  /* 浅色 Soft UI 语义字体栈（Inter + 现代中文无衬线，严禁回退宋体） */
+  --font-ui-sans: var(--font-inter), "Inter", "Nunito", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-ui-display: var(--font-ui-sans);
+  --font-ui-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* 彩色柔光：阴影不靠纯黑，靠带色相的漫射光把卡片「托起来」 */
+  --shadow-card: 0 12px 32px rgba(148, 163, 184, 0.25);
+  --shadow-card-hover: 0 24px 48px rgba(99, 102, 241, 0.2);
+  --shadow-pop: 0 20px 48px rgba(100, 116, 139, 0.22), 0 8px 18px rgba(99, 102, 241, 0.08);
+  --shadow-button: 0 10px 24px rgba(99, 102, 241, 0.25);
+  --shadow-button-hover: 0 18px 32px rgba(99, 102, 241, 0.35);
+  --soft-ease: cubic-bezier(0.22, 0.72, 0.28, 1);
 }
 
 body {
   background-color: var(--color-canvas);
-  /* 纸面上的光晕：颜色很淡、面积很大，读起来是「纸在光下」而不是「四块彩色」 */
+  /* 画布上的大面积柔光：低透明度的靛蓝 / 粉 / 薄荷渐变色块，不做硬边装饰 */
   background-image:
-    radial-gradient(55% 38% at 8% -6%, rgba(191, 106, 52, 0.055), transparent 65%),
-    radial-gradient(48% 36% at 94% 2%, rgba(41, 74, 120, 0.05), transparent 65%),
-    radial-gradient(44% 32% at 80% 104%, rgba(43, 122, 114, 0.04), transparent 65%),
-    radial-gradient(40% 30% at 18% 104%, rgba(109, 91, 168, 0.035), transparent 65%),
-    radial-gradient(circle at 1px 1px, rgba(28, 22, 12, 0.024) 1px, transparent 0);
-  background-size: auto, auto, auto, auto, 24px 24px;
+    radial-gradient(48% 38% at 6% -6%, rgba(99, 102, 241, 0.12), transparent 62%),
+    radial-gradient(42% 34% at 96% 0%, rgba(236, 72, 153, 0.08), transparent 62%),
+    radial-gradient(46% 36% at 82% 104%, rgba(16, 185, 129, 0.07), transparent 62%),
+    radial-gradient(38% 30% at 8% 100%, rgba(139, 92, 246, 0.06), transparent 60%);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.65;
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
-/* 中文粗体统一 600：多数中文字体没有真 700，直接 bold 会被浏览器合成假粗体（发虚、笔画糊） */
+/* 中文粗体统一 600，避免浏览器合成假粗体 */
 b,
 strong {
   font-weight: 600;
 }
 
-/* 展示标题：得意黑（中文）+ Fraunces（西文数字）
-   - font-synthesis-weight: none —— 得意黑只有 400 一个字重，禁止浏览器合成假粗体，笔画才不变密
-   - text-wrap: balance —— 标题换行时自动均衡，不再出现「孤字掉行」
-   - letter-spacing: 0.06em —— 窄身字体需要呼吸感 */
+/* 展示标题：统一绑定 --font-ui-display，开启等宽数字防止切换抖动 */
 .font-display {
-  font-family: var(--font-display);
-  font-synthesis-weight: none;
+  font-family: var(--font-ui-display);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-/* 文本选中色：用主色系的低饱和底色，比系统默认蓝更有归属感 */
-::selection {
-  background: rgba(41, 74, 120, 0.18);
+/* 表格与等宽代码：统一等宽数字与 --font-ui-mono */
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
 }
-body.proj-cosmic ::selection {
-  background: rgba(156, 196, 245, 0.28);
+code,
+pre,
+kbd,
+samp,
+.font-mono {
+  font-family: var(--font-ui-mono);
 }
 
-/* 页面主标题下加一道渐隐的赭陶短线：给每个页面的抬头一个「签名式」细节 */
+/* 文本选中色：主色系的低饱和底色 */
+::selection {
+  background: rgba(99, 102, 241, 0.18);
+}
+
 h1.font-display {
-  position: relative;
-  padding-bottom: 0.45rem;
-  /* 标题的「墨色质感」：同一支墨从浓到淡的竖向渐变（顶部被光照亮、底部沉下去），
-     不换色相，只加层次 —— 像纸上刚写下的浓墨，而不是一个平涂色块 */
   color: var(--color-ink-heading);
-  background-image: linear-gradient(180deg, #2c4463 0%, #223449 58%, #1a2a3c 100%);
+}
+
+/* —— 品牌 —— */
+.ac-brand-mark {
+  background-image: linear-gradient(135deg, #818cf8 0%, #6366f1 52%, #ec4899 100%);
+  box-shadow:
+    0 8px 20px -8px rgba(99, 102, 241, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.ac-brand-word {
+  background-image: linear-gradient(92deg, #6366f1 0%, #8b5cf6 48%, #ec4899 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-h1.font-display::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  bottom: 0;
-  width: 2.5rem;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-violet) 60%, transparent);
-}
-body.proj-cosmic h1.font-display::after {
-  background: linear-gradient(90deg, rgba(156, 196, 245, 0.9), rgba(167, 139, 250, 0.8) 60%, transparent);
+
+/* —— 弹窗 / 面板入场 —— */
+:root {
+  --ease-glass: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-glass-fast: 300ms;
+  --duration-glass: 500ms;
 }
 
-/* 危险确认弹窗的入场：从下方轻弹上来，比「啪」地出现更柔和 */
 @keyframes ac-dialog-pop {
   from {
     opacity: 0;
@@ -168,7 +189,7 @@ body.proj-cosmic h1.font-display::after {
   }
 }
 .ac-dialog-pop {
-  animation: ac-dialog-pop 0.18s ease-out both;
+  animation: ac-dialog-pop 0.32s var(--ease-glass) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .ac-dialog-pop {
@@ -176,47 +197,100 @@ body.proj-cosmic h1.font-display::after {
   }
 }
 
-/* 品牌徽标：藏青→靛紫的对角渐变 + 一点辉光，比纯色方块更有质感 */
-.ac-brand-mark {
-  background-image: linear-gradient(135deg, #35598f 0%, #294a78 48%, #3d3f80 100%);
-  box-shadow:
-    0 1px 2px rgba(28, 22, 12, 0.22),
-    0 0 18px -6px rgba(61, 63, 128, 0.55);
+/* —— 下滑内容浮现动画（Scroll Reveal）——
+   仅过渡 opacity 与 transform，绝不对 backdrop-filter 做动画 */
+.ac-scroll-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--duration-glass) var(--ease-glass) var(--reveal-delay, 0ms),
+    transform var(--duration-glass) var(--ease-glass) var(--reveal-delay, 0ms);
+}
+.ac-scroll-reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-/* 顶栏品牌字：蓝→紫→青的彩色光谱渐变（横向），亮眼但饱和度克制，不刺眼 */
-.ac-brand-word {
-  background-image: linear-gradient(92deg, #2f5fc9 0%, #6b4fd6 46%, #0f9d8f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* —— 任务 / 项目进度条平滑宽度过渡 —— */
+.ac-progress-fill,
+.glass-progress-fill {
+  transition: width var(--duration-glass) var(--ease-glass);
 }
-/* 深色顶栏上换成更亮的冰蓝→薰衣草→薄荷，保证在暗底上也醒目 */
-body.proj-cosmic .ac-brand-word {
-  background-image: linear-gradient(92deg, #9ec8ff 0%, #c9b8ff 46%, #7ee8d8 100%);
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ac-progress-fill,
+  .glass-progress-fill {
+    transition: none !important;
+  }
 }
 
 @layer components {
-  /* 卡片面 */
+  /* 卡片面：白底、24px 圆角、无描边、石板灰柔光 */
   .ac-card {
     border-radius: var(--radius-card);
-    border: 1px solid var(--color-line);
+    border: 0;
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
+    transition:
+      transform 0.5s var(--ease-glass),
+      box-shadow 0.5s var(--ease-glass),
+      border-color 0.3s var(--ease-glass),
+      background-color 0.3s var(--ease-glass);
   }
 
-  /* 编辑器弹窗：近不透明的毛玻璃卡片，避免底层文字透上来 */
+  /* 可点卡片 / 需要浮起的卡片：hover 上浮 + 阴影转靛蓝，按下轻微回缩 */
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  a.ac-card:active,
+  button.ac-card:active,
+  .ac-card-hover:active {
+    transform: scale(0.99);
+  }
+
+  /* 图标块：56px / 40px 圆形或 16px 圆角，主色 10% 底 */
+  .ac-icon-chip {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    transition:
+      transform 0.4s var(--soft-ease),
+      background-color 0.3s ease;
+  }
+  .ac-icon-chip.is-round {
+    border-radius: 999px;
+  }
+  .ac-card:hover .ac-icon-chip {
+    transform: scale(1.1);
+    background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+
+  /* 编辑器弹窗 / 全屏弹窗：柔光白面板 */
   .ac-dialog-panel {
     border-radius: var(--radius-card);
-    border: 1px solid var(--color-line-strong);
-    background-color: color-mix(in srgb, var(--color-canvas) 96%, transparent);
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    border: 0;
+    background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+    box-shadow:
+      0 32px 80px -28px rgba(30, 41, 59, 0.42),
+      0 12px 32px rgba(99, 102, 241, 0.12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    animation: ac-dialog-pop 0.32s var(--ease-glass) both;
   }
 
-  /* 整卡可点：标题链的伪元素铺满最近的定位祖先（卡片），
-     点卡片任意空白处也能进详情；卡片必须自带 `relative`。 */
+  /* 整卡可点：伪元素铺满最近定位祖先 */
   .card-link::after {
     content: "";
     position: absolute;
@@ -224,73 +298,101 @@ body.proj-cosmic .ac-brand-word {
     border-radius: var(--radius-card);
   }
 
-  /* 表单控件统一 */
+  /* 表单控件：雾灰底、无描边、16px 圆角 */
   .ac-field {
     width: 100%;
     border-radius: var(--radius-field);
-    border: 1px solid var(--color-line-strong);
-    background-color: var(--color-surface);
-    padding: 0.5rem 0.7rem;
+    border: 0;
+    background-color: var(--color-canvas);
+    padding: 0.7rem 1rem;
     font-size: 0.9375rem;
     color: var(--color-ink);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
   }
   .ac-field::placeholder {
     color: var(--color-ink-faint);
   }
+  .ac-field:hover:not(:focus) {
+    background-color: #eaf0f8;
+  }
   .ac-field:focus {
     outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-primary-ring);
+    background-color: var(--color-surface);
+    box-shadow:
+      0 0 0 4px rgba(99, 102, 241, 0.2),
+      0 10px 26px rgba(99, 102, 241, 0.14);
   }
 
-  /* 主按钮 */
+  /* 主按钮：靛蓝填充、16px 圆角、彩色柔光；hover 上浮，按下内凹 */
   .ac-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
+    gap: 0.4rem;
     border-radius: var(--radius-field);
+    border: 0;
     background-color: var(--color-primary);
-    /* 顶部微高光：让主按钮有一个受光的「圆柱感」，不是扁平色块 */
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 58%);
-    padding: 0.5rem 1rem;
+    padding: 0.65rem 1.25rem;
     font-size: 0.9375rem;
     font-weight: 500;
     color: #fff;
-    box-shadow: 0 1px 2px rgba(28, 22, 12, 0.14);
-    transition: background-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    box-shadow: var(--shadow-button);
+    transition:
+      background-color 0.3s var(--soft-ease),
+      transform 0.3s var(--soft-ease),
+      box-shadow 0.3s var(--soft-ease);
   }
   .ac-btn:hover:not(:disabled) {
     background-color: var(--color-primary-hover);
-    box-shadow: 0 2px 8px -1px rgba(56, 82, 127, 0.35);
+    box-shadow: var(--shadow-button-hover);
+    transform: translateY(-4px);
   }
   .ac-btn:active:not(:disabled) {
-    transform: translateY(0.5px);
+    transform: translateY(0) scale(0.96);
+    box-shadow: inset 0 4px 10px rgba(67, 56, 202, 0.28);
+  }
+  .ac-btn:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 4px rgba(99, 102, 241, 0.22),
+      var(--shadow-button);
   }
   .ac-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    box-shadow: none;
   }
 
-  /* 次按钮 / 幽灵 */
+  /* 次按钮 / 幽灵：白底无描边 + 极轻柔光，hover 染靛蓝 */
   .ac-btn-ghost {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.4rem;
     border-radius: var(--radius-field);
-    border: 1px solid var(--color-line-strong);
+    border: 0;
     background-color: var(--color-surface);
-    padding: 0.45rem 0.95rem;
+    padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink-soft);
-    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    box-shadow: 0 8px 20px -14px rgba(100, 116, 139, 0.5);
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      transform 0.3s var(--soft-ease),
+      box-shadow 0.3s var(--soft-ease);
   }
   .ac-btn-ghost:hover {
-    border-color: var(--color-primary);
     color: var(--color-primary);
     background-color: var(--color-primary-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -16px rgba(99, 102, 241, 0.42);
+  }
+  .ac-btn-ghost:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: inset 0 3px 8px rgba(99, 102, 241, 0.14);
   }
 
   /* 标签徽章 */
@@ -299,36 +401,159 @@ body.proj-cosmic .ac-brand-word {
     align-items: center;
     gap: 0.25rem;
     border-radius: 999px;
-    padding: 0.1rem 0.55rem;
+    padding: 0.12rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
   }
-     /* 导航栏身份标签（导师 / 学生）：胶囊 + 淡渐变 + 顶部内高光 + 极淡投影 */
+
+  /* 导航栏身份标签（导师 / 学生） */
   .ac-identity-badge {
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    padding: 0.1rem 0.55rem;
+    padding: 0.15rem 0.6rem;
     font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
     line-height: 1.4;
   }
   .ac-identity-teacher {
-    color: #9a6b1f;
-    background-image: linear-gradient(to bottom, #fbf3e4, #f3e6cc);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 1px 2px rgba(154, 107, 31, 0.1);
+    color: #b45309;
+    background-color: #fef3c7;
   }
   .ac-identity-student {
-    color: #1f3bb8;
-    background-image: linear-gradient(to bottom, #eef2fb, #e2e9f7);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 1px 2px rgba(31, 59, 184, 0.08);
+    color: #4f46e5;
+    background-color: #eef2ff;
   }
+}
+
+/* —— 轻量交互与入场动画 ——
+   参考 Soft UI showcase：内容上浮淡入、按钮/徽章 hover 轻浮起、按下回缩。 */
+@keyframes soft-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 非 <main> 根（消息页、资源库等）整块浮入 */
+  .app-content > .messages-page,
+  .app-content > div.mx-auto {
+    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
+  }
+  /* 页面主内容逐块上浮：只做首屏/路由切换，不影响后续状态更新 */
+  .app-content > main > * {
+    animation: soft-rise-in 0.5s var(--soft-ease) backwards;
+  }
+  .app-content > main > *:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .app-content > main > *:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .app-content > main > *:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .app-content > main > *:nth-child(5) {
+    animation-delay: 0.16s;
+  }
+  .app-content > main > *:nth-child(6) {
+    animation-delay: 0.2s;
+  }
+  .app-content > main > *:nth-child(7) {
+    animation-delay: 0.24s;
+  }
+  .app-content > main > *:nth-child(n + 8) {
+    animation-delay: 0.28s;
+  }
+}
+
+/* 徽章 / 胶囊按钮：hover 浮起，按下回缩 */
+a.ac-badge,
+button.ac-badge {
+  transition:
+    border-color var(--duration-glass-fast) var(--ease-glass),
+    background-color var(--duration-glass-fast) var(--ease-glass),
+    color var(--duration-glass-fast) var(--ease-glass),
+    transform var(--duration-glass-fast) var(--ease-glass),
+    box-shadow var(--duration-glass-fast) var(--ease-glass);
+}
+a.ac-badge:hover,
+button.ac-badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -12px rgba(99, 102, 241, 0.45);
+}
+a.ac-badge:active,
+button.ac-badge:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+/* 原生按钮也统一缓动，避免 hover 时颜色硬切 */
+button:not(:disabled) {
+  transition:
+    color var(--duration-glass-fast) var(--ease-glass),
+    background-color var(--duration-glass-fast) var(--ease-glass),
+    border-color var(--duration-glass-fast) var(--ease-glass),
+    box-shadow var(--duration-glass-fast) var(--ease-glass),
+    transform var(--duration-glass-fast) var(--ease-glass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-content > .messages-page,
+  .app-content > div.mx-auto,
+  .app-content > main > *,
+  .ac-dialog-panel {
+    animation: none !important;
+  }
+  a.ac-badge:hover,
+  button.ac-badge:hover,
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card-hover:hover,
+  a.ac-card:active,
+  button.ac-card:active,
+  .ac-card-hover:active {
+    transform: none;
+  }
+}
+
+/* 返回键：统一成柔光胶囊，不再是一行灰色小字 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+  box-shadow: 0 8px 20px -14px rgba(100, 116, 139, 0.5);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease);
+}
+.back-link:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -16px rgba(99, 102, 241, 0.45);
+}
+.back-link:active {
+  transform: translateY(0) scale(0.97);
+}
+.back-link:focus-visible {
+  outline: 2px solid var(--color-primary-ring);
+  outline-offset: 2px;
 }
 
 /* 卡片内的滚动区域：隐藏滚动条，滚轮 / 触控板仍可滚动 */
@@ -344,7 +569,7 @@ body.proj-cosmic .ac-brand-word {
    手机端（< 640px）——只在这里改，桌面端一字不动
    ============================================================ */
 @media (max-width: 639.98px) {
-  /* 点按目标：按钮统一 44px 高（拇指友好）；manipulation 去掉双击缩放的 300ms 等待 */
+  /* 点按目标：按钮统一 44px 高（拇指友好） */
   .ac-btn,
   .ac-btn-ghost {
     min-height: 2.75rem;
@@ -355,7 +580,7 @@ body.proj-cosmic .ac-brand-word {
     min-height: 2.5rem;
   }
 
-  /* iOS 聚焦 <16px 的输入框会自动放大整页；手机上所有文本控件统一抬到 16px */
+  /* iOS 聚焦 <16px 的输入框会自动放大整页 */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   textarea,
   select,
@@ -363,8 +588,6 @@ body.proj-cosmic .ac-brand-word {
     font-size: 1rem;
   }
 
-  /* 小号文字控件（「查看全部」「清除记录」「专注 / 休息」这类 16px 高的链接）：
-     上下各垫 8px 变成可点区域，负外边距把排版占位抵消掉，视觉位置不变。 */
   .ac-hit {
     margin-block: -0.5rem;
     padding-block: 0.5rem;
@@ -372,7 +595,6 @@ body.proj-cosmic .ac-brand-word {
     margin-inline: -0.5rem;
   }
 
-  /* 筛选胶囊（「隐藏已完成」「仅看逾期」）：加高加宽，方便拇指点 */
   a.ac-badge,
   button.ac-badge {
     min-height: 2rem;
@@ -380,14 +602,12 @@ body.proj-cosmic .ac-brand-word {
     touch-action: manipulation;
   }
 
-  /* 教程底部的小圆点指示器：视觉仍是 8px 点，可点区域向外扩 10px */
   .ac-dot-hit::after {
     content: "";
     position: absolute;
     inset: -0.625rem;
   }
 
-  /* 原生日期/时间控件在窄屏下别撑出容器 */
   .ac-field[type="date"],
   .ac-field[type="time"],
   .ac-field[type="datetime-local"],
@@ -397,4 +617,394 @@ body.proj-cosmic .ac-brand-word {
     max-width: 100%;
     min-width: 0;
   }
+}
+
+/* 减少动态效果：所有柔和位移动效直接关掉 */
+@media (prefers-reduced-motion: reduce) {
+  .ac-card,
+  .ac-btn,
+  .ac-btn-ghost,
+  .ac-icon-chip {
+    transition: none !important;
+  }
+  a.ac-card:hover,
+  button.ac-card:hover,
+  .ac-card-hover:hover,
+  .ac-btn:hover:not(:disabled),
+  .ac-btn-ghost:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Glassmorphism 暗夜玻璃拟态底座 —— 严格限定在 html[data-ui="glass"]
+   绝不污染默认 :root / data-ui="soft" 下的浅色 Soft UI
+   ============================================================ */
+html[data-ui="glass"] {
+  color-scheme: dark;
+
+  /* Nocturne 语义字体栈（仅在 html[data-ui="glass"] 生效，soft 保持原版 Inter）
+     严禁回退 serif/宋体：Fraunces 负责拉丁/数字，中文直接回退现代无衬线黑体 */
+  --font-ui-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-ui-display: var(--font-nocturne), var(--font-inter), "Inter",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-ui-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: var(--font-ui-sans);
+  --font-display: var(--font-ui-display);
+  --font-mono: var(--font-ui-mono);
+
+  /* Nocturne 基底与光学变量 */
+  --color-night-deep: #060a13;
+  --color-night: #0b1322;
+  --color-night-steel: #16233a;
+  --color-moon-steel: #33517a;
+  --color-moonlight: #7c9cc4;
+  --color-champagne: #e4b863;
+
+  --color-glass-fill: rgb(255 255 255 / 0.08);
+  --color-glass-raised: rgb(255 255 255 / 0.14);
+  --color-glass-border: rgb(255 255 255 / 0.15);
+  --color-glass-border-hover: rgb(255 255 255 / 0.30);
+  --color-glass-rim-top: rgb(255 255 255 / 0.22);
+  --color-glass-rim-bottom: rgb(2 6 16 / 0.35);
+  --color-glass-text: #ffffff;
+  --color-glass-muted: #7c9cc4;
+
+  --color-glow-steel: #33517a;
+  --color-glow-champagne: #e4b863;
+
+  /* 已验收圆角与模糊标杆 */
+  --radius-glass-card: 1.25rem;    /* 20px · 外层玻璃容器与弹窗 */
+  --radius-glass-panel: 1.5rem;    /* 24px · 大面板 */
+  --radius-glass-button: 0.9375rem;/* 15px · 内层可读子卡片 / 列表项 */
+  --radius-glass-input: 0.875rem;  /* 14px · 输入框 */
+
+  --blur-glass-strong: 40px;
+  --blur-glass-soft: 24px;
+  --blur-glass-nav: 20px;
+  --blur-glass-readable: 8px;
+
+  /* 微交互缓动与时长 */
+  --ease-glass: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-glass-fast: 300ms;
+  --duration-glass: 500ms;
+
+  /* 语义色在暗夜玻璃下的映射 */
+  --color-canvas: #0b1322;
+  --color-surface: rgba(16, 25, 43, 0.82);
+  --color-sunken: rgba(255, 255, 255, 0.07);
+  --color-ink: #f1f5f9;
+  --color-ink-soft: #94aecf;
+  --color-ink-faint: #6c87ab;
+  --color-ink-heading: #ffffff;
+  --color-line: rgba(255, 255, 255, 0.12);
+  --color-line-strong: rgba(255, 255, 255, 0.22);
+
+  --color-primary: #e4b863;
+  --color-primary-hover: #ecc67b;
+  --color-primary-soft: rgba(228, 184, 99, 0.14);
+  --color-primary-ring: rgba(228, 184, 99, 0.35);
+
+  /* 语义色收口：全站只留香槟金为主强调色，红仅克制用于逾期/高优，其余走 Nocturne 明度分层 */
+  --color-accent: #e4b863;
+  --color-accent-soft: rgba(228, 184, 99, 0.14);
+  --color-violet: #94aecf;
+  --color-violet-soft: rgba(255, 255, 255, 0.08);
+  --color-teal: #cbd5e1;
+  --color-teal-soft: rgba(255, 255, 255, 0.08);
+
+  --color-todo: #7c9cc4;       /* 待办 · 月光蓝 */
+  --color-doing: #e4b863;      /* 进行中 · 香槟金 */
+  --color-done: #e2e8f0;       /* 已完成 · 高光银白 */
+
+  --color-high: #fda4af;       /* 高优/逾期 · 浅珊瑚红字 */
+  --color-high-soft: rgba(244, 63, 94, 0.16);
+  --color-medium: #e4b863;     /* 中优 · 香槟金 */
+  --color-medium-soft: rgba(228, 184, 99, 0.16);
+  --color-low: #94aecf;        /* 低优 · 月光灰 */
+  --color-low-soft: rgba(255, 255, 255, 0.08);
+  --color-danger: #fb7185;
+
+  --shadow-card:
+    0 16px 40px rgb(3 7 18 / 0.5),
+    inset 0 1px 0 var(--color-glass-rim-top),
+    inset 0 -1px 0 var(--color-glass-rim-bottom);
+  --shadow-card-hover:
+    0 24px 64px rgb(3 7 18 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -1px 0 var(--color-glass-rim-bottom);
+  --shadow-pop:
+    0 20px 50px rgb(3 7 18 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.20);
+  --shadow-button: 0 10px 24px rgba(228, 184, 99, 0.22);
+  --shadow-button-hover: 0 16px 32px rgba(228, 184, 99, 0.32);
+
+  /* Nocturne 暗夜细滚动条 */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(124 156 196 / 0.30) transparent;
+}
+
+html[data-ui="glass"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-ui="glass"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-ui="glass"] ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: rgb(124 156 196 / 0.28);
+  background-clip: padding-box;
+}
+html[data-ui="glass"] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(228 184 99 / 0.45);
+}
+html[data-ui="glass"] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 深墨夜景底 + 大半径柔光斑（禁用紫粉渐变） */
+html[data-ui="glass"] body {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(52% 42% at 10% -4%, rgba(51, 81, 122, 0.38), transparent 65%),
+    radial-gradient(44% 36% at 92% 6%, rgba(228, 184, 99, 0.14), transparent 62%),
+    radial-gradient(48% 40% at 78% 102%, rgba(51, 81, 122, 0.26), transparent 64%);
+  background-attachment: fixed;
+  color: var(--color-glass-text);
+}
+
+html[data-ui="glass"] ::selection {
+  background: rgba(228, 184, 99, 0.28);
+  color: #ffffff;
+}
+
+/* 暗夜表单控件适配 */
+html[data-ui="glass"] input,
+html[data-ui="glass"] select,
+html[data-ui="glass"] textarea {
+  color-scheme: dark;
+}
+html[data-ui="glass"] input[type="checkbox"],
+html[data-ui="glass"] input[type="radio"] {
+  accent-color: var(--color-champagne);
+}
+
+/* 玻璃面板与可读子卡片基础类 */
+html[data-ui="glass"] .glass-panel {
+  border-radius: var(--radius-glass-card);
+  background-color: var(--color-glass-fill);
+  -webkit-backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+  border: 1px solid var(--color-glass-border);
+  box-shadow:
+    0 16px 40px rgb(3 7 18 / 0.5),
+    inset 0 1px 0 var(--color-glass-rim-top),
+    inset 0 -1px 0 var(--color-glass-rim-bottom);
+  color: var(--color-glass-text);
+}
+
+html[data-ui="glass"] .glass-card-readable {
+  border-radius: var(--radius-glass-button);
+  background-color: rgb(255 255 255 / 0.05);
+  -webkit-backdrop-filter: blur(var(--blur-glass-readable)) saturate(120%);
+  backdrop-filter: blur(var(--blur-glass-readable)) saturate(120%);
+  border: 1px solid var(--color-glass-border);
+  color: var(--color-glass-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui="glass"] .glass-panel {
+    background-color: rgb(11 19 34 / 0.94);
+  }
+  html[data-ui="glass"] .glass-card-readable {
+    background-color: rgb(18 20 26 / 0.94);
+  }
+}
+
+/* 玻璃微交互 */
+html[data-ui="glass"] .glass-interactive,
+html[data-ui="glass"] a.glass-card-readable,
+html[data-ui="glass"] button.glass-card-readable {
+  transition:
+    border-color var(--duration-glass-fast) var(--ease-glass),
+    background-color var(--duration-glass-fast) var(--ease-glass),
+    color var(--duration-glass-fast) var(--ease-glass),
+    box-shadow var(--duration-glass-fast) var(--ease-glass),
+    transform var(--duration-glass-fast) var(--ease-glass);
+}
+html[data-ui="glass"] a.glass-card-readable:hover,
+html[data-ui="glass"] button.glass-card-readable:hover,
+html[data-ui="glass"] .glass-interactive:hover {
+  border-color: var(--color-glass-border-hover);
+}
+html[data-ui="glass"] a.glass-card-readable:active,
+html[data-ui="glass"] button.glass-card-readable:active,
+html[data-ui="glass"] .glass-interactive:active {
+  transform: scale(0.99);
+}
+html[data-ui="glass"] .glass-progress-fill {
+  transition: width var(--duration-glass) var(--ease-glass);
+}
+
+/* 全局壳子：品牌徽标 / 按钮 / 身份标签 / 弹层在暗夜玻璃下的初步适配 */
+html[data-ui="glass"] .ac-brand-mark {
+  background-color: rgb(255 255 255 / 0.12);
+  background-image: none;
+  border: 1px solid rgb(255 255 255 / 0.20);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  color: var(--color-champagne);
+  font-family: var(--font-ui-display);
+}
+html[data-ui="glass"] .ac-brand-word {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: var(--font-ui-display);
+  letter-spacing: -0.01em;
+}
+html[data-ui="glass"] .font-nocturne {
+  font-family: var(--font-ui-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui="glass"] .ac-btn {
+  background-color: var(--color-champagne);
+  color: var(--color-night-deep);
+}
+html[data-ui="glass"] .ac-btn:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+html[data-ui="glass"] .ac-btn-ghost {
+  background-color: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: var(--color-ink-soft);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+html[data-ui="glass"] .ac-btn-ghost:hover {
+  background-color: rgb(255 255 255 / 0.12);
+  border-color: rgba(228, 184, 99, 0.35);
+  color: var(--color-champagne);
+  box-shadow: 0 10px 24px rgb(3 7 18 / 0.45);
+}
+
+html[data-ui="glass"] .ac-identity-teacher {
+  color: var(--color-champagne);
+  background-color: rgba(228, 184, 99, 0.14);
+  border: 1px solid rgba(228, 184, 99, 0.32);
+}
+html[data-ui="glass"] .ac-identity-student {
+  color: rgba(255, 255, 255, 0.85);
+  background-color: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.15);
+}
+
+html[data-ui="glass"] [role="menu"].ac-pop-in {
+  background-color: rgba(11, 19, 34, 0.86);
+  border-color: var(--color-glass-border);
+  -webkit-backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+  box-shadow: var(--shadow-pop);
+}
+
+/* 全局卡片、弹层、表单与徽章在暗夜玻璃下的换皮（不改尺寸与间距） */
+html[data-ui="glass"] .ac-card {
+  background-color: var(--color-glass-fill);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+}
+html[data-ui="glass"] a.ac-card:hover,
+html[data-ui="glass"] button.ac-card:hover,
+html[data-ui="glass"] .ac-card-hover:hover {
+  background-color: var(--color-glass-raised);
+  border-color: var(--color-glass-border-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+html[data-ui="glass"] .ac-dialog-panel {
+  background-color: rgba(11, 19, 34, 0.88);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+}
+
+html[data-ui="glass"] .ac-field {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-glass-border);
+  color: var(--color-ink);
+}
+html[data-ui="glass"] .ac-field:hover:not(:focus) {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+html[data-ui="glass"] .ac-field:focus {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(228, 184, 99, 0.55);
+  box-shadow: 0 0 0 3px rgba(228, 184, 99, 0.16);
+}
+
+html[data-ui="glass"] .back-link {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-ink-soft);
+  box-shadow: none;
+}
+html[data-ui="glass"] .back-link:hover {
+  background-color: rgba(228, 184, 99, 0.14);
+  border-color: rgba(228, 184, 99, 0.35);
+  color: var(--color-champagne);
+  box-shadow: none;
+}
+
+/* 优先级三档微透描边分层（覆盖浅色实底与亮绿残留） */
+html[data-ui="glass"] .ac-badge.bg-high-soft,
+html[data-ui="glass"] .bg-high-soft {
+  background-color: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+html[data-ui="glass"] .ac-badge.bg-medium-soft,
+html[data-ui="glass"] .bg-medium-soft {
+  background-color: rgba(228, 184, 99, 0.16);
+  border: 1px solid rgba(228, 184, 99, 0.38);
+  color: #e4b863;
+}
+html[data-ui="glass"] .ac-badge.bg-low-soft,
+html[data-ui="glass"] .bg-low-soft {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #94aecf;
+}
+html[data-ui="glass"] .bg-teal-soft,
+html[data-ui="glass"] .bg-violet-soft {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+html[data-ui="glass"] .bg-done,
+html[data-ui="glass"] .bg-teal {
+  background-color: var(--color-champagne);
+}
+
+/* 表格表头去深黑/浅灰实底，改微透白底 + 细玻璃分割线 */
+html[data-ui="glass"] table thead,
+html[data-ui="glass"] table thead tr,
+html[data-ui="glass"] table thead th {
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: var(--color-ink-soft);
+}
+html[data-ui="glass"] table tbody tr {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-ui="glass"] table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04);
 }

@@ -52,7 +52,7 @@ export default async function TeamLibraryPage({
     <div className="mx-auto max-w-5xl space-y-4 py-5 sm:py-8">
       <div>
         <div className="flex flex-wrap items-center gap-3">
-          <a href="/teams" className="text-xs text-ink-faint hover:text-primary">
+          <a href="/teams" className="back-link">
             ← 我的团队
           </a>
           <BackToProjectButton projectId={fromProject} />

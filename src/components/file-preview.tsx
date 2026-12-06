@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   TEXT_PREVIEW_MAX_BYTES,
   decodeTextWithFallback,
@@ -363,7 +364,7 @@ export function FilePreviewModal({
       ? "旧版 .ppt 暂不支持在线预览，请下载后用 PowerPoint / WPS 打开"
       : "该格式暂不支持在线预览";
 
-  return (
+  const modal = (
     <div
       className="ac-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-5"
       onClick={onClose}
@@ -507,10 +508,10 @@ export function FilePreviewModal({
                       key={s.name}
                       type="button"
                       onClick={() => setActiveSheet(i)}
-                      className={`rounded-field px-2.5 py-1 text-xs ${
+                      className={`ac-badge transition ${
                         i === activeSheet
                           ? "bg-primary text-white"
-                          : "border border-line bg-surface text-ink-soft hover:border-primary hover:text-primary"
+                          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
                       }`}
                     >
                       {s.name}
@@ -603,6 +604,8 @@ export function FilePreviewModal({
       </div>
     </div>
   );
+  // 预览必须挂到 body：消息/助手抽屉带 transform，fixed 后代会被困在抽屉里居中
+  return typeof document === "undefined" ? null : createPortal(modal, document.body);
 }
 
 function VersionSidebarPanel({
@@ -620,10 +623,10 @@ function VersionSidebarPanel({
         <button
           type="button"
           onClick={() => onTab("versions")}
-          className={`flex-1 rounded-field px-2 py-1 text-xs ${
+          className={`ac-badge flex-1 justify-center transition ${
             tab === "versions"
               ? "bg-primary text-white"
-              : "border border-line bg-surface text-ink-soft hover:border-primary"
+              : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
           }`}
         >
           历史版本
@@ -631,10 +634,10 @@ function VersionSidebarPanel({
         <button
           type="button"
           onClick={() => onTab("operations")}
-          className={`flex-1 rounded-field px-2 py-1 text-xs ${
+          className={`ac-badge flex-1 justify-center transition ${
             tab === "operations"
               ? "bg-primary text-white"
-              : "border border-line bg-surface text-ink-soft hover:border-primary"
+              : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
           }`}
         >
           操作日志

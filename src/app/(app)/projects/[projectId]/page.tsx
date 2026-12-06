@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -15,7 +14,7 @@ import {
 } from "@/lib/approval";
 import { countTaskStatuses } from "@/lib/task-status-counts";
 import { getMyPermissions } from "@/lib/team-permissions";
-import { countProjectAttachments } from "@/lib/attachment";
+import { listProjectAttachmentCenter } from "@/lib/attachment";
 import { listPropertyDefs } from "@/lib/properties";
 import { parseDbFilters, applyDbFilters } from "@/lib/task-database-filters";
 import { AcceptanceControl } from "./acceptance-control";
@@ -33,6 +32,9 @@ import { FilterBar } from "./filter-bar";
 import { ProjectCommentList } from "./project-comment-list";
 import { TaskStatusPie } from "./task-status-pie";
 import { LastProjectTracker } from "./last-project-tracker";
+import { ProjectPageHeader } from "./project-nav";
+import { AttachmentCenterCard } from "./attachment-center-card";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export default async function ProjectPage({
   params,
@@ -59,7 +61,7 @@ export default async function ProjectPage({
     members,
     teamLabels,
     projectBoardComments,
-    attachmentCount,
+    attachmentCenterTasks,
     propertyDefs,
   ] = await Promise.all([
     listProjectMilestones(session.user.id, projectId),
@@ -69,9 +71,32 @@ export default async function ProjectPage({
     listTeamMembers(project.teamId),
     listTeamLabels(session.user.id, project.teamId),
     listProjectBoardComments(session.user.id, projectId),
-    countProjectAttachments(projectId),
+    listProjectAttachmentCenter(session.user.id, projectId),
     listPropertyDefs(session.user.id, projectId),
   ]);
+
+  const allProjectAttachments = attachmentCenterTasks
+    .flatMap((t) =>
+      t.attachments.map((f) => ({
+        id: f.id,
+        filename: f.filename,
+        mimeType: f.mimeType,
+        size: f.size,
+        createdAt: f.createdAt,
+        taskId: t.id,
+        taskTitle: t.title,
+      })),
+    )
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const attachmentCount = allProjectAttachments.length;
+  const recentAttachments = allProjectAttachments.slice(0, 4).map((item) => ({
+    id: item.id,
+    filename: item.filename,
+    mimeType: item.mimeType,
+    size: item.size,
+    taskId: item.taskId,
+    taskTitle: item.taskTitle,
+  }));
 
   // 任务数据库（只读总览表）的按类型筛选：URL dbf 参数 → 点选式筛选态
   const dbFilters = parseDbFilters(typeof sp.dbf === "string" ? sp.dbf : null);
@@ -132,123 +157,11 @@ export default async function ProjectPage({
   return (
     <main className="page-wide space-y-8 py-5 sm:py-8">
       <LastProjectTracker projectId={projectId} />
-      <header>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 font-display text-2xl font-semibold text-ink">
-            {project.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/projects/${projectId}/timeline`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="3" cy="8" r="1.5" />
-                <circle cx="8" cy="8" r="1.5" />
-                <circle cx="13" cy="8" r="1.5" />
-                <path d="M4.5 8h2M9.5 8h2" />
-              </svg>
-              时间线
-            </Link>
-            <Link
-              href={`/projects/${projectId}/burndown`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <path d="M2 3.5h12M2 12.5h12" />
-                <path d="M3 4.5v3M6 4.5v1M9.5 4.5v6.5M13 4.5v2" />
-              </svg>
-              燃尽图
-            </Link>
-            <Link
-              href={`/projects/${projectId}/contributors`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="5.5" cy="5" r="2.2" />
-                <circle cx="11" cy="6.5" r="1.7" />
-                <path d="M2 13c.4-2.2 1.8-3.4 3.5-3.4S8.6 10.8 9 13M10 12.6c.3-1.5 1.2-2.4 2.5-2.4 1 0 1.9.6 2.4 1.8" />
-              </svg>
-              贡献度
-            </Link>
-            <Link
-              href={`/projects/${projectId}/graph`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <circle cx="4" cy="4" r="2" />
-                <circle cx="12" cy="8" r="2" />
-                <circle cx="4" cy="12" r="2" />
-                <path d="M5.7 4.8 10.3 7.2M10.3 8.8 5.7 11.2" />
-              </svg>
-              关系图
-            </Link>
-            <Link
-              href={`/projects/${projectId}/flow`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <rect x="1.5" y="2.5" width="4.5" height="3.5" rx="1" />
-                <rect x="10" y="6.2" width="4.5" height="3.5" rx="1" />
-                <rect x="1.5" y="10" width="4.5" height="3.5" rx="1" />
-                <path d="M6 4.2h2.2v3.8H10M6 11.8h2.2V7.9H10" />
-              </svg>
-              流程图
-            </Link>
-            <Link
-              href={`/teams/${project.teamId}/library?fromProject=${projectId}`}
-              className="ac-btn-ghost proj-nav-link whitespace-nowrap"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                aria-hidden="true"
-              >
-                <path d="M1.5 4.2A1.2 1.2 0 0 1 2.7 3h3.1l1.2 1.4h6.3a1.2 1.2 0 0 1 1.2 1.2v7.2a1.2 1.2 0 0 1-1.2 1.2H2.7a1.2 1.2 0 0 1-1.2-1.2Z" />
-              </svg>
-              团队资源库
-            </Link>
-          </div>
-        </div>
-      </header>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={project.teamId}
+        title={project.name}
+      />
 
       {/* 项目概览：Notion 属性面板式信息卡，集中呈现状态/周期/进度/成员/里程碑/描述 */}
       <ProjectOverview
@@ -285,7 +198,7 @@ export default async function ProjectPage({
         isAdmin={isAdmin}
       />
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="font-medium text-ink">看板</h2>
         <FilterBar
           members={members.map((m) => ({ id: m.id, name: m.name }))}
@@ -335,7 +248,7 @@ export default async function ProjectPage({
 
       {/* 任务数据库：Notion 数据库式的任务总览（只读，操作在看板/详情页） */}
       {/* 任务数据库：Notion 式只读总览表 + 按类型筛选（URL dbf 参数，服务端过滤） */}
-      <section className="space-y-2">
+      <ScrollReveal as="section" className="space-y-4">
         <TaskDatabaseFilterBar
           defs={propertyDefs.map((d) => ({
             id: d.id,
@@ -354,11 +267,12 @@ export default async function ProjectPage({
           progress={progress}
           total={projectTasks.length}
         />
-      </section>
+      </ScrollReveal>
 
       {/* 新建任务与附件中心并排一行：任务卡收窄，附件中心做固定宽度的入口卡 */}
-      <div
-        className={`grid items-stretch gap-4 ${
+      <ScrollReveal
+        delay={40}
+        className={`grid items-stretch gap-6 ${
           canWrite ? "lg:grid-cols-[minmax(0,1fr)_30rem] lg:min-h-80" : ""
         }`}
       >
@@ -371,34 +285,15 @@ export default async function ProjectPage({
             projectEnd={project.endDate}
           />
         )}
-        <Link
-          href={`/projects/${projectId}/attachments`}
-          className="ac-card flex flex-col justify-center gap-1.5 p-4 transition-colors hover:border-primary/60 hover:bg-primary-soft/30"
-        >
-          <span className="flex items-center gap-2 font-medium text-ink">
-            <svg
-              viewBox="0 0 16 16"
-              className="h-4 w-4 shrink-0 text-ink-soft"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M13 7.5 8.6 12a3.2 3.2 0 0 1-4.6-4.6l4.6-4.6a2.1 2.1 0 0 1 3 3L7 10.2a1.05 1.05 0 0 1-1.5-1.5l4.1-4.1" />
-            </svg>
-            附件中心
-          </span>
-          <span className="text-xs text-ink-faint">
-            {attachmentCount > 0
-              ? `已归档 ${attachmentCount} 个文件`
-              : "按任务上传与查看项目文件"}
-          </span>
-        </Link>
-      </div>
+        <AttachmentCenterCard
+          projectId={projectId}
+          totalCount={attachmentCount}
+          recentAttachments={recentAttachments}
+        />
+      </ScrollReveal>
 
       {/* 项目留言板：对标任务留言板，挂在新任务与最新记录之间 */}
-      <section className="ac-card p-5">
+      <ScrollReveal as="section" delay={40} className="ac-card p-5">
         <ProjectCommentList
           projectId={projectId}
           comments={projectBoardComments}
@@ -407,11 +302,11 @@ export default async function ProjectPage({
           timeZone={tz}
           members={members}
         />
-      </section>
+      </ScrollReveal>
 
       {/* 底部信息区：最新记录 + 任务分布。两块与「新建任务」卡等高（20rem），
           记录再多也只内部滚动，不再把页面撑长 */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_30rem]">
+      <ScrollReveal delay={40} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_30rem]">
         <div className="h-80">
           {/* 本项目专属口径：只统计该项目的记录（不限「分配给我」）；「清除记录」只清自己视角 */}
           <ActivityFeed
@@ -425,7 +320,7 @@ export default async function ProjectPage({
           />
         </div>
         <TaskStatusPie counts={taskStatusCounts} />
-      </div>
+      </ScrollReveal>
     </main>
   );
 }
