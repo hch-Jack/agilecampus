@@ -1,6 +1,6 @@
 ---
 name: agilecampus
-description: 读写 AgileCampus 敏捷校园——查项目与任务、新建项目/任务/子任务、填写完成情况、改项目或归档、登记资源占用。当用户说"我有哪些项目""这个项目进度如何""列一下待办任务""给项目X加任务Y""在任务Z下面加个子任务""把任务Z标记完成，情况是…""归档某项目""登记我占用了 GPU-01 三小时"时触发。需事先配置 AGILECAMPUS_URL 与 AGILECAMPUS_TOKEN。
+description: 读写 AgileCampus 敏捷校园——查项目与任务、新建项目/任务/子任务、填写完成情况、改项目或归档、登记资源占用、创建团队、管理资源库（浏览/搜索/上传/删除/版本）、处理审批、修改个人设置。当用户说"我有哪些项目""这个项目进度如何""列一下待办任务""给项目X加任务Y""在任务Z下面加个子任务""把任务Z标记完成，情况是…""归档某项目""登记我占用了 GPU-01 三小时""建一个团队叫X""把资源库里的某文件删掉"时触发。需事先配置 AGILECAMPUS_URL 与 AGILECAMPUS_TOKEN。
 ---
 
 # AgileCampus 读写
@@ -168,6 +168,34 @@ curl -sS -X POST "$AGILECAMPUS_URL/api/agent/resource-usage" \
   -H "Content-Type: application/json" \
   -d '{"teamId":"<uuid>","resourceName":"GPU-01","purpose":"训练模型","startTime":"2026-07-22T14:00:00Z"}'
 ```
+
+## 全平台动作入口（团队 / 资源库 / 审批 / 个人设置）
+
+`POST /api/agent/actions` 用 `{"action":"<动作名>","input":{...}}` 调用全部网页能力；`GET /api/agent/actions` 可列全部动作与说明。常用：
+
+```bash
+# 建团队（创建者自动成为 admin）
+curl -sS -X POST "$AGILECAMPUS_URL/api/agent/actions" \
+  -H "Authorization: Bearer $AGILECAMPUS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"team.create","input":{"name":"888"}}'
+
+# 按文件名找资源库文件（不区分大小写）
+curl -sS -X POST "$AGILECAMPUS_URL/api/agent/actions" \
+  -H "Authorization: Bearer $AGILECAMPUS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"library.search","input":{"query":"离散数学"}}'
+
+# 删除资源库文件（历史版本一并删除，不可恢复）
+curl -sS -X POST "$AGILECAMPUS_URL/api/agent/actions" \
+  -H "Authorization: Bearer $AGILECAMPUS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"library.item.delete","input":{"itemId":"<uuid>"}}'
+
+# 待办审批 / 审批决定
+curl -sS -X POST "$AGILECAMPUS_URL/api/agent/actions" \
+  -H "Authorization: Bearer $AGILECAMPUS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"action":"approval.pending","input":{}}'
+```
+
+其他动作：`team.*`、`project.*`、`task.*`、`library.*`、`message.*`、`approval.*`、`me.*`，完整清单见 `docs/agent-api.md` 第 27 节。删除类动作不可恢复，执行前向用户确认对象。
 
 ## 要点
 
