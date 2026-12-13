@@ -323,12 +323,40 @@ export function LibraryBrowser({
   const [folderStats, setFolderStats] = useState<LibraryFolderStats | null>(null);
   const [folderStatsError, setFolderStatsError] = useState("");
   const [folderStatsLoading, setFolderStatsLoading] = useState(false);
+  const currentFolderMenuRef = useRef<LibraryFolderView | null>(null);
 
   // 离开页面时别让防抖中的搜索把用户拉回来
   useEffect(() => {
     return () => {
       if (searchTimer.current) window.clearTimeout(searchTimer.current);
     };
+  }, []);
+
+  // 资源库内容两侧的留白不属于 LibraryBrowser 的 DOM，React 的 onContextMenu
+  // 收不到；用文档级监听补齐整页空白区域。顶栏、侧栏、面板和交互控件仍保留原生行为。
+  useEffect(() => {
+    const onDocumentContext = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        target.closest(
+          "a,button,input,select,textarea,li,[role='menu'],[role='dialog'],header,nav,aside,.app-topbar",
+        )
+      ) {
+        return;
+      }
+      const folder = currentFolderMenuRef.current;
+      if (!folder) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setContextMenu({
+        x: event.clientX,
+        y: event.clientY,
+        target: { kind: "folder", folder, current: true },
+      });
+    };
+    document.addEventListener("contextmenu", onDocumentContext);
+    return () => document.removeEventListener("contextmenu", onDocumentContext);
   }, []);
 
   const propertiesSeq = useRef(0);
@@ -665,6 +693,26 @@ export function LibraryBrowser({
 
   const fileCount = view.items.length;
   const folderCount = view.folders.length;
+
+  currentFolderMenuRef.current = view.folder
+    ? {
+        id: view.folder.id,
+        name: view.folder.name,
+        isDefault: view.folder.isDefault,
+        parentId: view.folder.parentId,
+        itemCount: fileCount,
+        updatedAt: view.folder.updatedAt,
+        path: currentFolderPath,
+      }
+    : {
+        id: "",
+        name: libraryName,
+        isDefault: false,
+        parentId: null,
+        itemCount: fileCount,
+        updatedAt: new Date(0),
+        path: libraryName,
+      };
 
   let contextTitle = "";
   let contextEntries: LibraryMenuEntry[] = [];
