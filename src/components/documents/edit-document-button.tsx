@@ -8,6 +8,8 @@ type Props = {
   sourceId: string;
   className?: string;
   label?: string;
+  /** 点击后、开始异步打开前触发；右键菜单用它先收起菜单。 */
+  onOpen?: () => void;
 };
 
 /**
@@ -19,11 +21,13 @@ export function EditDocumentButton({
   sourceId,
   className = "ac-btn shrink-0 px-2.5 py-1 text-xs",
   label = "在线编辑",
+  onOpen,
 }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   async function open() {
+    onOpen?.();
     setBusy(true);
     try {
       // 部署/重启的一两秒内请求会直接失败：自动重试一次，避免三种格式都报「无法加载」
