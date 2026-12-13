@@ -14,6 +14,7 @@ import {
 import { EditDocumentButton } from "@/components/documents/edit-document-button";
 import { FileTypeIcon, FolderIcon } from "@/components/file-type-icon";
 import { detectEditableFormat } from "@/lib/documents/format";
+import type { LibraryFolderStats } from "@/lib/library/copy";
 import { formatShortDateTime } from "@/lib/time";
 import { MAX_FILE_SIZE, MAX_FILE_SIZE_LABEL } from "@/lib/file-limits";
 import { uploadFileRaw } from "@/lib/upload-client";
@@ -43,6 +44,8 @@ import {
   renameFolderAction,
   renameItemAction,
   syncLibraryNowAction,
+  copyLibraryEntryAction,
+  libraryFolderStatsAction,
   type FolderOption,
   type LibraryDestination,
 } from "@/app/(app)/library/actions";
@@ -83,8 +86,10 @@ const SORT_LABELS: Record<LibrarySortField, string> = {
 };
 
 type LibraryContextTarget =
-  | { kind: "folder"; folder: LibraryFolderView }
+  | { kind: "folder"; folder: LibraryFolderView; current?: boolean }
   | { kind: "item"; item: LibraryItemView };
+
+type LibraryClipboard = { kind: "item" | "folder"; id: string; name: string };
 
 type LibraryPropertiesTarget = LibraryContextTarget;
 
@@ -121,6 +126,73 @@ function Dialog({
             className="grid h-7 w-7 place-items-center rounded text-ink-faint hover:bg-sunken hover:text-ink"
             aria-label="关闭"
             onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** 属性弹窗专用：带进入 / 退出过渡，关闭时先播完动画再卸载。 */
+function AnimatedDialog({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const [shown, setShown] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || closing) return;
+      setClosing(true);
+      window.setTimeout(onClose, 180);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closing, onClose]);
+
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(onClose, 180);
+  };
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 transition-opacity duration-200 ${
+        shown && !closing ? "opacity-100" : "opacity-0"
+      }`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={close}
+    >
+      <div
+        className={`ac-card max-h-[85vh] w-full max-w-md overflow-y-auto p-4 transition-all duration-200 ease-out ${
+          shown && !closing ? "scale-100 opacity-100" : "scale-95 opacity-0"
+        }`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-sm font-medium text-ink">{title}</p>
+          <button
+            type="button"
+            className="grid h-7 w-7 place-items-center rounded text-ink-faint hover:bg-sunken hover:text-ink"
+            aria-label="关闭"
+            onClick={close}
           >
             ×
           </button>
@@ -243,6 +315,10 @@ export function LibraryBrowser({
   } | null>(null);
   const [propertiesTarget, setPropertiesTarget] =
     useState<LibraryPropertiesTarget | null>(null);
+  const [clipboard, setClipboard] = useState<LibraryClipboard | null>(null);
+  const [folderStats, setFolderStats] = useState<LibraryFolderStats | null>(null);
+  const [folderStatsError, setFolderStatsError] = useState("");
+  const [folderStatsLoading, setFolderStatsLoading] = useState(false);
 
   // 离开页面时别让防抖中的搜索把用户拉回来
   useEffect(() => {
@@ -250,6 +326,41 @@ export function LibraryBrowser({
       if (searchTimer.current) window.clearTimeout(searchTimer.current);
     };
   }, []);
+
+  const propertiesSeq = useRef(0);
+
+  function openProperties(target: LibraryPropertiesTarget) {
+    const seq = ++propertiesSeq.current;
+    setPropertiesTarget(target);
+    setFolderStats(null);
+    setFolderStatsError("");
+    setFolderStatsLoading(false);
+    if (target.kind !== "folder") return;
+    setFolderStatsLoading(true);
+    libraryFolderStatsAction(scope, teamId, target.folder.id || null)
+      .then((res) => {
+        if (seq !== propertiesSeq.current) return;
+        if (res.ok) setFolderStats(res.data);
+        else setFolderStatsError(res.error);
+      })
+      .catch(() => {
+        if (seq === propertiesSeq.current) setFolderStatsError("统计失败");
+      })
+      .finally(() => {
+        if (seq === propertiesSeq.current) setFolderStatsLoading(false);
+      });
+  }
+
+  async function pasteClipboard(targetFolderId: string | null) {
+    if (!clipboard || busy) return;
+    await run("paste", () =>
+      copyLibraryEntryAction({
+        kind: clipboard.kind,
+        id: clipboard.id,
+        targetFolderId,
+      }),
+    );
+  }
 
   const basePath = scope === "team" ? `/teams/${teamId}/library` : "/library";
   const type = view.query.type;
@@ -466,6 +577,32 @@ export function LibraryBrowser({
     setContextMenu({ x: event.clientX, y: event.clientY, target });
   }
 
+  function openCurrentFolderMenu(event: ReactMouseEvent) {
+    if ((event.target as HTMLElement).closest("li, a, button, input, select, textarea")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const folder: LibraryFolderView = view.folder
+      ? {
+          id: view.folder.id,
+          name: view.folder.name,
+          isDefault: view.folder.isDefault,
+          parentId: view.folder.parentId,
+          itemCount: fileCount,
+          updatedAt: view.folder.updatedAt,
+          path: currentFolderPath,
+        }
+      : {
+          id: "",
+          name: libraryName,
+          isDefault: false,
+          parentId: null,
+          itemCount: fileCount,
+          updatedAt: new Date(0),
+          path: libraryName,
+        };
+    setContextMenu({ x: event.clientX, y: event.clientY, target: { kind: "folder", folder, current: true } });
+  }
+
   function downloadItem(item: LibraryItemView) {
     const a = document.createElement("a");
     a.href = `/api/library/items/${item.id}/content`;
@@ -485,9 +622,11 @@ export function LibraryBrowser({
       ? propertiesTarget.item.folderPath
         ? `${libraryName} / ${propertiesTarget.item.folderPath}`
         : currentFolderPath
-      : [libraryName, ...view.breadcrumbs.map((b) => b.name), propertiesTarget.folder.name].join(
-          " / ",
-        )
+      : propertiesTarget.current
+        ? currentFolderPath
+        : [libraryName, ...view.breadcrumbs.map((b) => b.name), propertiesTarget.folder.name].join(
+            " / ",
+          )
     : "";
 
   const fileCount = view.items.length;
@@ -498,17 +637,43 @@ export function LibraryBrowser({
   if (contextMenu) {
     const target = contextMenu.target;
     if (target.kind === "folder") {
-      const { folder } = target;
-      contextTitle = folder.name;
-      contextEntries = [
-        {
+      const { folder, current } = target;
+      contextTitle = current ? `当前文件夹 · ${folder.name}` : folder.name;
+      contextEntries = current
+        ? []
+        : [
+            {
+              kind: "action",
+              label: "打开",
+              onSelect: () =>
+                startTransition(() => router.replace(folderHref(folder), { scroll: false })),
+            },
+          ];
+      if (view.canEdit && !current) {
+        contextEntries.push({
           kind: "action",
-          label: "打开",
-          onSelect: () =>
-            startTransition(() => router.replace(folderHref(folder), { scroll: false })),
-        },
-      ];
-      if (view.canEdit && !folder.isDefault) {
+          label: "复制",
+          onSelect: () => setClipboard({ kind: "folder", id: folder.id, name: folder.name }),
+        });
+      }
+      if (view.canEdit && clipboard) {
+        contextEntries.push({
+          kind: "action",
+          label: "粘贴",
+          onSelect: () => void pasteClipboard(folder.id || null),
+        });
+      }
+      if (current && view.canEdit) {
+        contextEntries.push(
+          { kind: "action", label: "新建文件夹", onSelect: newFolder },
+          {
+            kind: "action",
+            label: "上传文件",
+            onSelect: () => fileInputRef.current?.click(),
+          },
+        );
+      }
+      if (!current && view.canEdit && !folder.isDefault) {
         contextEntries.push(
           { kind: "separator" },
           {
@@ -529,7 +694,7 @@ export function LibraryBrowser({
         {
           kind: "action",
           label: "属性",
-          onSelect: () => setPropertiesTarget({ kind: "folder", folder }),
+          onSelect: () => openProperties({ kind: "folder", folder, current }),
         },
       );
     } else {
@@ -559,6 +724,13 @@ export function LibraryBrowser({
         onSelect: () => downloadItem(item),
       });
       if (view.canEdit) {
+        contextEntries.push({
+          kind: "action",
+          label: "复制",
+          onSelect: () => setClipboard({ kind: "item", id: item.id, name: item.filename }),
+        });
+      }
+      if (view.canEdit) {
         contextEntries.push(
           { kind: "separator" },
           { kind: "action", label: "重命名", onSelect: () => void renameItem(item) },
@@ -576,7 +748,7 @@ export function LibraryBrowser({
         {
           kind: "action",
           label: "属性",
-          onSelect: () => setPropertiesTarget({ kind: "item", item }),
+          onSelect: () => openProperties({ kind: "item", item }),
         },
       );
     }
@@ -612,15 +784,31 @@ export function LibraryBrowser({
         { label: "类型", value: "文件夹" },
         { label: "位置", value: propertiesLocation },
         { label: "包含文件", value: `${folder.itemCount} 个文件` },
-        { label: "修改时间", value: formatShortDateTime(timeZone, new Date(folder.updatedAt)) },
+        {
+          label: "全部文件",
+          value: folderStatsLoading
+            ? "统计中…"
+            : folderStats
+              ? `${folderStats.fileCount} 个文件 · ${folderStats.folderCount} 个子文件夹`
+              : folderStatsError || "—",
+        },
+        {
+          label: "总大小",
+          value: folderStatsLoading ? "统计中…" : folderStats ? fmtSize(folderStats.totalSize) : "—",
+        },
+        { label: "修改时间", value: folder.id ? formatShortDateTime(timeZone, new Date(folder.updatedAt)) : "—" },
         { label: "默认文件夹", value: folder.isDefault ? "是（系统默认文件夹）" : "否" },
-        { label: "标识", value: folder.id },
+        { label: "标识", value: folder.id || "资源库根目录" },
       );
     }
   }
 
   return (
-    <div className="library-browser space-y-6" data-tutorial="library-browser">
+    <div
+      className="library-browser space-y-6"
+      data-tutorial="library-browser"
+      onContextMenu={openCurrentFolderMenu}
+    >
       <div className="flex flex-wrap items-center gap-2" data-tutorial="library-actions">
         {view.folder && (
           <button
@@ -694,6 +882,11 @@ export function LibraryBrowser({
         </p>
       )}
       {error && <p className="text-sm text-high">{error}</p>}
+      {clipboard && (
+        <p className="text-xs text-ink-faint">
+          剪贴板：{clipboard.name} · 右键目标文件夹选择「粘贴」
+        </p>
+      )}
 
       {/* Windows 资源管理器式工具栏：类型在左、搜索居中、排序与升降序成组靠右 */}
       <div className="library-toolbar ac-card flex flex-wrap items-center gap-2 p-2.5" data-tutorial="library-toolbar">
@@ -790,6 +983,7 @@ export function LibraryBrowser({
         key={`${view.folder?.id ?? "root"}|${view.searching ? view.query.q : ""}`}
         className="library-list library-list-enter ac-card overflow-hidden p-0"
         data-tutorial="library-list"
+        onContextMenu={openCurrentFolderMenu}
       >
         <div
           className={`library-list-head hidden gap-2 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-faint sm:grid ${ROW_GRID}`}
@@ -1131,7 +1325,13 @@ export function LibraryBrowser({
       )}
 
       {propertiesTarget && (
-        <Dialog title="属性" onClose={() => setPropertiesTarget(null)}>
+        <AnimatedDialog
+          title="属性"
+          onClose={() => {
+            propertiesSeq.current += 1;
+            setPropertiesTarget(null);
+          }}
+        >
           <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px]">
             {propertyRows.map((row) => (
               <div key={row.label} className="contents">
@@ -1140,7 +1340,7 @@ export function LibraryBrowser({
               </div>
             ))}
           </dl>
-        </Dialog>
+        </AnimatedDialog>
       )}
 
       {deleteTarget && (
