@@ -16,6 +16,7 @@ import {
   type DashboardLayoutItem,
 } from "@/lib/dashboard-layout";
 import { WidgetFrame } from "./widget-frame";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 /**
  * 12 列网格本体：工作台与常驻栏共用。
@@ -71,7 +72,7 @@ export function LayoutGrid({
       }
     >
       {editing && <div className="dashboard-edit-frame" aria-hidden />}
-      {ordered.map((item) => (
+      {ordered.map((item, index) => (
         <WidgetFrame
           key={item.id}
           item={item}
@@ -87,7 +88,13 @@ export function LayoutGrid({
             onScaleChange ? (scale) => onScaleChange(item.id, scale) : undefined
           }
         >
-          {renderWidget(item)}
+          <ScrollReveal
+            disabled={editing || item.y === 0}
+            delay={Math.min((index % 6) * 40, 240)}
+            className="flex h-full min-h-0 flex-col"
+          >
+            {renderWidget(item)}
+          </ScrollReveal>
         </WidgetFrame>
       ))}
     </div>

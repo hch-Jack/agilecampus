@@ -45,7 +45,7 @@ const DONE_TEXT = "已完成";
 export async function listProjectContributors(
   actorId: string,
   projectId: string,
-): Promise<{ rows: ContributorRow[]; todayDay: string; projectName: string }> {
+): Promise<{ rows: ContributorRow[]; todayDay: string; projectName: string; teamId: string }> {
   const access = await getProjectForUser(actorId, projectId);
   if (!access) throw new ForbiddenError();
 
@@ -165,5 +165,10 @@ export async function listProjectContributors(
   // 贡献大的一般在前：完成数 → 创建数 → 动态数；但无名次号（不是排行榜）
   rows.sort((x, y) => y.done - x.done || y.created - x.created || y.activityCount - x.activityCount);
 
-  return { rows, todayDay: dateIn(tz, new Date()), projectName: access.project.name };
+  return {
+    rows,
+    todayDay: dateIn(tz, new Date()),
+    projectName: access.project.name,
+    teamId: access.project.teamId,
+  };
 }

@@ -36,6 +36,19 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "12mb",
     },
+    // Turbopack 构建缓存（Next 16 仍是实验项，默认关闭）。打开后第二次构建会复用
+    // 上一次的编译结果，只重算变化过的模块——启动器的「同步源码 → 构建」是重复
+    // 跑同一棵源码树，正是它最划算的场景。缓存落在 .next 里，启动器同步源码时
+    // 本来就排除 .next，所以不会每轮被清掉。
+    turbopackFileSystemCacheForBuild: true,
+  },
+  // 生产构建的类型检查用一份单独的 tsconfig：只查 src 与配置文件，不把 tests/
+  // 的 125 个测试文件拖进每次构建。测试的类型仍由 IDE 与 `tsc --noEmit` 覆盖。
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+    // 启动器的「快速构建」开关会把它置为 1。默认关闭：类型错误应当拦住生产构建。
+    // 打开后只是跳过这一步，不改产物；适合反复调界面、且本地已跑过 tsc 的场合。
+    ignoreBuildErrors: process.env.AC_SKIP_TYPECHECK === "1",
   },
 };
 

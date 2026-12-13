@@ -39,7 +39,7 @@ export function LibraryWidget({
       <div className="flex flex-wrap gap-1.5">
         <Link
           href="/library"
-          className="min-w-0 flex-1 rounded-field border border-line bg-surface px-2 py-1.5 transition-colors hover:border-primary/60 hover:bg-primary-soft/30"
+          className="dw-lib-tile min-w-0 flex-1 rounded-field px-2 py-1.5"
         >
           <span className="dw-meta block truncate text-ink-faint">个人资源库</span>
           <span className="font-display text-lg font-semibold tabular-nums text-ink">
@@ -51,7 +51,7 @@ export function LibraryWidget({
           <Link
             key={team.id}
             href={`/teams/${team.id}/library`}
-            className="min-w-0 flex-1 rounded-field border border-line bg-surface px-2 py-1.5 transition-colors hover:border-primary/60 hover:bg-primary-soft/30"
+            className="dw-lib-tile min-w-0 flex-1 rounded-field px-2 py-1.5"
             title={team.name}
           >
             <span className="dw-meta block truncate text-ink-faint">{team.name}</span>

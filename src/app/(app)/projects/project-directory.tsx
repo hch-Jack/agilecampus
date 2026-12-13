@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CardSparkles } from "@/components/card-sparkles";
 import type { ProjectStatus } from "@/db/schema";
 import {
   filterAndSortProjects,
   type ProjectSortOrder,
   type ProjectStatusFilter,
 } from "@/lib/project-filter";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export interface ProjectDirectoryRow {
   id: string;
@@ -69,10 +69,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+      className={`ac-badge transition ${
         on
-          ? "border-primary bg-primary-soft text-primary"
-          : "border-line bg-surface text-ink-soft hover:border-primary/50 hover:text-primary"
+          ? "bg-primary text-white"
+          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
       }`}
     >
       {children}
@@ -120,7 +120,7 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* 筛选行：名称搜索 + 状态 + 创建时间排序，全部在客户端即时生效 */}
       <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -179,8 +179,8 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
           没有符合条件的项目。
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {visible.map((p) => {
+        <ul className="grid gap-5 sm:grid-cols-2">
+          {visible.map((p, index) => {
             const pct = p.taskTotal > 0 ? (p.doneCount / p.taskTotal) * 100 : 0;
             const R = 20;
             const C = 2 * Math.PI * R;
@@ -188,13 +188,18 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
             // 保留一位小数显示，整数时去掉多余的 .0
             const pctText = (Math.round(pct * 10) / 10).toFixed(1).replace(/\.0$/, "");
             return (
-              <li key={p.id}>
+              <ScrollReveal
+                as="li"
+                key={p.id}
+                disabled={index < 2}
+                delay={Math.min((index % 6) * 40, 240)}
+              >
                 <Link
                   href={`/projects/${p.id}`}
-                  className="ac-card ac-card-link group relative block p-4"
+                  className="project-card project-card-grid ac-card ac-card-link group relative block p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 truncate font-display text-base font-semibold text-ink group-hover:text-primary">
+                    <span className="min-w-0 truncate font-display text-base font-semibold text-ink transition-colors duration-300 group-hover:text-primary">
                       {p.name}
                     </span>
                     <span className={`ac-badge ${STATUS_BADGE[p.status]}`}>
@@ -210,7 +215,7 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
                         {p.doneCount}/{p.taskTotal}
                       </div>
                     </div>
-                    <div className="relative h-14 w-14 shrink-0">
+                    <div className="project-ring relative h-14 w-14 shrink-0">
                       <svg viewBox="0 0 48 48" className="h-full w-full">
                         <defs>
                           <linearGradient id={`ring-${p.id}`} x1="0" y1="0" x2="1" y2="1">
@@ -237,9 +242,8 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
                       </span>
                     </div>
                   </div>
-                  <CardSparkles />
                 </Link>
-              </li>
+              </ScrollReveal>
             );
           })}
         </ul>

@@ -37,7 +37,13 @@ import type {
   GroupMessageView,
   UnifiedConversation,
 } from "@/lib/group-chat";
-import { dateIn, formatClockTime, formatShortDateTime, todayIn } from "@/lib/time";
+import {
+  dateIn,
+  formatClockTime,
+  formatDateShort,
+  formatShortDateTime,
+  todayIn,
+} from "@/lib/time";
 import {
   createGroupAction,
   dissolveGroupAction,
@@ -77,6 +83,27 @@ function fmtTime(tz: string, iso: string): string {
   const d = new Date(iso);
   if (dateIn(tz, d) === todayIn(tz)) return formatClockTime(tz, d);
   return formatShortDateTime(tz, d);
+}
+
+/**
+ * 会话列表右上角的时间：今天只显示时刻，昨天/前天用相对词，再往前只保留月日。
+ * 列表很窄，完整「M/D HH:mm」会把名字挤掉。
+ */
+function fmtListTime(tz: string, iso: string): string {
+  const d = new Date(iso);
+  const day = dateIn(tz, d);
+  if (day === todayIn(tz)) return formatClockTime(tz, d);
+
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (day === todayIn(tz, yesterday)) return "昨天";
+
+  const beforeYesterday = new Date(now);
+  beforeYesterday.setDate(beforeYesterday.getDate() - 2);
+  if (day === todayIn(tz, beforeYesterday)) return "前天";
+
+  return formatDateShort(tz, d);
 }
 
 type ChatMessage = DmMessageView | GroupMessageView;
@@ -220,14 +247,14 @@ function AttachmentLink({
         </button>
       )}
       <div
-        className={`flex items-center gap-1.5 rounded-field px-2 py-1.5 text-xs ${
+        className={`flex min-w-0 max-w-full items-center gap-1.5 rounded-field px-2 py-1.5 text-xs ${
           kind === "image" ? "mt-1" : ""
         } ${mine ? "bg-primary-hover text-white" : "bg-surface text-primary"}`}
       >
         <button
           type="button"
           onClick={() => setPreviewing(true)}
-          className="flex min-w-0 items-center gap-1.5 text-left hover:underline"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:underline"
           title="在线预览"
         >
           <FileTypeIcon
@@ -235,7 +262,7 @@ function AttachmentLink({
             mimeType={att.mimeType}
             className="h-4 w-4 shrink-0"
           />
-          <span className="max-w-48 truncate">{att.filename}</span>
+          <span className="min-w-0 truncate">{att.filename}</span>
         </button>
         <span className={mine ? "text-white/70" : "text-ink-faint"}>{fmtSize(att.size)}</span>
         <a
@@ -380,15 +407,15 @@ function GroupBubble({
   return (
     <div
       data-message-id={m.id}
-      className={`flex scroll-mt-4 ${m.mine ? "justify-end" : "justify-start"}`}
+      className={`flex min-w-0 scroll-mt-4 ${m.mine ? "justify-end" : "justify-start"}`}
     >
-      <div className={`max-w-[75%] ${m.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
+      <div className={`min-w-0 max-w-[75%] ${m.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
         {!m.mine && <span className="px-1 text-[11px] text-ink-faint">{m.senderName}</span>}
         <div
-          className={`break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+          className={`message-bubble min-w-0 max-w-full break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
             m.mine
-              ? "rounded-br-sm bg-primary text-white"
-              : "rounded-bl-sm border border-line bg-sunken text-ink"
+              ? "message-bubble-mine rounded-br-sm bg-primary text-white"
+              : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
           } ${highlighted ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
         >
           {m.content && <p className="whitespace-pre-wrap">{m.content}</p>}
@@ -1356,8 +1383,8 @@ export function MessagesClient({
   ];
 
   function rowCls(active: boolean) {
-    return `flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-      active ? "bg-primary-soft" : "hover:bg-sunken"
+    return `message-row flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+      active ? "is-active bg-primary-soft" : "hover:bg-sunken"
     }`;
   }
 
@@ -1369,7 +1396,7 @@ export function MessagesClient({
         : "";
 
   const sendForm = (
-    <form onSubmit={handleSend} className="shrink-0 border-t border-line p-3">
+    <form onSubmit={handleSend} className="message-composer shrink-0 border-t border-line p-3">
       {(file || staged) && (
         <p className="mb-2 flex items-center gap-2 rounded-field bg-sunken px-2.5 py-1.5 text-xs text-ink-soft">
           <FileTypeIcon
@@ -1446,7 +1473,11 @@ export function MessagesClient({
   );
 
   return (
-    <div className={variant === "panel" ? "flex min-h-0 flex-1 flex-col" : "proj-page-enter"}>
+    <div
+      className={
+        variant === "panel" ? "flex min-h-0 flex-1 flex-col" : "proj-page-enter messages-page"
+      }
+    >
       {detailRow && (
         <SystemApprovalModal
           approvalId={detailRow.approvalId}
@@ -1495,11 +1526,11 @@ export function MessagesClient({
           )}
         </header>
       ) : (
-        modeToggle && <div className="mb-2 flex justify-end">{modeToggle}</div>
+        modeToggle && <div className="message-mode-toggle mb-2 flex justify-end">{modeToggle}</div>
       )}
       {notice && (
         <div
-          className={`flex items-center justify-between rounded-field border border-line bg-sunken px-3 py-1.5 text-xs text-ink-soft ${
+          className={`message-notice flex items-center justify-between px-3 py-1.5 text-xs text-ink-soft ${
             variant === "panel" ? "mx-3 mt-2" : "mb-2"
           }`}
         >
@@ -1516,13 +1547,14 @@ export function MessagesClient({
       )}
       <div
         ref={paneGridRef}
+        data-selection={selection ? "1" : "0"}
         style={{ "--msg-list-width": `${listWidth}px` } as CSSProperties}
-        className={
+        className={`messages-shell ${variant === "panel" ? "messages-shell-panel" : "messages-shell-page"} relative grid grid-cols-1 overflow-hidden sm:grid-cols-[var(--msg-list-width,280px)_minmax(0,1fr)] ${
           variant === "panel"
             ? // 浮窗里撑满抽屉、不要外框（抽屉自带边框与底色），左栏收窄给聊天区腾地方
-              "relative grid min-h-0 flex-1 grid-cols-1 overflow-hidden sm:grid-cols-[var(--msg-list-width,220px)_minmax(0,1fr)]"
-            : "relative grid h-[72vh] min-h-[480px] grid-cols-1 overflow-hidden rounded-field border border-line bg-surface sm:grid-cols-[var(--msg-list-width,280px)_minmax(0,1fr)]"
-        }
+              "min-h-0 flex-1 sm:grid-cols-[var(--msg-list-width,220px)_minmax(0,1fr)]"
+            : "min-h-[480px]"
+        }`}
       >
         {/* 左栏与聊天区之间的可拖动分界（桌面端） */}
         <div
@@ -1544,9 +1576,9 @@ export function MessagesClient({
         </div>
         {/* 左栏：搜索 + 建群 + 邀请 + 统一消息列表 */}
         <aside
-          className={`min-w-0 flex-col border-r border-line ${selection ? "hidden sm:flex" : "flex"}`}
+          className={`message-sidebar min-w-0 flex-col ${selection ? "hidden sm:flex" : "flex"}`}
         >
-          <form onSubmit={handleSearch} className="border-b border-line p-3">
+          <form onSubmit={handleSearch} className="message-sidebar-search p-3">
             <div className="flex gap-2">
               <input
                 value={query}
@@ -1575,7 +1607,7 @@ export function MessagesClient({
           {createOpen && (
             <form
               onSubmit={handleCreate}
-              className="border-b border-line p-3"
+              className="message-sidebar-create p-3"
             >
               <input
                 value={newName}
@@ -1649,7 +1681,7 @@ export function MessagesClient({
           )}
 
           {invites.length > 0 && (
-            <div className="border-b border-line">
+            <div className="message-invites">
               <button
                 type="button"
                 onClick={() => setInvitesOpen((v) => !v)}
@@ -1700,7 +1732,7 @@ export function MessagesClient({
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="message-conv-list min-h-0 flex-1 overflow-y-auto">
             <ul>
               {/* 系统消息与私信/群聊同列一条会话：点开在右栏展示，审批动作与跳转都在里面 */}
               <li>
@@ -1726,7 +1758,7 @@ export function MessagesClient({
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     {systemMsgs[0] && (
                       <span className="text-[11px] text-ink-faint">
-                        {fmtTime(timeZone, systemMsgs[0].createdAt.toISOString())}
+                        {fmtListTime(timeZone, systemMsgs[0].createdAt.toISOString())}
                       </span>
                     )}
                     {systemMsgs.some((m) => !m.readAt) && (
@@ -1758,7 +1790,7 @@ export function MessagesClient({
                         <span className="flex shrink-0 flex-col items-end gap-1">
                           {c.lastAt && (
                             <span className="whitespace-nowrap text-[11px] text-ink-faint">
-                              {fmtTime(timeZone, c.lastAt)}
+                              {fmtListTime(timeZone, c.lastAt)}
                             </span>
                           )}
                           {c.unread > 0 && <UnreadBadge count={c.unread} />}
@@ -1786,7 +1818,7 @@ export function MessagesClient({
                         <span className="flex shrink-0 flex-col items-end gap-1">
                           {c.lastAt && (
                             <span className="whitespace-nowrap text-[11px] text-ink-faint">
-                              {fmtTime(timeZone, c.lastAt)}
+                              {fmtListTime(timeZone, c.lastAt)}
                             </span>
                           )}
                           {c.unread > 0 && <UnreadBadge count={c.unread} />}
@@ -1806,7 +1838,7 @@ export function MessagesClient({
 
         {/* 右栏：聊天窗口（私信 / 群聊 / 系统消息） */}
         <section
-          className={`min-h-0 min-w-0 flex-col overflow-hidden ${selection ? "flex" : "hidden sm:flex"}`}
+          className={`message-pane min-h-0 min-w-0 flex-col overflow-hidden ${selection ? "flex" : "hidden sm:flex"}`}
         >
           {selection?.kind === "dm" && peer ? (
             <>
@@ -1814,7 +1846,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -1826,15 +1858,14 @@ export function MessagesClient({
                 >
                   {peer.name}
                 </span>
-                <IdentityBadge identity={peer.identity} className="shrink-0" />
-                <span className="ml-auto shrink-0 text-xs text-ink-faint">消息自动留存</span>
+                <IdentityBadge identity={peer.identity} className="ml-auto shrink-0" />
               </header>
 
 
               <div
                 ref={listRef}
                 onScroll={handleListScroll}
-                className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
+                className="message-thread min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
               >
                 {msgs.length === 0 && (
                   <p className="pt-8 text-center text-xs text-ink-faint">
@@ -1847,14 +1878,14 @@ export function MessagesClient({
                     <div
                       key={dm.id}
                       data-message-id={dm.id}
-                      className={`flex scroll-mt-4 ${dm.mine ? "justify-end" : "justify-start"}`}
+                      className={`flex min-w-0 scroll-mt-4 ${dm.mine ? "justify-end" : "justify-start"}`}
                     >
                       <div className={`max-w-[75%] ${dm.mine ? "items-end" : "items-start"} flex flex-col gap-0.5`}>
                         <div
-                          className={`break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
+                          className={`message-bubble min-w-0 max-w-full break-words rounded-2xl px-3.5 py-2 text-sm transition-shadow ${
                             dm.mine
-                              ? "rounded-br-sm bg-primary text-white"
-                              : "rounded-bl-sm border border-line bg-sunken text-ink"
+                              ? "message-bubble-mine rounded-br-sm bg-primary text-white"
+                              : "message-bubble-other rounded-bl-sm border border-line bg-sunken text-ink"
                           } ${highlightId === dm.id ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
                         >
                           {dm.content && <p className="whitespace-pre-wrap">{dm.content}</p>}
@@ -1878,7 +1909,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle shrink-0 text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -1892,31 +1923,34 @@ export function MessagesClient({
                 </span>
                 {group && (
                   <>
-                    <span className="shrink-0 text-xs text-ink-faint">{group.memberCount} 人</span>
+                    <span className="message-member-count shrink-0 text-xs text-ink-faint">
+                      {group.memberCount} 人
+                    </span>
                     {/* 群管理（邀请/踢人/退群/解散）入口：给个明确的按键，别让人靠猜「N 人」找入口 */}
-                    <button
-                      type="button"
-                      onClick={() => setMembersOpen((v) => !v)}
-                      className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${membersOpen ? "border-primary text-primary" : ""}`}
-                      title="成员与群管理"
-                    >
-                      群管理
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void toggleGroupFiles()}
-                      className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${groupFilesOpen ? "border-primary text-primary" : ""}`}
-                      title="查看并同步群文件到资源库"
-                    >
-                      群文件
-                    </button>
+                    <div className="message-head-actions ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setMembersOpen((v) => !v)}
+                        className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${membersOpen ? "is-active" : ""}`}
+                        title="成员与群管理"
+                      >
+                        群管理
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleGroupFiles()}
+                        className={`ac-btn-ghost shrink-0 whitespace-nowrap px-2.5 py-1 text-xs ${groupFilesOpen ? "is-active" : ""}`}
+                        title="查看并同步群文件到资源库"
+                      >
+                        群文件
+                      </button>
+                    </div>
                   </>
                 )}
-                <span className="ml-auto text-xs text-ink-faint">消息自动留存</span>
               </header>
 
               {membersOpen && group && (
-                <div className="ac-step-in max-h-[46vh] min-w-0 shrink-0 overflow-y-auto overflow-x-hidden border-b border-line p-3">
+                <div className="message-subpanel ac-step-in max-h-[46vh] min-w-0 shrink-0 overflow-y-auto overflow-x-hidden p-3">
                   <form onSubmit={handleInviteSubmit} className="flex gap-2">
                     <input
                       value={inviteName}
@@ -1991,7 +2025,7 @@ export function MessagesClient({
               )}
 
               {groupFilesOpen && group && (
-                <div className="ac-step-in max-h-[46vh] min-w-0 shrink-0 overflow-y-auto overflow-x-hidden border-b border-line p-3">
+                <div className="message-subpanel ac-step-in max-h-[46vh] min-w-0 shrink-0 overflow-y-auto overflow-x-hidden p-3">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="text-xs font-medium text-ink-soft">群文件</span>
                     <span className="text-xs text-ink-faint">{groupFiles.length} 个</span>
@@ -2150,7 +2184,7 @@ export function MessagesClient({
               <div
                 ref={listRef}
                 onScroll={handleListScroll}
-                className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
+                className="message-thread min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
               >
                 {msgs.length === 0 && (
                   <p className="pt-8 text-center text-xs text-ink-faint">
@@ -2175,7 +2209,7 @@ export function MessagesClient({
                 <button
                   type="button"
                   onClick={closePane}
-                  className="text-sm text-ink-soft hover:text-primary sm:hidden"
+                  className="chat-back back-circle text-sm text-ink-soft hover:text-primary sm:hidden"
                   aria-label="返回消息列表"
                 >
                   ←
@@ -2186,16 +2220,18 @@ export function MessagesClient({
                 >
                   🔔
                 </span>
-                <span className="text-sm font-semibold text-ink">系统消息</span>
-                <span className="ml-auto text-xs text-ink-faint">审批申请与结果</span>
+                <span className="min-w-0 truncate text-sm font-semibold text-ink">系统消息</span>
+                <span className="chat-head-hint ml-auto text-xs text-ink-faint">
+                  审批申请与结果
+                </span>
               </header>
 
               {/* 系统消息只是通知流：没有输入框，审批人可直接通过/拒绝并填写拒绝原因 */}
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="message-thread message-thread-system min-h-0 flex-1 overflow-y-auto">
                 {systemMsgs.length === 0 ? (
                   <p className="pt-8 text-center text-xs text-ink-faint">暂无系统消息</p>
                 ) : (
-                  <ul className="divide-y divide-line">
+                  <ul className="system-msg-list divide-y divide-line">
                     {systemMsgs.map((m) => (
                       <SystemMessageItem
                         key={m.id}
@@ -2210,8 +2246,14 @@ export function MessagesClient({
               </div>
             </>
           ) : (
-            <div className="grid flex-1 place-items-center text-sm text-ink-faint">
-              选择左侧会话，或搜索用户名开始聊天
+            <div className="message-empty grid flex-1 place-items-center text-sm text-ink-faint">
+              <div className="message-empty-card">
+                <span className="message-empty-icon" aria-hidden>
+                  💬
+                </span>
+                <p className="message-empty-title">选择一段对话</p>
+                <p className="message-empty-sub">或搜索用户名，开始新的聊天</p>
+              </div>
             </div>
           )}
         </section>

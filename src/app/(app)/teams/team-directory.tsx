@@ -12,6 +12,7 @@ import {
 } from "@/lib/team-filter";
 import { DissolveTeamForm } from "./dissolve-team-form";
 import { ExitTeamForm } from "./exit-team-form";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export interface TeamDirectoryRow {
   id: string;
@@ -48,10 +49,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+      className={`ac-badge transition ${
         on
-          ? "border-primary bg-primary-soft text-primary"
-          : "border-line bg-surface text-ink-soft hover:border-primary/50 hover:text-primary"
+          ? "bg-primary text-white"
+          : "bg-surface text-ink-soft hover:bg-primary-soft hover:text-primary"
       }`}
     >
       {children}
@@ -87,7 +88,7 @@ export function TeamDirectory({ teams }: { teams: TeamDirectoryRow[] }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* 筛选行：名称搜索 + 身份 + 创建时间排序，全部在客户端即时生效 */}
       <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -135,9 +136,15 @@ export function TeamDirectory({ teams }: { teams: TeamDirectoryRow[] }) {
           没有符合条件的团队。
         </div>
       ) : (
-        <ul className="space-y-3">
-          {visible.map((t) => (
-            <li key={t.id} className="ac-card p-4">
+        <ul className="space-y-5">
+          {visible.map((t, index) => (
+            <ScrollReveal
+              as="li"
+              key={t.id}
+              disabled={index < 2}
+              delay={Math.min((index % 6) * 40, 240)}
+              className="ac-card p-4"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -177,7 +184,7 @@ export function TeamDirectory({ teams }: { teams: TeamDirectoryRow[] }) {
               ) : (
                 <ExitTeamForm teamId={t.id} teamName={t.name} />
               )}
-            </li>
+            </ScrollReveal>
           ))}
         </ul>
       )}

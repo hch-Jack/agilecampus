@@ -281,7 +281,7 @@ export function MessagesPanelShell({
         <RightPanelResizeHandle label="消息" />
         {/* 不加内边距：浮窗里是左右两栏的界面，左栏要贴着抽屉左边框、
             头部条要贴着上边框，留白交给各栏自己控制（页头 px-3、列表 p-3）。 */}
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="messages-content flex min-h-0 flex-1 flex-col">
           {renderContent && content}
         </div>
       </aside>
@@ -325,7 +325,7 @@ export function MessagesToggle() {
       aria-expanded={panel.mode === "drawer" ? panel.open : undefined}
       onClick={() => (panel.mode === "drawer" ? panel.toggleDrawer() : panel.openMessages())}
       className={`ac-btn-ghost relative inline-flex items-center gap-1.5 ${
-        active ? "border-primary bg-primary-soft text-primary" : ""
+        active ? "bg-primary-soft text-primary" : ""
       }`}
     >
       <svg

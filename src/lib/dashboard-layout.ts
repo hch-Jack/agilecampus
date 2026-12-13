@@ -16,7 +16,7 @@ export const GRID_ROW_HEIGHT = 32;
  */
 export const DASHBOARD_ROW_HEIGHT = 46;
 /** 卡片间距（px），指针换算与 CSS gap 共用 */
-export const GRID_GAP = 12;
+export const GRID_GAP = 20;
 
 /** 网格缩放范围：70%–150%，步进 10%；1 = 标准，缺省即标准 */
 export const ZOOM_MIN = 0.7;

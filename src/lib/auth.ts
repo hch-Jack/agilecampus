@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
@@ -7,6 +8,25 @@ import { users } from "@/db/schema";
 import { verifyPassword } from "./password";
 import { loginWithFeishuCode } from "@/lib/user";
 
+/**
+ * 同一台机器上可能同时跑标准版与 hw 版（不同端口、甚至不同数据库）。
+ * Cookie 不按端口隔离：两个应用若都叫 `authjs.session-token`，后登录的会覆盖先登录的，
+ * 两边的 AUTH_SECRET 又不相同，于是表现为「不能同时登录同一个账号」。
+ * 这里按部署环境派生一个稳定后缀，让两套部署各用自己的 cookie。
+ */
+const COOKIE_PREFIX = `ac-${createHash("sha256")
+  .update(
+    [
+      process.env.AUTH_COOKIE_SUFFIX?.trim() ?? "",
+      process.env.AUTH_SECRET ?? "",
+      process.env.AGILECAMPUS_URL ?? "",
+      process.env.DATABASE_URL ?? "",
+      process.env.PORT ?? "",
+    ].join("|"),
+  )
+  .digest("hex")
+  .slice(0, 10)}`;
+
 const credentialsSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
@@ -15,6 +35,14 @@ const credentialsSchema = z.object({
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
+  cookies: {
+    sessionToken: { name: `${COOKIE_PREFIX}.session-token` },
+    callbackUrl: { name: `${COOKIE_PREFIX}.callback-url` },
+    csrfToken: { name: `${COOKIE_PREFIX}.csrf-token` },
+    pkceCodeVerifier: { name: `${COOKIE_PREFIX}.pkce.code-verifier` },
+    state: { name: `${COOKIE_PREFIX}.state` },
+    nonce: { name: `${COOKIE_PREFIX}.nonce` },
+  },
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },

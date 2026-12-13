@@ -78,18 +78,21 @@ export function NavLinks({
   }, [libraryOpen]);
 
   const itemClass = (isActive: boolean) =>
-    `relative z-10 rounded-field px-2.5 py-1.5 text-sm transition-colors ${
+    `relative z-10 rounded-full px-3 py-1.5 text-sm transition-colors duration-300 ${
       isActive
         ? "font-medium text-primary"
         : "text-ink-soft hover:bg-primary-soft hover:text-primary"
     }`;
 
   return (
-    <nav ref={navRef} className={`relative flex items-center gap-1 ${className}`}>
+    <nav
+      ref={navRef}
+      className={`app-nav relative flex items-center gap-1 rounded-full ${className}`}
+    >
       {pill && (
         <span
           aria-hidden
-          className="absolute inset-y-0 rounded-field bg-primary-soft transition-all duration-300 ease-out"
+          className="nav-active-pill absolute inset-y-0 rounded-full bg-surface transition-all duration-300 ease-out"
           style={{ left: pill.left, width: pill.width }}
         />
       )}

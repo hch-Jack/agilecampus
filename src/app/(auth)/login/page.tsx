@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { LoginForm } from "./login-form";
+import { AuthGateway } from "../auth-gateway";
 
 export default function LoginPage() {
   return (
     <Suspense>
-      <LoginForm />
+      <AuthGateway initialTab="login" />
     </Suspense>
   );
 }

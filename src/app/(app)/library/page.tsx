@@ -38,7 +38,7 @@ export default async function PersonalLibraryPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 py-5 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
       <div>
         <h1 className="font-display text-2xl font-semibold text-ink">个人资源库</h1>
         <p className="mt-1 text-sm text-ink-faint">

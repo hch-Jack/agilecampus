@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { PRIORITY_BADGE } from "@/lib/task-constants";
+import { PRIORITY_BADGE, PRIORITY_TEXT } from "@/lib/task-constants";
 import {
   DndContext,
   DragOverlay,
@@ -38,16 +38,10 @@ import {
   workbenchColumnForTask,
   type WorkbenchColumnKey,
 } from "@/lib/workbench-board-columns";
+import { columnKeyAt } from "@/lib/board-hit-test";
 
-export /** 看板列命中：用指针位置兜底，避免 dnd-kit 的 over 在某些布局/缩放下为空 */
-function columnKeyAt(x: number, y: number): string | null {
-  // 拖拽浮层可能盖在指针下面，用 elementsFromPoint 找到第一个真正属于列的节点
-  for (const el of document.elementsFromPoint(x, y)) {
-    const col = el.closest<HTMLElement>("[data-board-column]");
-    if (col) return col.dataset.boardColumn ?? null;
-  }
-  return null;
-}
+// 兼容既有导出（看板与工作台现在共用同一份指针命中实现）
+export { columnKeyAt };
 
 export type WorkbenchTask = {
   id: string;
@@ -142,22 +136,28 @@ function WorkbenchCardBody({
 
   return (
     <>
-      <Link
-        href={`/projects/${task.projectId}/tasks/${task.id}`}
-        onClick={onTitleClick}
-        className={`dw-body font-medium text-ink hover:text-primary ${
-          canWrite ? "cursor-grab" : "cursor-pointer"
-        }`}
-      >
-        {task.title}
-      </Link>
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          href={`/projects/${task.projectId}/tasks/${task.id}`}
+          onClick={onTitleClick}
+          className={`dw-body min-w-0 flex-1 font-medium text-ink hover:text-primary ${
+            canWrite ? "cursor-grab" : "cursor-pointer"
+          }`}
+        >
+          {task.title}
+        </Link>
+        <span
+          className={`ac-badge shrink-0 ${
+            PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"
+          }`}
+        >
+          {PRIORITY_TEXT[task.priority] ?? task.priority}
+        </span>
+      </div>
       <p className="dw-meta mt-1.5 flex flex-wrap items-center gap-1.5">
         <span className="ac-badge bg-primary-soft text-primary">{task.projectName}</span>
         {onOpenApproval && <ApprovalBadge task={task} onOpen={onOpenApproval} />}
         {!canWrite && <span className="ac-badge bg-sunken text-ink-faint">只读</span>}
-        <span className={`ac-badge ${PRIORITY_BADGE[task.priority] ?? "bg-low-soft text-low"}`}>
-          {task.priority}
-        </span>
         {task.dueDate &&
           (overdue ? (
             <span className="ac-badge bg-high-soft text-high">{task.dueDate} 逾期</span>

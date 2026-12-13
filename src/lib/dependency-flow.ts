@@ -11,6 +11,18 @@ export const NODE_W = 176;
 export const NODE_H = 64;
 export const LAYER_GAP_X = 96;
 export const NODE_GAP_Y = 20;
+
+/** 竖版（上→下）布局：卡片加宽、层间竖向堆叠 */
+export const V_NODE_W = 232;
+export const V_NODE_H = 64;
+export const V_NODE_GAP_X = 20;
+export const V_LAYER_GAP_Y = 64;
+export const V_PHASE_HEADER_H = 26;
+export const V_PHASE_HEADER_GAP = 8;
+export const V_PHASE_BAND_PAD_BOTTOM = 10;
+export const V_TERMINAL_W = 64;
+export const V_TERMINAL_H = 32;
+export const V_TERMINAL_GAP_Y = 28;
 export const PADDING_X = 24;
 export const PADDING_TOP = 12;
 export const PADDING_BOTTOM = 12;
@@ -120,6 +132,9 @@ export type DependencyFlowLayout = {
   progress: { done: number; total: number; currentLayer: number | null };
   width: number;
   height: number;
+  /** 当前朝向的卡片尺寸，渲染层按它定位 */
+  nodeWidth: number;
+  nodeHeight: number;
   counts: FlowCounts;
 };
 
@@ -134,10 +149,23 @@ const forwardCurve = (x1: number, y1: number, x2: number, y2: number) => {
   return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 };
 
-export function computeDependencyFlow(input: {
-  tasks: readonly FlowTask[];
-  dependencies: readonly Dependency[];
-}): DependencyFlowLayout {
+const downwardCurve = (x1: number, y1: number, x2: number, y2: number) => {
+  const dy = Math.max(24, (y2 - y1) * 0.5);
+  return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+};
+
+export type FlowOrientation = "horizontal" | "vertical";
+
+export function computeDependencyFlow(
+  input: {
+    tasks: readonly FlowTask[];
+    dependencies: readonly Dependency[];
+  },
+  orientation: FlowOrientation = "horizontal",
+): DependencyFlowLayout {
+  const vertical = orientation === "vertical";
+  const nodeW = vertical ? V_NODE_W : NODE_W;
+  const nodeH = vertical ? V_NODE_H : NODE_H;
   // 1. 任务按 sortOrder + 输入顺序稳定排序；重复 id 取首个
   const sorted = input.tasks
     .map((task, inputIndex) => ({ task, inputIndex }))
@@ -417,31 +445,67 @@ export function computeDependencyFlow(input: {
     }
   }
 
-  // 7. 坐标：首末各留出开始/结束胶囊的位置，顶部留出阶段标题
+  // 7. 坐标：横版左→右；竖版上→下（卡片加宽，层间竖向堆叠）
   const maxRows = buckets.reduce((max, ids) => Math.max(max, ids.length), 0);
   const hasNodes = buckets.length > 0;
-  const nodeX0 = PADDING_X + TERMINAL_W + TERMINAL_GAP_X;
-  const nodeY0 = PADDING_TOP + PHASE_HEADER_H + PHASE_HEADER_GAP;
-  const bandHeight =
-    PHASE_HEADER_H +
-    PHASE_HEADER_GAP +
-    maxRows * NODE_H +
-    Math.max(0, maxRows - 1) * NODE_GAP_Y +
-    PHASE_BAND_PAD_BOTTOM;
-  const width = hasNodes
-    ? PADDING_X * 2 +
-      TERMINAL_W * 2 +
-      TERMINAL_GAP_X * 2 +
-      buckets.length * NODE_W +
-      (buckets.length - 1) * LAYER_GAP_X
-    : 0;
-  const height = hasNodes ? PADDING_TOP + bandHeight + PADDING_BOTTOM : 0;
+  let width = 0;
+  let height = 0;
+  let nodeX0 = 0;
+  let nodeY0 = 0;
+  let bandHeight = 0;
+  let verticalContentW = 0;
+  let verticalLayersY0 = 0;
+
+  if (vertical) {
+    verticalContentW =
+      maxRows * nodeW + Math.max(0, maxRows - 1) * V_NODE_GAP_X;
+    width = hasNodes ? PADDING_X * 2 + verticalContentW : 0;
+    bandHeight =
+      V_PHASE_HEADER_H +
+      V_PHASE_HEADER_GAP +
+      nodeH +
+      V_PHASE_BAND_PAD_BOTTOM;
+    verticalLayersY0 = PADDING_TOP + V_TERMINAL_H + V_TERMINAL_GAP_Y;
+    nodeY0 = verticalLayersY0 + V_PHASE_HEADER_H + V_PHASE_HEADER_GAP;
+    height = hasNodes
+      ? verticalLayersY0 +
+        buckets.length * bandHeight +
+        Math.max(0, buckets.length - 1) * V_LAYER_GAP_Y +
+        V_TERMINAL_GAP_Y +
+        V_TERMINAL_H +
+        PADDING_BOTTOM
+      : 0;
+  } else {
+    nodeX0 = PADDING_X + TERMINAL_W + TERMINAL_GAP_X;
+    nodeY0 = PADDING_TOP + PHASE_HEADER_H + PHASE_HEADER_GAP;
+    bandHeight =
+      PHASE_HEADER_H +
+      PHASE_HEADER_GAP +
+      maxRows * nodeH +
+      Math.max(0, maxRows - 1) * NODE_GAP_Y +
+      PHASE_BAND_PAD_BOTTOM;
+    width = hasNodes
+      ? PADDING_X * 2 +
+        TERMINAL_W * 2 +
+        TERMINAL_GAP_X * 2 +
+        buckets.length * nodeW +
+        (buckets.length - 1) * LAYER_GAP_X
+      : 0;
+    height = hasNodes ? PADDING_TOP + bandHeight + PADDING_BOTTOM : 0;
+  }
 
   const nodes: FlowNode[] = [];
   buckets.forEach((ids, l) => {
+    const rowWidth =
+      ids.length * nodeW + Math.max(0, ids.length - 1) * V_NODE_GAP_X;
+    const rowX = PADDING_X + (verticalContentW - rowWidth) / 2;
     ids.forEach((id, order) => {
-      const x = nodeX0 + l * (NODE_W + LAYER_GAP_X);
-      const y = nodeY0 + order * (NODE_H + NODE_GAP_Y);
+      const x = vertical
+        ? rowX + order * (nodeW + V_NODE_GAP_X)
+        : nodeX0 + l * (nodeW + LAYER_GAP_X);
+      const y = vertical
+        ? nodeY0 + l * (bandHeight + V_LAYER_GAP_Y)
+        : nodeY0 + order * (nodeH + NODE_GAP_Y);
       const meta = flowMeta.get(id)!;
       nodes.push({
         task: byId.get(id)!,
@@ -449,8 +513,8 @@ export function computeDependencyFlow(input: {
         order,
         x,
         y,
-        centerX: x + NODE_W / 2,
-        centerY: y + NODE_H / 2,
+        centerX: x + nodeW / 2,
+        centerY: y + nodeH / 2,
         step: stepById.get(id) ?? null,
         flowState: meta.flowState,
         blockedBy: meta.blockedBy,
@@ -466,16 +530,24 @@ export function computeDependencyFlow(input: {
   const currentLayer = phaseDone.findIndex(
     (done, l) => done < buckets[l].length,
   );
-  const phases: FlowPhase[] = buckets.map((ids, l) => ({
-    layer: l,
-    x: nodeX0 + l * (NODE_W + LAYER_GAP_X) - PHASE_BAND_PAD_X,
-    y: PADDING_TOP,
-    width: NODE_W + PHASE_BAND_PAD_X * 2,
-    height: bandHeight,
-    done: phaseDone[l],
-    total: ids.length,
-    current: l === currentLayer,
-  }));
+  const phases: FlowPhase[] = buckets.map((ids, l) => {
+    const rowWidth =
+      ids.length * nodeW + Math.max(0, ids.length - 1) * V_NODE_GAP_X;
+    return {
+      layer: l,
+      x: vertical
+        ? PADDING_X + (verticalContentW - rowWidth) / 2
+        : nodeX0 + l * (NODE_W + LAYER_GAP_X) - PHASE_BAND_PAD_X,
+      y: vertical
+        ? verticalLayersY0 + l * (bandHeight + V_LAYER_GAP_Y)
+        : PADDING_TOP,
+      width: vertical ? rowWidth : NODE_W + PHASE_BAND_PAD_X * 2,
+      height: bandHeight,
+      done: phaseDone[l],
+      total: ids.length,
+      current: l === currentLayer,
+    };
+  });
 
   const progress = {
     done: connectedTasks.filter((task) => task.status === "done").length,
@@ -507,47 +579,83 @@ export function computeDependencyFlow(input: {
     );
 
   const start: FlowTerminal | null = hasNodes
-    ? {
-        x: PADDING_X,
-        y: clampTerminalY(firstMain?.centerY ?? averageCenterY(sourceIds)),
-        width: TERMINAL_W,
-        height: TERMINAL_H,
-      }
+    ? vertical
+      ? {
+          x: PADDING_X + verticalContentW / 2 - V_TERMINAL_W / 2,
+          y: PADDING_TOP,
+          width: V_TERMINAL_W,
+          height: V_TERMINAL_H,
+        }
+      : {
+          x: PADDING_X,
+          y: clampTerminalY(firstMain?.centerY ?? averageCenterY(sourceIds)),
+          width: TERMINAL_W,
+          height: TERMINAL_H,
+        }
     : null;
   const end: FlowTerminal | null = hasNodes
-    ? {
-        x:
-          nodeX0 +
-          (buckets.length - 1) * (NODE_W + LAYER_GAP_X) +
-          NODE_W +
-          TERMINAL_GAP_X,
-        y: clampTerminalY(lastMain?.centerY ?? averageCenterY(sinkIds)),
-        width: TERMINAL_W,
-        height: TERMINAL_H,
-      }
+    ? vertical
+      ? {
+          x: PADDING_X + verticalContentW / 2 - V_TERMINAL_W / 2,
+          y: height - PADDING_BOTTOM - V_TERMINAL_H,
+          width: V_TERMINAL_W,
+          height: V_TERMINAL_H,
+        }
+      : {
+          x:
+            nodeX0 +
+            (buckets.length - 1) * (NODE_W + LAYER_GAP_X) +
+            NODE_W +
+            TERMINAL_GAP_X,
+          y: clampTerminalY(lastMain?.centerY ?? averageCenterY(sinkIds)),
+          width: TERMINAL_W,
+          height: TERMINAL_H,
+        }
     : null;
 
   const terminalEdges: FlowTerminalEdge[] = [];
   if (start && end) {
-    const startX = start.x + start.width;
-    const startY = start.y + start.height / 2;
-    for (const id of sourceIds) {
-      const node = nodeById.get(id)!;
-      terminalEdges.push({
-        from: "start",
-        path: forwardCurve(startX, startY, node.x, node.centerY),
-      });
-    }
-    const endX = end.x;
-    const endY = end.y + end.height / 2;
-    for (const id of sinkIds) {
-      const node = nodeById.get(id)!;
-      // 非末列的汇点没有可走的空白通道，避免长线穿过画布
-      if (node.layer !== buckets.length - 1) continue;
-      terminalEdges.push({
-        from: "end",
-        path: forwardCurve(node.x + NODE_W, node.centerY, endX, endY),
-      });
+    if (vertical) {
+      const startX = start.x + start.width / 2;
+      const startY = start.y + start.height;
+      for (const id of sourceIds) {
+        const node = nodeById.get(id)!;
+        terminalEdges.push({
+          from: "start",
+          path: downwardCurve(startX, startY, node.centerX, node.y),
+        });
+      }
+      const endX = end.x + end.width / 2;
+      const endY = end.y;
+      for (const id of sinkIds) {
+        const node = nodeById.get(id)!;
+        if (node.layer !== buckets.length - 1) continue;
+        terminalEdges.push({
+          from: "end",
+          path: downwardCurve(node.centerX, node.y + nodeH, endX, endY),
+        });
+      }
+    } else {
+      const startX = start.x + start.width;
+      const startY = start.y + start.height / 2;
+      for (const id of sourceIds) {
+        const node = nodeById.get(id)!;
+        terminalEdges.push({
+          from: "start",
+          path: forwardCurve(startX, startY, node.x, node.centerY),
+        });
+      }
+      const endX = end.x;
+      const endY = end.y + end.height / 2;
+      for (const id of sinkIds) {
+        const node = nodeById.get(id)!;
+        // 非末列的汇点没有可走的空白通道，避免长线穿过画布
+        if (node.layer !== buckets.length - 1) continue;
+        terminalEdges.push({
+          from: "end",
+          path: forwardCurve(node.x + nodeW, node.centerY, endX, endY),
+        });
+      }
     }
   }
 
@@ -566,10 +674,30 @@ export function computeDependencyFlow(input: {
     let y2: number;
     let path: string;
 
-    if (cyclic) {
+    if (vertical) {
+      if (cyclic) {
+        x1 = pred.centerX;
+        y1 = pred.y + nodeH;
+        x2 = succ.centerX;
+        y2 = succ.y;
+        const lane = cyclicLane;
+        cyclicLane += 1;
+        const direction = x1 <= x2 ? -1 : 1;
+        const lift = 18 + (lane % 6) * 10;
+        const cx1 = clamp(x1 + direction * lift, PADDING_X / 2, width - PADDING_X / 2);
+        const cx2 = clamp(x2 + direction * lift, PADDING_X / 2, width - PADDING_X / 2);
+        path = `M ${x1} ${y1} C ${cx1} ${y1 + 24}, ${cx2} ${y2 - 24}, ${x2} ${y2}`;
+      } else {
+        x1 = pred.centerX;
+        y1 = pred.y + nodeH;
+        x2 = succ.centerX;
+        y2 = succ.y;
+        path = downwardCurve(x1, y1, x2, y2);
+      }
+    } else if (cyclic) {
       x1 = pred.x;
       y1 = pred.centerY;
-      x2 = succ.x + NODE_W;
+      x2 = succ.x + nodeW;
       y2 = succ.centerY;
       const lane = cyclicLane;
       cyclicLane += 1;
@@ -587,7 +715,7 @@ export function computeDependencyFlow(input: {
       );
       path = `M ${x1} ${y1} C ${x1 - 24} ${cy1}, ${x2 + 24} ${cy2}, ${x2} ${y2}`;
     } else {
-      x1 = pred.x + NODE_W;
+      x1 = pred.x + nodeW;
       y1 = pred.centerY;
       x2 = succ.x;
       y2 = succ.centerY;
@@ -622,6 +750,8 @@ export function computeDependencyFlow(input: {
     progress,
     width,
     height,
+    nodeWidth: nodeW,
+    nodeHeight: nodeH,
     counts,
   };
 }

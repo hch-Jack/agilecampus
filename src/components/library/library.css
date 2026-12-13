@@ -1,0 +1,200 @@
+/* ============================================================
+   资源库 · 柔和界面风（Soft UI）
+   工具栏与操作日志是白色柔光卡；文件/文件夹列表改成一张张独立小卡，
+   去掉表格分隔线与硬边框。
+   ============================================================ */
+
+.library-browser {
+  --library-row-radius: 1.125rem;
+}
+
+.library-toolbar {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  padding: 12px;
+}
+.library-toolbar label,
+.library-toolbar span {
+  white-space: nowrap;
+}
+.library-row [class*="pointer-events-auto"] {
+  gap: 4px;
+}
+
+/* 列表容器本身透明：卡片感来自每一行，而不是一个被 overflow 裁掉阴影的大框 */
+.library-list {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.library-list-head {
+  margin: 0;
+  padding: 6px 18px !important;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-faint);
+}
+
+.library-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.library-list-body > li {
+  border: 0 !important;
+}
+
+.library-row {
+  align-items: center;
+  margin: 0;
+  padding: 14px 18px !important;
+  border-radius: var(--library-row-radius);
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s var(--soft-ease),
+    background-color 0.3s ease;
+}
+.library-row:hover {
+  transform: translateY(-2px);
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-card-hover);
+}
+.library-row-folder {
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface)) !important;
+}
+
+/* 图标不再套外圈：直接放大，所有行同一尺寸，看起来更均匀 */
+.library-row > div:first-child > svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
+  flex: none;
+}
+
+/* 打开文件夹 / 返回上一级：列表整体上浮，行依次跟上 */
+.library-list-enter .library-row {
+  animation: library-row-in 0.36s var(--soft-ease) backwards;
+}
+.library-list-enter .library-row:nth-child(2) {
+  animation-delay: 0.025s;
+}
+.library-list-enter .library-row:nth-child(3) {
+  animation-delay: 0.05s;
+}
+.library-list-enter .library-row:nth-child(4) {
+  animation-delay: 0.075s;
+}
+.library-list-enter .library-row:nth-child(5) {
+  animation-delay: 0.1s;
+}
+.library-list-enter .library-row:nth-child(n + 6) {
+  animation-delay: 0.125s;
+}
+@keyframes library-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.back-link.library-back {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 行内动作：从「下划线文字」改成柔和小胶囊 */
+.library-row [class*="pointer-events-auto"] :is(a, button) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 4px 9px;
+  font-size: 11px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s var(--soft-ease),
+    box-shadow 0.25s var(--soft-ease);
+}
+.library-row [class*="pointer-events-auto"] :is(a, button):hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -10px rgba(99, 102, 241, 0.45);
+}
+.library-row [class*="pointer-events-auto"] .text-high:hover {
+  background: var(--color-high-soft);
+  color: var(--color-high);
+}
+
+.library-ops {
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-row,
+  .library-row [class*="pointer-events-auto"] :is(a, button) {
+    transition: none !important;
+  }
+  .library-row:hover {
+    transform: none;
+  }
+  .library-list-enter .library-row {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Glassmorphism 资源库暗夜玻璃皮肤 —— 严格限定在 html[data-ui="glass"]
+   换皮不换骨：只覆写颜色、背景、边框与阴影，严禁改动布局与间距，不碰云文档白纸区
+   ============================================================ */
+html[data-ui="glass"] .library-toolbar,
+html[data-ui="glass"] .library-ops {
+  background: var(--color-glass-fill);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-soft)) saturate(180%);
+}
+
+html[data-ui="glass"] .library-row {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none;
+}
+html[data-ui="glass"] .library-row:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html[data-ui="glass"] .library-row-folder {
+  background: rgba(228, 184, 99, 0.07) !important;
+  border: 1px solid rgba(228, 184, 99, 0.18) !important;
+}
+
+html[data-ui="glass"] .library-row [class*="pointer-events-auto"] :is(a, button) {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-ink-soft);
+}
+html[data-ui="glass"] .library-row [class*="pointer-events-auto"] :is(a, button):hover {
+  background: rgba(228, 184, 99, 0.16);
+  border-color: rgba(228, 184, 99, 0.35);
+  color: var(--color-champagne);
+}

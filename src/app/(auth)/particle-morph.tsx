@@ -3,10 +3,14 @@
 import { useEffect, useRef } from "react";
 
 /**
- * 3D 粒子 morph 背景 —— 漆黑深空里，发光粒子不断重组成
- * 球体、立方体、环面、螺旋、波浪面等立体图形，粒子间以
- * 发光线网相连（星座/网络感），配色走科技青蓝紫霓虹。
- * 纯 Canvas 2D（零依赖）：自转 + 透视投影 + 连线 + 辉光叠加。
+ * 3D 粒子 morph 背景 —— 粒子不断重组成球体、立方体、环面、
+ * 螺旋、波浪面等立体图形，粒子间以细线网相连（星座/网络感）。
+ * 纯 Canvas 2D（零依赖）：自转 + 透视投影 + 连线。
+ *
+ * 浅色 Soft UI 校准版（登录门面页）：原版为暗底「青蓝紫霓虹 + lighter 辉光叠加」，
+ * 在浅白画布上叠加会发白消失，因此改为常规 source-over 绘制，
+ * 配色收敛到 Soft UI 主靛蓝 → 柔和紫蓝区间，并混入少量深墨灰微粒；
+ * 形状序列、自转、翻转、鼠标视差、星点与流星等动态与交互保持不变。
  */
 export function ParticleMorph() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -125,8 +129,8 @@ export function ParticleMorph() {
       return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
     };
 
-    // —— 发光精灵：亮白星核 + 彩色光晕 ——
-    // blur: 0=近(锐利) 1=中 2=远(柔光斑)，用不同光晕扩散模拟景深虚化
+    // —— 柔光精灵：实色微粒核 + 同色柔边（浅底上不用白芯，否则会「消失」）——
+    // blur: 0=锐利 1=中 2=柔光斑，用不同扩散模拟景深虚化
     const makeSprite = (r: number, g: number, b: number, blur: number) => {
       const s = 96;
       const c = document.createElement("canvas");
@@ -134,19 +138,19 @@ export function ParticleMorph() {
       const g2 = c.getContext("2d")!;
       const grad = g2.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
       if (blur === 0) {
-        grad.addColorStop(0, "rgba(255,255,255,1)");
-        grad.addColorStop(0.28, "rgba(255,255,255,0.9)");
-        grad.addColorStop(0.55, `rgba(${r},${g},${b},0.7)`);
+        grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+        grad.addColorStop(0.32, `rgba(${r},${g},${b},0.9)`);
+        grad.addColorStop(0.58, `rgba(${r},${g},${b},0.22)`);
         grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       } else if (blur === 1) {
-        grad.addColorStop(0, "rgba(255,255,255,0.95)");
-        grad.addColorStop(0.2, "rgba(255,255,255,0.75)");
-        grad.addColorStop(0.5, `rgba(${r},${g},${b},0.5)`);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0.85)`);
+        grad.addColorStop(0.28, `rgba(${r},${g},${b},0.55)`);
+        grad.addColorStop(0.62, `rgba(${r},${g},${b},0.14)`);
         grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       } else {
-        grad.addColorStop(0, "rgba(255,255,255,0.7)");
-        grad.addColorStop(0.25, `rgba(${r},${g},${b},0.5)`);
-        grad.addColorStop(0.6, `rgba(${r},${g},${b},0.2)`);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0.5)`);
+        grad.addColorStop(0.3, `rgba(${r},${g},${b},0.3)`);
+        grad.addColorStop(0.7, `rgba(${r},${g},${b},0.08)`);
         grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       }
       g2.fillStyle = grad;
@@ -154,18 +158,23 @@ export function ParticleMorph() {
       return c;
     };
 
-    // 科技感配色：只在青(180°)→蓝→紫(280°)区间内取色，霓虹感
-    const HUE_MIN = 180;
-    const HUE_MAX = 280;
-    const HUE_COUNT = 20;
-    // 每个颜色预渲染 3 档景深模糊（近锐 / 中 / 远虚）
+    // Soft UI 浅色配色：只在主靛蓝(232°)→柔和紫蓝(262°)区间内取色
+    const HUE_MIN = 232;
+    const HUE_MAX = 262;
+    const HUE_COUNT = 16;
+    const SAT = 78;
+    const LIT = 62;
+    // 每个颜色预渲染 3 档景深模糊（锐 / 中 / 虚）
     const sprites = Array.from({ length: HUE_COUNT * 3 }, (_, k) => {
       const hueIdx = Math.floor(k / 3);
       const blur = k % 3;
       const h = HUE_MIN + (hueIdx / (HUE_COUNT - 1)) * (HUE_MAX - HUE_MIN);
-      const [r, g, b] = hslToRgb(h, 90, 62);
+      const [r, g, b] = hslToRgb(h, SAT, LIT);
       return makeSprite(r, g, b, blur);
     });
+    // 深墨灰微粒（石板灰 #475569）：少量点缀，给浅色点阵一点「墨」的重量
+    const inkSprites = [0, 1, 2].map((blur) => makeSprite(71, 85, 105, blur));
+    const INK_EVERY = 6; // 约 1/6 的粒子用墨灰
 
     let vw = 0, vh = 0;
     const resize = () => {
@@ -208,8 +217,9 @@ export function ParticleMorph() {
       const speed = 0.0004 + rnd() * 0.001;     // 闪烁频率不一
       const tw = 0.3 + rnd() * 0.45;            // 闪烁幅度
       const tint = rnd();
+      // 浅底微尘：石板灰为主，少量靛蓝 / 紫蓝
       const col =
-        tint < 0.72 ? [206, 222, 250] : tint < 0.93 ? [182, 206, 245] : [205, 196, 250];
+        tint < 0.62 ? [100, 116, 139] : tint < 0.86 ? [99, 102, 241] : [139, 92, 246];
       const flare = size > 1.5 && rnd() < 0.4 ? 1 : 0; // 少数亮星带淡十字星芒
       const vx = (rnd() - 0.5) * 0.00008; // 缓慢漂移，星星不死定在屏上
       const vy = (rnd() - 0.5) * 0.00005;
@@ -225,9 +235,23 @@ export function ParticleMorph() {
     const SEG = 15000; // 每个形状的周期（停留 + 重组），约 15 秒一个
     const TRANS = 0.24; // 切换只占周期 24%，其余时间都用于展示
     const FOV = 3.2; // 透视强度
-    let flip = { rx: 0, ry: 0, rz: 0 }; // 切换时的翻转脉冲（弧度）
+    const TAU = Math.PI * 2;
+    const FLIP_KINDS = [
+      { rx: 2, ry: 0, rz: 0 }, // 上下翻
+      { rx: 0, ry: 2, rz: 0 }, // 左右翻
+      { rx: 0, ry: 0, rz: 2 }, // 绕视线斜翻
+      { rx: 1, ry: 1, rz: 0 }, // 斜对角翻
+      { rx: 0, ry: 1, rz: 1 }, // 斜对角翻
+    ] as const;
+    // 累计翻转角度：每次 morph 结束将已完成的翻转角并入基准角，避免 π（180°）斜翻在周期切点归零导致整图瞬跳
+    let accRx = 0;
+    let accRy = 0;
+    let accRz = 0;
+    const flip = { rx: 0, ry: 0, rz: 0 }; // 当前周期 morph 的翻转增量（弧度）
 
-    ctx.globalCompositeOperation = "lighter"; // 发光叠加
+    // 浅色画布：常规 source-over 叠加（lighter 在白底上会把粒子冲淡到看不见）
+    ctx.globalCompositeOperation = "source-over";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // 投影坐标缓存
     const sxArr = new Float32Array(N);
@@ -242,38 +266,37 @@ export function ParticleMorph() {
     let nextMeteor = 2500;
     const frame = (now: number) => {
       // dt 封顶：切后台/标签页时 rAF 会暂停，恢复瞬间 now 大跳，
-      // 封顶到 50ms 让动画平稳续走，而不是把错过的帧一下回放完
-      const dt = lastNow ? Math.min(now - lastNow, 50) : 16;
+      // 钳制到 [0, 50]ms 让动画平稳续走，而不是把错过的帧一下回放完
+      const dt = lastNow ? Math.max(0, Math.min(now - lastNow, 50)) : 16;
       lastNow = now;
       t += dt;
       let p = (t - segStart) / SEG;
       if (p >= 1) {
+        // 先把刚刚完成（e=1）的翻转角累加到连续基准角中，下一帧 e 归 0 时姿态完全衔接不跳变
+        accRx = (accRx + flip.rx) % TAU;
+        accRy = (accRy + flip.ry) % TAU;
+        accRz = (accRz + flip.rz) % TAU;
         segStart += SEG;
         fromIdx = toIdx;
         toIdx = (toIdx + 1) % shapePts.length;
-        p = (t - segStart) / SEG;
+        p = Math.max(0, (t - segStart) / SEG);
         // 随机选一种翻转方式：切换时图形整体翻转过去（上下/左右/斜切/斜对角）
         const dir = Math.random() < 0.5 ? 1 : -1;
-        const kinds = [
-          { rx: 2, ry: 0, rz: 0 }, // 上下翻
-          { rx: 0, ry: 2, rz: 0 }, // 左右翻
-          { rx: 0, ry: 0, rz: 2 }, // 绕视线斜翻
-          { rx: 1, ry: 1, rz: 0 }, // 斜对角翻
-          { rx: 0, ry: 1, rz: 1 }, // 斜对角翻
-        ];
-        const k = kinds[Math.floor(Math.random() * kinds.length)];
-        flip = { rx: k.rx * Math.PI * dir, ry: k.ry * Math.PI * dir, rz: k.rz * Math.PI * dir };
+        const k = FLIP_KINDS[Math.floor(Math.random() * FLIP_KINDS.length)];
+        flip.rx = k.rx * Math.PI * dir;
+        flip.ry = k.ry * Math.PI * dir;
+        flip.rz = k.rz * Math.PI * dir;
       }
       // 展示期图形稳定自转展示各面；末尾快速 morph 切到下一个形状
       const e = p < 1 - TRANS
         ? 0
         : easeInOutCubic(Math.min(1, (p - (1 - TRANS)) / TRANS));
 
-      // 整体自转 + 切换翻转脉冲（翻转与 morph 同步缓动）
+      // 整体自转 + 连续累加的翻转角（morph 结束切点 C¹ 连续，无角度回弹）
       // 展示期绕 Y 轴转一圈多、绕 X 轴上下俯仰，让立体各面都能看到
-      const ay = t * 0.0006 + flip.ry * e;
-      const ax = Math.sin(t * 0.0003) * 1.0 + flip.rx * e;
-      const az = flip.rz * e + Math.sin(t * 0.0002) * 0.35;
+      const ay = t * 0.0006 + accRy + flip.ry * e;
+      const ax = Math.sin(t * 0.0003) * 1.0 + accRx + flip.rx * e;
+      const az = Math.sin(t * 0.0002) * 0.35 + accRz + flip.rz * e;
       const cosY = Math.cos(ay), sinY = Math.sin(ay);
       const cosX = Math.cos(ax), sinX = Math.sin(ax);
       const cosZ = Math.cos(az), sinZ = Math.sin(az);
@@ -293,11 +316,11 @@ export function ParticleMorph() {
       // 摄像机沿 Z 轴前后穿梭（幅度加大，强化立体环绕感）
       const zCam = Math.sin(t * 0.00016) * 0.85;
 
-      // 全体粒子统一同色，在青蓝紫区间平滑往返变色
-      const hue = 220 + Math.sin(t * 0.0003) * 60;
+      // 全体彩色粒子统一同色，在靛蓝↔紫蓝区间平滑往返变色
+      const hue = (HUE_MIN + HUE_MAX) / 2 + Math.sin(t * 0.0003) * ((HUE_MAX - HUE_MIN) / 2);
       const hueT = Math.max(0, Math.min(1, (hue - HUE_MIN) / (HUE_MAX - HUE_MIN)));
       const hueIdx = Math.round(hueT * (HUE_COUNT - 1));
-      const [cr, cg, cb] = hslToRgb(hue, 90, 62);
+      const [cr, cg, cb] = hslToRgb(hue, SAT, LIT - 4);
 
       ctx.clearRect(0, 0, vw, vh);
 
@@ -362,14 +385,14 @@ export function ParticleMorph() {
         const tail = 130;
         for (let k = 0; k < 9; k++) {
           const seg = k / 9;
-          ctx.strokeStyle = `rgba(210, 232, 255, ${(fade * (1 - seg) * 0.55).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(99, 102, 241, ${(fade * (1 - seg) * 0.38).toFixed(3)})`;
           ctx.lineWidth = 1.6 * (1 - seg) + 0.3;
           ctx.beginPath();
           ctx.moveTo(mt.x + nx * tail * seg, mt.y + ny * tail * seg);
           ctx.lineTo(mt.x + nx * tail * (seg + 1 / 9), mt.y + ny * tail * (seg + 1 / 9));
           ctx.stroke();
         }
-        ctx.fillStyle = `rgba(255, 255, 255, ${(fade * 0.9).toFixed(3)})`;
+        ctx.fillStyle = `rgba(79, 70, 229, ${(fade * 0.7).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(mt.x, mt.y, 1.6, 0, Math.PI * 2);
         ctx.fill();
@@ -418,7 +441,7 @@ export function ParticleMorph() {
           const d2 = dx * dx + dy * dy;
           if (d2 < LINK2) {
             const d = Math.sqrt(d2);
-            ctx.globalAlpha = (1 - d / LINK) * 0.46;
+            ctx.globalAlpha = (1 - d / LINK) * 0.2;
             ctx.beginPath();
             ctx.moveTo(xi, yi);
             ctx.lineTo(sxArr[j], syArr[j]);
@@ -431,20 +454,30 @@ export function ParticleMorph() {
       for (let i = 0; i < N; i++) {
         const depth = depthArr[i];
         const blurIdx = depth < 0.4 ? 0 : depth < 0.75 ? 1 : 2;
-        const sp = sprites[hueIdx * 3 + blurIdx];
-        const r = (1.3 + depth * 5) * sizeScale;
-        ctx.globalAlpha = 0.32 + depth * 0.68;
+        const isInk = i % INK_EVERY === 0;
+        const sp = isInk ? inkSprites[blurIdx] : sprites[hueIdx * 3 + blurIdx];
+        const r = (1.3 + depth * 5) * sizeScale * (isInk ? 0.8 : 1);
+        ctx.globalAlpha = (0.3 + depth * 0.55) * (isInk ? 0.7 : 1);
         ctx.drawImage(sp, sxArr[i] - r, syArr[i] - r, r * 2, r * 2);
       }
       ctx.globalAlpha = 1;
 
-      raf = requestAnimationFrame(frame);
+      // 减少动态效果：只绘制静态一帧
+      if (!reduceMotion) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
+    // 减少动态时画布尺寸变化会清空内容，需重绘静态帧
+    const redrawStill = () => {
+      if (!reduceMotion) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    };
+    window.addEventListener("resize", redrawStill);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", redrawStill);
       window.removeEventListener("mousemove", onMouse);
     };
   }, []);

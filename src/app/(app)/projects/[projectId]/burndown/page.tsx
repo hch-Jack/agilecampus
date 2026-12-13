@@ -2,6 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { ProjectPageHeader } from "../project-nav";
 import { loadBurndown, type BurndownPace } from "@/lib/burndown";
 import { BurndownChart, type PaceNote } from "./burndown-chart";
 
@@ -47,15 +48,14 @@ export default async function BurndownPage({
 
   return (
     <main className="mx-auto max-w-4xl space-y-5 py-5 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-ink">燃尽图</h1>
-          <p className="mt-0.5 truncate text-sm text-ink-faint">{data.projectName}</p>
-        </div>
-        <Link href={`/projects/${projectId}`} className="ac-btn-ghost whitespace-nowrap">
-          ← 返回项目
-        </Link>
-      </div>
+      <ProjectPageHeader
+        projectId={projectId}
+        teamId={data.teamId}
+        title="燃尽图"
+        subtitle={data.projectName}
+        back
+        active="burndown"
+      />
 
       {!data.hasTasks ? (
         <div className="ac-card p-8 text-center text-sm text-ink-soft">

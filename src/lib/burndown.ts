@@ -179,6 +179,7 @@ export async function loadBurndown(
   | (BurndownResult & {
       todayDay: string;
       projectName: string;
+      teamId: string;
       hasTasks: boolean;
       deadlineDay: string | null;
       pace: BurndownPace;
@@ -267,6 +268,7 @@ export async function loadBurndown(
     ...result,
     todayDay: today,
     projectName: project.name,
+    teamId: project.teamId,
     hasTasks: totalNow > 0,
     deadlineDay,
     pace,

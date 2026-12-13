@@ -1,0 +1,870 @@
+/* ============================================================
+   右侧 AI 助手 / 消息抽屉，以及消息整页 · 柔和界面风
+   抽屉 = 浮起的白色圆角面板；内层用雾灰区块与柔光卡片分组。
+   （设计规范见 docs/soft-ui-style.md）
+   ============================================================ */
+
+/* —— 抽屉外壳 —— */
+.assistant-panel {
+  border: 0 !important;
+  border-radius: 1.5rem 0 0 1.5rem;
+  /* 外层是雾灰抽屉壳，内层内容再浮一张白色圆角卡 */
+  padding: 10px;
+  background: var(--color-canvas);
+  box-shadow: -24px 0 64px -36px rgba(51, 65, 85, 0.34);
+  overflow: hidden;
+}
+/* 桌面端从顶栏下方开始，留一条呼吸缝：抽屉的圆角不会被顶栏底边压成直角 */
+@media (min-width: 1024px) {
+  .assistant-panel {
+    top: calc(var(--app-topbar-h, 4rem) + 6px);
+    bottom: 6px;
+    height: auto;
+  }
+}
+.assistant-panel > :not([role="separator"]) {
+  min-height: 0;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+@media (max-width: 1023.98px) {
+  .assistant-panel {
+    border-radius: 0;
+    padding: 0;
+    background: var(--color-surface);
+  }
+  .assistant-panel > :not([role="separator"]) {
+    border-radius: 0;
+  }
+}
+
+/* 抽屉内所有输入控件：雾灰底、无描边、16px 圆角，聚焦白底 + 靛蓝外环 */
+.assistant-panel :is(input[type="text"], input[type="search"], textarea, select),
+.messages-page :is(input[type="text"], input[type="search"], textarea, select) {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-canvas);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.assistant-panel :is(input[type="text"], input[type="search"], textarea, select):focus,
+.messages-page :is(input[type="text"], input[type="search"], textarea, select):focus {
+  outline: none;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.18),
+    0 10px 26px rgba(99, 102, 241, 0.12);
+}
+
+/* —— 助手：会话 / 标签 / 生成文件 —— */
+.assistant-conversations {
+  border-bottom: 0;
+  padding-bottom: 6px;
+}
+.assistant-conversations-toggle {
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 7px 12px;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.assistant-conversations-toggle:hover {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.assistant-conversation-list {
+  border: 0;
+  border-radius: 1.125rem;
+  background: var(--color-canvas);
+  padding: 8px;
+}
+.assistant-conversation-row {
+  border-radius: 0.75rem;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease),
+    box-shadow 0.3s ease;
+}
+.assistant-conversation-row:hover {
+  transform: translateX(2px);
+  box-shadow: 0 10px 22px -18px rgba(99, 102, 241, 0.45);
+}
+
+.assistant-boards {
+  padding-bottom: 2px;
+}
+.assistant-board-toggle {
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 6px 12px;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.assistant-board-toggle:hover {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.assistant-board-panel {
+  border: 0;
+  border-radius: 1.125rem;
+  background: var(--color-canvas);
+  padding: 10px;
+}
+
+/* —— 助手：聊天区 —— */
+.agent-chat-head {
+  padding: 2px 2px 0;
+}
+.agent-chat-head h2 {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+.agent-chat-list {
+  /* 右侧留出气泡阴影的空间，否则滚动容器的 overflow 会把光影切直 */
+  padding: 2px 12px 6px 2px;
+}
+.agent-bubble {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 1.25rem;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+  animation: soft-msg-in 0.3s var(--soft-ease) backwards;
+}
+.agent-bubble-assistant {
+  border: 0;
+  /* 面板本身是白底：助手气泡用雾灰底区分，不再靠可能被裁切的阴影 */
+  background: var(--color-canvas);
+  box-shadow: none;
+  border-bottom-left-radius: 0.5rem;
+}
+.agent-bubble-user {
+  border: 0;
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px -18px rgba(99, 102, 241, 0.55);
+  border-bottom-right-radius: 0.5rem;
+}
+.agent-bubble-user :is(.text-ink-faint, .text-ink-soft) {
+  color: rgba(255, 255, 255, 0.72);
+}
+.agent-bubble-user :is(a) {
+  color: #fff;
+}
+.agent-bubble-user :is(button) {
+  color: rgba(255, 255, 255, 0.82);
+}
+.agent-bubble-user :is(button):hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.agent-bubble-hint {
+  border: 0;
+  background: var(--color-primary-soft);
+  box-shadow: none;
+}
+
+.agent-empty {
+  margin: 6px 0;
+  padding: 20px;
+  border-radius: 1.25rem;
+  background: var(--color-canvas);
+  color: var(--color-ink-faint);
+  line-height: 1.75;
+}
+.agent-empty::before {
+  content: "✦";
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.4rem;
+  color: var(--color-accent);
+}
+.agent-composer {
+  align-items: center;
+  border-radius: 1.25rem;
+  background: var(--color-canvas);
+  padding: 8px;
+}
+.agent-composer-input {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+.agent-composer-input:focus {
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.18),
+    0 10px 26px rgba(99, 102, 241, 0.12);
+}
+.agent-send {
+  border-radius: 0.875rem;
+  padding: 0.6rem 1.15rem;
+}
+
+/* —— 消息：抽屉与整页共用 —— */
+.messages-shell {
+  min-width: 0;
+  border: 0;
+  background: var(--color-surface);
+}
+.messages-shell > aside,
+.messages-shell > section,
+.messages-shell > section > div {
+  min-width: 0;
+}
+/* 消息抽屉按自身宽度切换单栏：窄到放不下两栏时，选中会话后列表让位给聊天区 */
+.messages-content {
+  container: messages / inline-size;
+}
+.back-circle.chat-back {
+  display: none;
+}
+@media (max-width: 639.98px) {
+  .back-circle.chat-back {
+    display: grid;
+  }
+}
+@container messages (max-width: 500px) {
+  .assistant-panel .messages-shell {
+    grid-template-columns: 1fr;
+  }
+  .assistant-panel .messages-shell[data-selection="1"] > aside {
+    display: none;
+  }
+  .assistant-panel .messages-shell[data-selection="0"] > section {
+    display: none;
+  }
+  .assistant-panel .messages-shell .chat-back {
+    display: grid;
+  }
+}
+/* 聊天区按自身宽度响应：窄的时候收起次要说明，标题只截断不与右侧文字重叠 */
+.messages-shell > section {
+  container-type: inline-size;
+}
+.messages-shell > section > header {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.messages-shell > section > header > * {
+  min-width: 0;
+}
+@container (max-width: 300px) {
+  .chat-head-hint {
+    display: none;
+  }
+}
+.messages-shell .overflow-y-auto {
+  overflow-x: hidden;
+}
+.messages-page .messages-shell {
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+.assistant-panel .messages-shell {
+  background: transparent;
+}
+.messages-shell > aside {
+  border-right-color: transparent;
+  /* 比白色外壳略深的雾灰，并在左缘自带圆角：
+     否则消息列表与外层白框同色，左下角的圆角根本看不出来 */
+  background: color-mix(in srgb, var(--color-canvas) 92%, var(--color-primary-soft));
+  border-radius: 1.125rem 0 0 1.125rem;
+}
+@media (max-width: 639.98px) {
+  .messages-shell > aside {
+    border-radius: 0;
+  }
+}
+.messages-shell header,
+.assistant-panel > div > header,
+.messages-page header {
+  border-bottom: 0;
+  background: transparent;
+}
+.messages-shell form {
+  border-color: transparent;
+}
+.message-row {
+  /* 按钮的 width:auto 是 shrink-to-fit，会按内容撑破窄左栏；显式扣掉两侧外边距 */
+  width: calc(100% - 16px);
+  margin: 2px 8px;
+  /* 头像左移一点、与文字间距收紧，把宽度留给名字 */
+  padding-left: 8px !important;
+  padding-right: 10px !important;
+  gap: 10px !important;
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.45);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.message-row:hover {
+  background: var(--color-surface);
+  transform: translateX(2px);
+  box-shadow: 0 10px 22px -18px rgba(99, 102, 241, 0.45);
+}
+.message-row.is-active {
+  background: var(--color-primary-soft);
+  box-shadow: 0 10px 22px -18px rgba(99, 102, 241, 0.55);
+}
+.back-circle {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--soft-ease);
+}
+.back-circle:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.back-circle:active {
+  transform: scale(0.94);
+}
+.message-bubble {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 1.25rem;
+  padding: 9px 14px;
+  overflow-wrap: anywhere;
+  animation: soft-msg-in 0.3s var(--soft-ease) backwards;
+}
+.message-bubble-mine {
+  border: 0;
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px -18px rgba(99, 102, 241, 0.55);
+  border-bottom-right-radius: 0.5rem;
+}
+.message-bubble-other {
+  border: 0;
+  /* 聊天区是白底，对方气泡用雾灰底，避免白色叠白色看不出气泡边界 */
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow: none;
+  border-bottom-left-radius: 0.5rem;
+}
+.message-composer {
+  border-top: 0;
+  background: var(--color-surface);
+}
+/* 系统消息：右侧通知流也改成一张张柔光小卡 */
+.system-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.system-msg-list > li {
+  border: 0 !important;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 12px 14px;
+  box-shadow: 0 10px 24px -20px rgba(100, 116, 139, 0.55);
+}
+.message-empty {
+  margin: 14px;
+  padding: 24px;
+  border-radius: 1.25rem;
+  background: var(--color-canvas);
+  text-align: center;
+  line-height: 1.75;
+}
+.message-empty::before {
+  content: "💬";
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+}
+.messages-page {
+  padding-top: 0.25rem;
+}
+/* 消息整页顶部的模式切换按钮：悬浮在卡片右上方 */
+.messages-page > .mb-2 {
+  margin-bottom: 0.75rem;
+}
+
+@keyframes soft-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-bubble,
+  .message-bubble {
+    animation: none !important;
+  }
+  .assistant-conversation-row:hover,
+  .message-row:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   消息整页 / 浮窗 · 柔和界面风（第二版）
+   左栏是一张雾灰会话卡，右栏是白色聊天卡；圆角 24px 起，
+   不再用 1px 实线切块。结构与交互完全沿用 MessagesClient，
+   这里只负责把同一套 DOM 重新排版。
+   ============================================================ */
+
+/* —— 整页外壳：一张浮起的大白卡 —— */
+.messages-shell-page {
+  height: calc(100dvh - var(--app-topbar-h, 4rem) - 5.25rem);
+  min-height: 520px;
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.messages-shell-page > .message-sidebar {
+  margin: 10px 0 10px 10px;
+  border: 0;
+  border-radius: 1.35rem;
+  background: color-mix(in srgb, var(--color-canvas) 90%, var(--color-primary-soft));
+}
+.messages-shell-page > .message-pane {
+  margin: 10px;
+  border-radius: 1.35rem;
+  background: var(--color-surface);
+}
+
+/* —— 浮窗：抽屉本身已是白色圆角壳，这里只留一层内衬 —— */
+.messages-shell-panel > .message-sidebar {
+  margin: 6px;
+  border: 0;
+  border-radius: 1.125rem;
+  background: color-mix(in srgb, var(--color-canvas) 92%, var(--color-primary-soft));
+}
+.messages-shell-panel > .message-pane {
+  margin: 6px 6px 6px 0;
+  border-radius: 1.125rem;
+  background: var(--color-surface);
+}
+
+/* —— 左栏：搜索 / 建群 / 邀请 / 会话卡 —— */
+.message-sidebar-search {
+  border: 0 !important;
+  padding: 14px 14px 8px !important;
+}
+.message-sidebar-search input {
+  border: 0 !important;
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  padding: 0.6rem 0.85rem;
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.55);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.message-sidebar-search input:focus {
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.16),
+    0 10px 24px -16px rgba(99, 102, 241, 0.45);
+}
+.message-sidebar-search button[type="submit"] {
+  border-radius: 0.875rem;
+  padding-inline: 0.9rem;
+}
+/* 「发起群聊」：从搜索表单里独立出来的一枚白色小胶囊 */
+.message-sidebar-search > button[type="button"] {
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.5);
+}
+.message-sidebar-search > button[type="button"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -18px rgba(99, 102, 241, 0.45);
+}
+
+.message-sidebar-create {
+  margin: 0 10px 10px;
+  border: 0 !important;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 12px !important;
+  box-shadow: 0 12px 26px -22px rgba(100, 116, 139, 0.6);
+}
+.message-sidebar-create input {
+  border: 0 !important;
+  border-radius: 0.75rem;
+  background: var(--color-canvas);
+  padding: 0.5rem 0.75rem;
+}
+.message-sidebar-create input:focus {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+
+.message-invites {
+  margin: 0 10px 10px;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 12px 26px -22px rgba(100, 116, 139, 0.6);
+  overflow: hidden;
+}
+.message-invites > button {
+  border-radius: 1rem;
+}
+.message-invites > button:hover {
+  background: var(--color-primary-soft);
+}
+
+.message-conv-list {
+  padding: 2px 8px 10px;
+}
+.message-conv-list > p {
+  margin: 4px 2px;
+  padding: 16px;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.45);
+  line-height: 1.8;
+}
+.message-conv-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.message-row {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px -18px rgba(100, 116, 139, 0.5);
+  transition:
+    transform 0.3s var(--soft-ease),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.message-row:hover {
+  transform: translateY(-2px);
+  background: var(--color-surface);
+  box-shadow: 0 14px 28px -20px rgba(99, 102, 241, 0.38);
+}
+.message-row.is-active {
+  background: var(--color-primary-soft);
+  box-shadow: 0 12px 26px -18px rgba(99, 102, 241, 0.5);
+}
+/* 头像 / 图标块：外面一圈白边，让它从会话卡上浮起来 */
+.message-row > img,
+.message-row > span[aria-hidden] {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-surface) 82%, transparent),
+    0 8px 16px -12px rgba(100, 116, 139, 0.6);
+}
+
+/* —— 右栏：会话头 / 消息流 / 输入区 —— */
+.message-pane > header {
+  border: 0;
+  padding: 16px 20px 12px;
+}
+.message-pane > header .chat-head-hint {
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 4px 10px;
+}
+.message-pane > header .ac-btn-ghost {
+  border-radius: 999px;
+  background: var(--color-canvas);
+}
+.message-pane > header .ac-btn-ghost.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.message-member-count {
+  border-radius: 999px;
+  background: var(--color-canvas);
+  padding: 4px 10px;
+}
+.message-head-actions {
+  min-width: 0;
+}
+
+.message-thread {
+  margin: 0 12px 12px;
+  padding: 18px;
+  border-radius: 1.35rem;
+  background: color-mix(in srgb, var(--color-canvas) 94%, var(--color-primary-soft));
+}
+.message-thread-system {
+  padding: 12px;
+}
+.message-thread > p.text-center {
+  padding: 1.5rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  line-height: 1.8;
+}
+
+.message-bubble {
+  padding: 11px 15px;
+  border-radius: 1.25rem;
+  line-height: 1.65;
+  box-shadow: 0 10px 22px -20px rgba(100, 116, 139, 0.55);
+}
+.message-bubble-mine {
+  border: 0;
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+  box-shadow: 0 12px 24px -18px rgba(99, 102, 241, 0.55);
+}
+.message-bubble-other {
+  border: 0 !important;
+  background: var(--color-surface) !important;
+  box-shadow: 0 10px 24px -20px rgba(100, 116, 139, 0.55);
+}
+
+.message-composer {
+  margin: 0 12px 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 1.35rem;
+  background: var(--color-surface);
+  box-shadow: 0 12px 30px -26px rgba(100, 116, 139, 0.65);
+}
+.message-composer textarea,
+.message-composer input[type="text"] {
+  border: 0 !important;
+  border-radius: 1rem;
+  background: var(--color-canvas);
+  padding: 0.7rem 0.9rem;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.message-composer textarea:focus,
+.message-composer input[type="text"]:focus {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+  border: 0 !important;
+}
+.message-composer .ac-btn {
+  border-radius: 0.9rem;
+}
+
+.message-subpanel {
+  margin: 0 12px 10px;
+  border: 0;
+  border-radius: 1.135rem;
+  background: var(--color-canvas);
+  padding: 14px !important;
+}
+.message-subpanel input {
+  border: 0 !important;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
+}
+.message-subpanel input:focus {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+.message-subpanel ul.flex-wrap > li {
+  border: 0;
+  background: var(--color-surface);
+  box-shadow: 0 8px 18px -16px rgba(100, 116, 139, 0.55);
+}
+.message-subpanel ul.space-y-1 > li {
+  border-radius: 0.8rem;
+  padding: 6px 8px;
+}
+.message-subpanel ul.space-y-1 > li:hover {
+  background: var(--color-surface);
+  box-shadow: 0 8px 18px -16px rgba(99, 102, 241, 0.4);
+}
+
+/* 系统消息：白色柔光小卡 */
+.system-msg-list {
+  padding: 0;
+  gap: 10px;
+}
+.system-msg-list > li {
+  border: 0 !important;
+  border-radius: 1.125rem;
+  background: var(--color-surface);
+  padding: 16px;
+  box-shadow: 0 10px 26px -22px rgba(100, 116, 139, 0.6);
+}
+
+.message-notice {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* 未选会话时的空状态：一张居中的柔和欢迎卡，而不是一大片空白 */
+.message-pane > .message-empty {
+  margin: 12px;
+  padding: 24px;
+  border-radius: 1.35rem;
+  background: color-mix(in srgb, var(--color-canvas) 80%, transparent);
+  text-align: center;
+}
+.message-empty::before {
+  display: none;
+}
+.message-empty-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: min(300px, 80%);
+  padding: 30px 36px;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 18px 40px -28px rgba(100, 116, 139, 0.5);
+}
+.message-empty-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  font-size: 26px;
+}
+.message-empty-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.message-empty-sub {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--color-ink-faint);
+}
+
+/* 整页右上角的「切换为浮窗」：白色胶囊，不再压在纸面上 */
+.message-mode-toggle button {
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 24px -20px rgba(100, 116, 139, 0.6);
+}
+
+@media (max-width: 639.98px) {
+  .messages-shell-page {
+    height: calc(100dvh - var(--app-topbar-h, 4rem) - 4.25rem);
+    border-radius: 1.5rem;
+  }
+  .messages-shell-page > .message-sidebar,
+  .messages-shell-page > .message-pane,
+  .messages-shell-panel > .message-sidebar,
+  .messages-shell-panel > .message-pane {
+    margin: 0;
+    border-radius: 0;
+  }
+  .message-sidebar-search {
+    padding: 12px 12px 8px !important;
+  }
+  .message-thread {
+    margin: 0 8px 8px;
+    padding: 12px;
+    border-radius: 1.125rem;
+  }
+  .message-composer,
+  .message-subpanel {
+    margin: 0 8px 8px;
+  }
+  .message-pane > header {
+    padding: 12px 14px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-row:hover,
+  .message-sidebar-search > button[type="button"]:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   Glassmorphism 助手抽屉与消息面板皮肤 —— 严格限定在 html[data-ui="glass"]
+   换皮不换骨：只覆写颜色、背景、边框、阴影与模糊，严禁改动尺寸与间距
+   ============================================================ */
+html[data-ui="glass"] .assistant-panel,
+html[data-ui="glass"] .messages-shell-page {
+  background: rgba(11, 19, 34, 0.84);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+  backdrop-filter: blur(var(--blur-glass-strong)) saturate(180%);
+}
+
+html[data-ui="glass"] .assistant-panel > :not([role="separator"]),
+html[data-ui="glass"] .messages-shell {
+  background: transparent;
+}
+
+html[data-ui="glass"] .assistant-conversations-toggle,
+html[data-ui="glass"] .assistant-conversation-list,
+html[data-ui="glass"] .assistant-board-toggle,
+html[data-ui="glass"] .assistant-board-panel,
+html[data-ui="glass"] .agent-bubble-assistant,
+html[data-ui="glass"] .agent-composer,
+html[data-ui="glass"] .agent-empty,
+html[data-ui="glass"] .message-thread,
+html[data-ui="glass"] .message-composer,
+html[data-ui="glass"] .message-subpanel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html[data-ui="glass"] .assistant-conversations-toggle:hover,
+html[data-ui="glass"] .assistant-board-toggle:hover,
+html[data-ui="glass"] .assistant-conversation-row:hover,
+html[data-ui="glass"] .message-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* 用户发送气泡：去紫蓝渐变，改香槟微透玻璃 */
+html[data-ui="glass"] .agent-bubble-user {
+  background: rgba(228, 184, 99, 0.18);
+  border: 1px solid rgba(228, 184, 99, 0.38);
+  color: #ffffff;
+}
+html[data-ui="glass"] .agent-bubble-hint {
+  background: rgba(228, 184, 99, 0.14);
+  border: 1px solid rgba(228, 184, 99, 0.32);
+  color: var(--color-champagne);
+}
+
+/* 抽屉与消息页输入框 */
+html[data-ui="glass"] .assistant-panel :is(input[type="text"], input[type="search"], textarea, select),
+html[data-ui="glass"] .messages-page :is(input[type="text"], input[type="search"], textarea, select),
+html[data-ui="glass"] .agent-composer-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-ink);
+}
+html[data-ui="glass"] .assistant-panel :is(input[type="text"], input[type="search"], textarea, select):focus,
+html[data-ui="glass"] .messages-page :is(input[type="text"], input[type="search"], textarea, select):focus,
+html[data-ui="glass"] .agent-composer-input:focus {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(228, 184, 99, 0.55);
+  box-shadow: 0 0 0 3px rgba(228, 184, 99, 0.16);
+}

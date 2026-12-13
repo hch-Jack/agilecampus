@@ -135,7 +135,7 @@ export default async function TaskDetailPage({
       <div className="space-y-1">
         <Link
           href={`/projects/${projectId}`}
-          className="ac-hit text-sm text-ink-soft hover:text-primary"
+          className="back-link"
         >
           ← 返回项目
         </Link>

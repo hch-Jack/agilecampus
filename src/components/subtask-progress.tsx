@@ -15,7 +15,7 @@ export function SubtaskProgress({ total, done }: { total: number; done: number }
         </span>
       </p>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-sunken">
-        <div className="h-full rounded-full bg-done" style={{ width: `${percent}%` }} />
+        <div className="ac-progress-fill h-full rounded-full bg-done" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );

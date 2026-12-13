@@ -119,7 +119,8 @@ export function beginDashboardPaintFreeze(opts: {
   const root = document.documentElement;
   root.dataset.panelSqueezing = "1";
 
-  const wrapper = document.querySelector<HTMLElement>(".assistant-shell-push");
+  // 挤压 padding 现在挂在顶栏下方的正文行 .app-body 上，顶栏本身不参与
+  const pushBody = document.querySelector<HTMLElement>(".app-body");
   const grid = shell.querySelector<HTMLElement>(".dashboard-grid");
   const shrinking = opts.targetPadding !== undefined || opts.targetWidth !== undefined;
 
@@ -128,9 +129,9 @@ export function beginDashboardPaintFreeze(opts: {
 
   if (shrinking) {
     let finalWidth = opts.targetWidth ?? 0;
-    if (opts.targetWidth === undefined && wrapper && opts.targetPadding !== undefined) {
+    if (opts.targetWidth === undefined && pushBody && opts.targetPadding !== undefined) {
       // 最终宽度 = 当前内容宽度 + padding 差；不临时改 padding、不强制布局
-      const currentPadding = parseFloat(getComputedStyle(wrapper).paddingRight) || 0;
+      const currentPadding = parseFloat(getComputedStyle(pushBody).paddingRight) || 0;
       const appContent = document.querySelector<HTMLElement>(".app-content");
       finalWidth = shell.getBoundingClientRect().width + currentPadding - opts.targetPadding;
       if (appContent) {

@@ -263,7 +263,7 @@ export function ActivityFeed({
     <section
       className={
         embedded
-          ? "flex h-full min-h-0 flex-col p-3"
+          ? "dw-activity flex h-full min-h-0 flex-col p-3"
           : fill
             ? "ac-card flex h-full min-h-0 flex-col p-5"
             : "ac-card p-5"

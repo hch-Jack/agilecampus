@@ -64,6 +64,7 @@ export function WidgetFrame({
       }`}
       style={style}
       data-widget-id={item.id}
+      data-widget-type={item.type}
     >
       <div className="dashboard-widget-inner ac-card">
         <div

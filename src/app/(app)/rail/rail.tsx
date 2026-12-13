@@ -179,8 +179,14 @@ export function AppRail({
         </button>
       )}
       {shellMounted && (
-        <div className="rail-scroll" ref={scrollRef} hidden={collapsed}>
-          <div className={`rail-shell${editing ? " is-editing" : ""}`}>
+        <div className="rail-clip">
+          <div
+            className="rail-scroll"
+            ref={scrollRef}
+            aria-hidden={collapsed}
+            inert={collapsed}
+          >
+            <div className={`rail-shell${editing ? " is-editing" : ""}`}>
             <div className="rail-head">
               <span className="rail-title">常驻栏</span>
               <button
@@ -274,6 +280,7 @@ export function AppRail({
                 onScaleChange={handleCardScaleChange}
               />
             )}
+            </div>
           </div>
         </div>
       )}

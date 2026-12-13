@@ -35,7 +35,7 @@ export function MyProjectsWidget({ projects }: { projects: DashboardProject[] })
                   </div>
                   <div className="mt-1 flex items-center gap-2">
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
-                      <div className="h-full rounded-full bg-done" style={{ width: `${pct}%` }} />
+                      <div className="ac-progress-fill h-full rounded-full bg-done" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="dw-meta max-w-[45%] truncate text-ink-faint">
                       {project.teamName}

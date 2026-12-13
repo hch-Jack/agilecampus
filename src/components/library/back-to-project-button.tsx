@@ -24,7 +24,7 @@ export function BackToProjectButton({ projectId }: { projectId: string | null })
     <button
       type="button"
       onClick={goBack}
-      className="text-xs text-ink-faint hover:text-primary"
+      className="back-link"
       title={projectId ? "返回刚刚打开的项目" : "返回最近一次打开的项目"}
     >
       ← 返回项目

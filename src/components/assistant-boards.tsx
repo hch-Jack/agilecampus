@@ -220,14 +220,14 @@ export function AssistantBoards({
   }
 
   return (
-    <div className="shrink-0">
+    <div className="assistant-boards shrink-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <button
           type="button"
           onClick={() => toggle("tags")}
           aria-expanded={panel === "tags"}
           aria-controls="assistant-tag-board"
-          className="-mx-1 flex items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+          className="assistant-board-toggle -mx-1 flex items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
         >
           <span className={panel === "tags" ? "rotate-90" : ""}>{CHEVRON}</span>
           {TAG_ICON}
@@ -240,7 +240,7 @@ export function AssistantBoards({
           onClick={() => toggle("files")}
           aria-expanded={panel === "files"}
           aria-controls="assistant-file-board"
-          className="-mx-1 flex items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+          className="assistant-board-toggle -mx-1 flex items-center gap-1.5 rounded-field px-1.5 py-1 text-[13px] text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
         >
           <span className={panel === "files" ? "rotate-90" : ""}>{CHEVRON}</span>
           {FILE_ICON}
@@ -254,7 +254,7 @@ export function AssistantBoards({
       {panel === "tags" && (
         <div
           id="assistant-tag-board"
-          className="mt-1.5 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
+          className="assistant-board-panel mt-1.5 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
         >
           {tagsLoading && tags === null ? (
             <p className="px-2 py-1.5 text-xs text-ink-faint">加载中…</p>
@@ -325,7 +325,7 @@ export function AssistantBoards({
       {panel === "files" && (
         <div
           id="assistant-file-board"
-          className="mt-1.5 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
+          className="assistant-board-panel mt-1.5 max-h-60 overflow-y-auto rounded-field border border-line bg-sunken/50 p-1.5 [scrollbar-gutter:stable]"
         >
           {filesLoading && files === null ? (
             <p className="px-2 py-1.5 text-xs text-ink-faint">加载中…</p>
