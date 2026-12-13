@@ -81,6 +81,7 @@ async function uniqueFilename(
 async function copyFileToFolder(
   actorId: string,
   itemId: string,
+  targetRef: LibraryRef,
   targetFolderId: string | null,
 ): Promise<{ itemId: string; filename: string }> {
   const [row] = await db
@@ -89,19 +90,22 @@ async function copyFileToFolder(
     .innerJoin(libraries, eq(libraryItems.libraryId, libraries.id))
     .where(eq(libraryItems.id, itemId));
   if (!row) throw new AppError("文件不存在");
-  const ref = libraryRefOf(row.library);
-  const target = await getLibraryAccess(actorId, ref);
-  if (!target?.canEdit) throw new ForbiddenError("你没有该资源库的编辑权限");
-  if (targetFolderId) await assertFolderInLibrary(db, row.library.id, targetFolderId);
+  const sourceAccess = await getLibraryAccess(actorId, libraryRefOf(row.library));
+  if (!sourceAccess) throw new ForbiddenError("你没有该文件的访问权限");
+
+  const targetLibrary = await ensureLibrary(targetRef);
+  const targetAccess = await getLibraryAccess(actorId, targetRef);
+  if (!targetAccess?.canEdit) throw new ForbiddenError("你没有目标资源库的编辑权限");
+  if (targetFolderId) await assertFolderInLibrary(db, targetLibrary.id, targetFolderId);
 
   const filename = await uniqueFilename(
-    row.library.id,
+    targetLibrary.id,
     targetFolderId,
     row.item.filename,
-    row.item.folderId !== targetFolderId,
+    row.library.id !== targetLibrary.id || row.item.folderId !== targetFolderId,
   );
   const result = await putVersionByName(db, {
-    library: row.library,
+    library: targetLibrary,
     folderId: targetFolderId,
     filename,
     mimeType: row.item.mimeType,
@@ -118,7 +122,7 @@ async function copyFileToFolder(
 
 async function copyFolderContents(
   actorId: string,
-  ref: LibraryRef,
+  targetRef: LibraryRef,
   sourceFolderId: string,
   targetFolderId: string,
 ): Promise<{ files: number; folders: number }> {
@@ -136,26 +140,38 @@ async function copyFolderContents(
   ]);
 
   for (const child of childFolders) {
-    const created = await createLibraryFolder(actorId, ref, targetFolderId, child.name);
-    const nested = await copyFolderContents(actorId, ref, child.id, created.id);
+    const created = await createLibraryFolder(actorId, targetRef, targetFolderId, child.name);
+    const nested = await copyFolderContents(actorId, targetRef, child.id, created.id);
     files += nested.files;
     folders += nested.folders;
   }
   for (const item of items) {
-    await copyFileToFolder(actorId, item.id, targetFolderId);
+    await copyFileToFolder(actorId, item.id, targetRef, targetFolderId);
     files += 1;
   }
   return { files, folders };
 }
 
 /**
- * 复制文件/文件夹到目标文件夹。只允许复制到同一个资源库，避免跨库权限与
- * 同名合并规则互相打架；同名时生成 Windows 风格的「- 副本」名称。
+ * 复制文件/文件夹到目标库/目标文件夹。源库只需要读权限，目标库需要写权限；
+ * 同名时生成 Windows 风格的「- 副本」名称。
  */
 export async function copyLibraryEntry(
   actorId: string,
-  input: { kind: "item" | "folder"; id: string; targetFolderId: string | null },
+  input: {
+    kind: "item" | "folder";
+    id: string;
+    targetRef: LibraryRef;
+    targetFolderId: string | null;
+  },
 ): Promise<{ kind: "item" | "folder"; id: string; name: string; teamId: string | null }> {
+  const targetLibrary = await ensureLibrary(input.targetRef);
+  const targetAccess = await getLibraryAccess(actorId, input.targetRef);
+  if (!targetAccess?.canEdit) throw new ForbiddenError("你没有目标资源库的编辑权限");
+  if (input.targetFolderId) {
+    await assertFolderInLibrary(db, targetLibrary.id, input.targetFolderId);
+  }
+
   if (input.kind === "item") {
     const [row] = await db
       .select({ item: libraryItems, library: libraries })
@@ -163,21 +179,18 @@ export async function copyLibraryEntry(
       .innerJoin(libraries, eq(libraryItems.libraryId, libraries.id))
       .where(eq(libraryItems.id, input.id));
     if (!row) throw new AppError("文件不存在");
-    const ref = libraryRefOf(row.library);
-    const access = await getLibraryAccess(actorId, ref);
-    if (!access?.canEdit) throw new ForbiddenError("你没有该资源库的编辑权限");
-    const copied = await copyFileToFolder(actorId, input.id, input.targetFolderId);
-    return { kind: "item", id: copied.itemId, name: copied.filename, teamId: row.library.teamId };
+    const sourceAccess = await getLibraryAccess(actorId, libraryRefOf(row.library));
+    if (!sourceAccess) throw new ForbiddenError("你没有该文件的访问权限");
+    const copied = await copyFileToFolder(actorId, input.id, input.targetRef, input.targetFolderId);
+    return { kind: "item", id: copied.itemId, name: copied.filename, teamId: targetLibrary.teamId };
   }
 
   const { folder, library } = await libraryForFolder(input.id);
-  const ref = libraryRefOf(library);
-  const access = await getLibraryAccess(actorId, ref);
-  if (!access?.canEdit) throw new ForbiddenError("你没有该资源库的编辑权限");
-  if (input.targetFolderId) await assertFolderInLibrary(db, library.id, input.targetFolderId);
+  const sourceAccess = await getLibraryAccess(actorId, libraryRefOf(library));
+  if (!sourceAccess) throw new ForbiddenError("你没有该文件夹的访问权限");
 
-  // 不能把文件夹粘到自己或自己的子文件夹里。
-  if (input.targetFolderId) {
+  // 同一库内不能把文件夹粘到自己或自己的子文件夹里。
+  if (library.id === targetLibrary.id && input.targetFolderId) {
     let cursor: string | null = input.targetFolderId;
     for (let depth = 0; cursor && depth < 100; depth++) {
       if (cursor === folder.id) throw new AppError("不能把文件夹粘贴到它自己或它的子文件夹里");
@@ -190,14 +203,14 @@ export async function copyLibraryEntry(
   }
 
   const name = await uniqueFolderName(
-    library.id,
+    targetLibrary.id,
     input.targetFolderId,
     folder.name,
-    folder.parentId !== input.targetFolderId,
+    library.id !== targetLibrary.id || folder.parentId !== input.targetFolderId,
   );
-  const created = await createLibraryFolder(actorId, ref, input.targetFolderId, name);
-  await copyFolderContents(actorId, ref, folder.id, created.id);
-  return { kind: "folder", id: created.id, name, teamId: library.teamId };
+  const created = await createLibraryFolder(actorId, input.targetRef, input.targetFolderId, name);
+  await copyFolderContents(actorId, input.targetRef, folder.id, created.id);
+  return { kind: "folder", id: created.id, name, teamId: targetLibrary.teamId };
 }
 
 export type LibraryFolderStats = {

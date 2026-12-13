@@ -316,6 +316,10 @@ export function LibraryBrowser({
   const [propertiesTarget, setPropertiesTarget] =
     useState<LibraryPropertiesTarget | null>(null);
   const [clipboard, setClipboard] = useState<LibraryClipboard | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteDestinations, setPasteDestinations] = useState<LibraryDestination[]>([]);
+  const [pasteDestKey, setPasteDestKey] = useState(scope === "team" ? `team:${teamId}` : "personal");
+  const [pasteFolderId, setPasteFolderId] = useState<string | null>(null);
   const [folderStats, setFolderStats] = useState<LibraryFolderStats | null>(null);
   const [folderStatsError, setFolderStatsError] = useState("");
   const [folderStatsLoading, setFolderStatsLoading] = useState(false);
@@ -351,12 +355,42 @@ export function LibraryBrowser({
       });
   }
 
+  async function openPasteDialog() {
+    if (!clipboard || !view.canEdit) return;
+    setPasteOpen(true);
+    setPasteDestinations([]);
+    setPasteDestKey(scope === "team" ? `team:${teamId}` : "personal");
+    setPasteFolderId(null);
+    setError("");
+    const res = await listLibraryDestinationsAction();
+    if (res.ok) setPasteDestinations(res.data);
+    else setError(res.error);
+  }
+
+  async function confirmPaste() {
+    if (!clipboard || busy) return;
+    const dest = pasteDestinations.find((item) => item.key === pasteDestKey);
+    if (!dest) return;
+    const ok = await run("paste", () =>
+      copyLibraryEntryAction({
+        kind: clipboard.kind,
+        id: clipboard.id,
+        targetScope: dest.scope,
+        targetTeamId: dest.teamId,
+        targetFolderId: pasteFolderId,
+      }),
+    );
+    if (ok) setPasteOpen(false);
+  }
+
   async function pasteClipboard(targetFolderId: string | null) {
     if (!clipboard || busy) return;
     await run("paste", () =>
       copyLibraryEntryAction({
         kind: clipboard.kind,
         id: clipboard.id,
+        targetScope: scope,
+        targetTeamId: teamId,
         targetFolderId,
       }),
     );
@@ -657,11 +691,18 @@ export function LibraryBrowser({
         });
       }
       if (view.canEdit && clipboard) {
-        contextEntries.push({
-          kind: "action",
-          label: "粘贴",
-          onSelect: () => void pasteClipboard(folder.id || null),
-        });
+        contextEntries.push(
+          {
+            kind: "action",
+            label: "粘贴",
+            onSelect: () => void pasteClipboard(folder.id || null),
+          },
+          {
+            kind: "action",
+            label: "粘贴到其他资源库…",
+            onSelect: () => void openPasteDialog(),
+          },
+        );
       }
       if (current && view.canEdit) {
         contextEntries.push(
@@ -1322,6 +1363,68 @@ export function LibraryBrowser({
           entries={contextEntries}
           onClose={() => setContextMenu(null)}
         />
+      )}
+
+      {pasteOpen && (
+        <AnimatedDialog title="粘贴到…" onClose={() => setPasteOpen(false)}>
+          <div className="space-y-3">
+            <p className="text-xs text-ink-faint">复制内容：{clipboard?.name ?? "—"}</p>
+            <label className="block text-xs text-ink-faint">
+              目标资源库
+              <select
+                className="ac-field mt-1 w-full text-sm"
+                value={pasteDestKey}
+                onChange={(event) => {
+                  setPasteDestKey(event.target.value);
+                  setPasteFolderId(null);
+                }}
+              >
+                {pasteDestinations.map((destination) => (
+                  <option key={destination.key} value={destination.key}>
+                    {destination.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              <p className="mb-1 text-xs text-ink-faint">目标文件夹</p>
+              {pasteDestinations.length === 0 ? (
+                <p className="rounded-field border border-line p-3 text-sm text-ink-faint">
+                  正在加载资源库…
+                </p>
+              ) : (
+                <FolderTree
+                  folders={
+                    pasteDestinations.find((destination) => destination.key === pasteDestKey)?.folders ??
+                    []
+                  }
+                  value={pasteFolderId}
+                  onChange={setPasteFolderId}
+                  rootLabel="资源库根目录"
+                />
+              )}
+            </div>
+            {error && <p className="text-sm text-high">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                className="ac-btn-ghost px-3 py-1.5 text-sm"
+                disabled={busy === "paste"}
+                onClick={() => setPasteOpen(false)}
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className="ac-btn px-3 py-1.5 text-sm"
+                disabled={busy === "paste" || pasteDestinations.length === 0}
+                onClick={() => void confirmPaste()}
+              >
+                {busy === "paste" ? "粘贴中…" : "粘贴"}
+              </button>
+            </div>
+          </div>
+        </AnimatedDialog>
       )}
 
       {propertiesTarget && (

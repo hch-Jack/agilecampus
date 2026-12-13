@@ -246,11 +246,22 @@ export async function moveItemAction(
 export async function copyLibraryEntryAction(input: {
   kind: "item" | "folder";
   id: string;
+  targetScope: "personal" | "team";
+  targetTeamId?: string;
   targetFolderId: string | null;
 }): Promise<ActionResult<{ kind: "item" | "folder"; id: string; name: string }>> {
   try {
     const userId = await requireUserId();
-    const data = await copyLibraryEntry(userId, input);
+    const targetRef = refOf(
+      userId,
+      scopeSchema.parse({ scope: input.targetScope, teamId: input.targetTeamId }),
+    );
+    const data = await copyLibraryEntry(userId, {
+      kind: input.kind,
+      id: input.id,
+      targetRef,
+      targetFolderId: input.targetFolderId,
+    });
     revalidatePath("/library");
     if (data.teamId) revalidatePath(`/teams/${data.teamId}/library`);
     return { ok: true, data: { kind: data.kind, id: data.id, name: data.name } };
