@@ -22,12 +22,14 @@ export function ProfileModal({
   initialIdentity,
   feishuOnly,
   initialAvatarUrl,
+  isGuest = false,
   onClose,
 }: {
   initialName: string;
   initialIdentity: "teacher" | "student" | null;
   feishuOnly: boolean;
   initialAvatarUrl: string | null;
+  isGuest?: boolean;
   onClose: () => void;
 }) {
   const pathname = usePathname();
@@ -185,6 +187,21 @@ export function ProfileModal({
         </div>
       </form>
 
+      {isGuest ? (
+        <div className="space-y-2 border-t border-line p-5 text-sm text-ink-soft">
+          <p>当前是免注册体验账号，邮箱与密码请在「转为正式账号」时设置。</p>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              window.dispatchEvent(new Event("ac-guest-convert-open"));
+            }}
+            className="ac-btn text-sm"
+          >
+            转为正式账号
+          </button>
+        </div>
+      ) : (
       <form action={passwordAction} className="space-y-3 border-t border-line p-5">
         {feishuOnly && (
           <p className="text-sm text-ink-soft">
@@ -225,6 +242,7 @@ export function ProfileModal({
           </button>
         </div>
       </form>
+      )}
     </Modal>
   );
 }

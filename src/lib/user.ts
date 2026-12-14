@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "./password";
 import { exchangeOAuthCode } from "./feishu";
 import { AppError, isUniqueViolation } from "./errors";
 import { AUTO_TIMEZONE, DEFAULT_TIMEZONE, isValidTimeZone } from "./time";
+import { seedOnboardingSampleContent } from "./onboarding";
 
 export async function createUser(input: {
   email: string;
@@ -217,6 +218,11 @@ export async function findOrCreateByFeishu(input: { openId: string; name: string
         feishuBoundAt: sql`now()`,
       })
       .returning({ id: users.id, email: users.email, name: users.name });
+    try {
+      await seedOnboardingSampleContent(user.id);
+    } catch (err) {
+      console.error("seed onboarding sample content failed", err);
+    }
     return user;
   } catch (e) {
     if (isUniqueViolation(e)) {
@@ -238,6 +244,11 @@ export async function findOrCreateByFeishu(input: { openId: string; name: string
           feishuBoundAt: sql`now()`,
         })
         .returning({ id: users.id, email: users.email, name: users.name });
+      try {
+        await seedOnboardingSampleContent(user.id);
+      } catch (err) {
+        console.error("seed onboarding sample content failed", err);
+      }
       return user;
     }
     throw e;

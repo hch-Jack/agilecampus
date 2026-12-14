@@ -163,6 +163,7 @@ export function AppRail({
     <aside
       className={`app-rail${collapsed ? " is-collapsed" : ""}${editing ? " is-editing" : ""}`}
       aria-label="常驻栏"
+      data-tutorial="app-rail"
     >
       {collapsed && (
         <button

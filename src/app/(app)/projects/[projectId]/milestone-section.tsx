@@ -25,7 +25,7 @@ export function MilestoneSection({
   );
 
   return (
-    <section className="space-y-2">
+    <section className="space-y-2" data-tutorial="project-milestones">
       <h2 className="font-medium text-ink">里程碑</h2>
       <ul className="flex flex-wrap gap-2">
         {milestones.map((m) => (

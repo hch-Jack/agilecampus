@@ -231,6 +231,7 @@ export function AssistantConversations({
             type="button"
             onClick={onNew}
             disabled={busy}
+            data-tutorial="assistant-new"
             className="ac-btn-ghost shrink-0 px-2.5 py-1.5 text-[13px] disabled:opacity-50"
           >
             ＋ 新对话

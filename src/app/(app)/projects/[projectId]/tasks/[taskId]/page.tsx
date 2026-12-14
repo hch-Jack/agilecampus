@@ -131,7 +131,7 @@ export default async function TaskDetailPage({
   }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8">
+    <main className="mx-auto max-w-5xl space-y-6 py-5 sm:py-8" data-tutorial="task-page">
       <div className="space-y-1">
         <Link
           href={`/projects/${projectId}`}
@@ -152,7 +152,7 @@ export default async function TaskDetailPage({
         )}
       </div>
 
-      <header className="space-y-1.5">
+      <header className="space-y-1.5" data-tutorial="task-header">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-2xl font-semibold text-ink">{task.title}</h1>
           <span className={`ac-badge ${STATUS_BADGE[task.status] ?? ""}`}>
@@ -198,7 +198,7 @@ export default async function TaskDetailPage({
         projectEnd={access.project.endDate}
       />
 
-      <section className="ac-card p-5">
+      <section className="ac-card p-5" data-tutorial="task-subtasks">
         <SubtaskList
           projectId={projectId}
           taskId={taskId}
@@ -209,7 +209,7 @@ export default async function TaskDetailPage({
         />
       </section>
 
-      <section className="ac-card p-5">
+      <section className="ac-card p-5" data-tutorial="task-attachments">
         <AttachmentList
           projectId={projectId}
           taskId={taskId}
@@ -219,7 +219,7 @@ export default async function TaskDetailPage({
         />
       </section>
 
-      <section className="ac-card p-5">
+      <section className="ac-card p-5" data-tutorial="task-comments">
         <CommentList
           projectId={projectId}
           taskId={taskId}
@@ -234,7 +234,7 @@ export default async function TaskDetailPage({
       {/* 动态走「最新记录」同款模块：未读角标+标记已读+新消息红点+内部滚动+清除记录。
           任务页无拖拽事件源，改由回流的新行驱动未读 +1（bumpOnNewRows） */}
       {/* 与项目页「最新记录」同高（20rem），记录再多也只内部滚动 */}
-      <div className="h-80">
+      <div className="h-80" data-tutorial="task-activity">
         <ActivityFeed
           activities={activities}
           tz={tz}

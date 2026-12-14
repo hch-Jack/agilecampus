@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ParticleMorph } from "./particle-morph";
 import { LoginPanel } from "./login/login-form";
 import { RegisterPanel } from "./register/register-form";
+import { GuestEntryButton } from "./guest-entry-button";
 import "./auth.css";
 
 export type AuthTab = "login" | "register";
@@ -127,19 +128,22 @@ export function AuthGateway({ initialTab = "login" }: { initialTab?: AuthTab }) 
           <p className="gate-slogan">Agility, made serene.</p>
           <p className="gate-slogan-cn">让校园团队的每一次协作，从容而优雅。</p>
         </div>
-        <button
-          ref={ctaRef}
-          type="button"
-          className="gate-cta"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          tabIndex={open ? -1 : 0}
-        >
-          登录 / 注册
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </button>
+        <div className="gate-actions">
+          <button
+            ref={ctaRef}
+            type="button"
+            className="gate-cta"
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            tabIndex={open ? -1 : 0}
+          >
+            登录 / 注册
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+          <GuestEntryButton variant="hero" disabled={open} />
+        </div>
       </main>
 
       {/* —— 底部极细特性锚点 —— */}

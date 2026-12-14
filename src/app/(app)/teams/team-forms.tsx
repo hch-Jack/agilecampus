@@ -14,7 +14,7 @@ export function TeamForms() {
   );
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid gap-6 sm:grid-cols-2" data-tutorial="team-forms">
       <form action={createFormAction} className="ac-card space-y-2 p-4">
         <h2 className="font-medium text-ink">创建团队</h2>
         <input name="name" placeholder="团队名称" className="ac-field" />

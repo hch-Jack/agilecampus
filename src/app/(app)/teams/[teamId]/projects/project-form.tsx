@@ -10,7 +10,7 @@ export function ProjectForm({ teamId }: { teamId: string }) {
   );
 
   return (
-    <form action={formAction} className="ac-card space-y-2 p-4">
+    <form action={formAction} className="ac-card space-y-2 p-4" data-tutorial="team-project-create">
       <h2 className="font-medium text-ink">创建项目</h2>
       <input type="hidden" name="teamId" value={teamId} />
       <input name="name" placeholder="项目名称" className="ac-field" />

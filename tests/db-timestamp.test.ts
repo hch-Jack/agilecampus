@@ -154,6 +154,8 @@ describe("时间列的物理 schema 没有变（db:push 不该产生 ALTER）", 
     expect(getTableColumns(schema.activityHides).createdAt.hasDefault).toBe(true);
     // 新手教程打点由应用在首次弹出时写（可空，不能有默认值）
     expect(getTableColumns(schema.users).tutorialSeenAt.hasDefault).toBe(false);
+    // 体验账号到期时刻由应用写入（可空，不能有默认值）
+    expect(getTableColumns(schema.users).guestExpiresAt.hasDefault).toBe(false);
     // 个人上下文：两条都随行由库写，都要有默认值
     expect(getTableColumns(schema.personalContexts).createdAt.hasDefault).toBe(true);
     expect(getTableColumns(schema.personalContexts).updatedAt.hasDefault).toBe(true);

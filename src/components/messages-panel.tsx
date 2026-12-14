@@ -274,7 +274,7 @@ export function MessagesPanelShell({
         aria-label="消息"
         aria-hidden={!visible}
         inert={!visible}
-        className={`assistant-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[630px] flex-col overflow-hidden border-l border-line bg-surface shadow-pop transition-transform duration-300 ease-out lg:w-[var(--right-panel-width)] lg:max-w-none ${
+        className={`assistant-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[630px] flex-col overflow-hidden border-l border-line bg-surface shadow-pop lg:w-[var(--right-panel-width)] lg:max-w-none ${
           visible ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -322,6 +322,7 @@ export function MessagesToggle() {
     <button
       type="button"
       aria-label="消息"
+      data-tutorial="messages-toggle"
       aria-expanded={panel.mode === "drawer" ? panel.open : undefined}
       onClick={() => (panel.mode === "drawer" ? panel.toggleDrawer() : panel.openMessages())}
       className={`ac-btn-ghost relative inline-flex items-center gap-1.5 ${

@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { auth, signOut } from "@/lib/auth";
 import {
@@ -14,10 +15,23 @@ import { db } from "@/db";
 import { tasks, users } from "@/db/schema";
 import { anonymizeUser } from "@/lib/user";
 import { verifyPassword } from "@/lib/password";
+import { guestCookieName } from "@/lib/guest";
+import { deleteGuestAccount } from "@/lib/guest-cleanup";
 
 // 顶栏「设置」菜单里的「退出」：抽成共享 server action，
 // 因为菜单是客户端组件，客户端组件里不能内联定义 "use server"。
+// 体验账号退出即结束体验：清掉 cookie 并删除该体验账号的全部数据。
 export async function signOutAction() {
+  const session = await auth();
+  if (session?.user?.isGuest) {
+    try {
+      const store = await cookies();
+      store.delete(guestCookieName());
+      await deleteGuestAccount(session.user.id);
+    } catch (e) {
+      console.error("[guest] cleanup on signout failed", e);
+    }
+  }
   await signOut({ redirectTo: "/login" });
 }
 
@@ -40,6 +54,9 @@ export async function deleteAccountAction(
 ): Promise<{ ok: true } | { error: string }> {
   const session = await auth();
   if (!session?.user) return { error: "请先登录" };
+  if (session.user.isGuest) {
+    return { error: "体验账号请使用「结束体验并释放资源」或「转为正式账号」" };
+  }
   const [user] = await db
     .select({ passwordHash: users.passwordHash })
     .from(users)

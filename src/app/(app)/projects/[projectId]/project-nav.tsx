@@ -75,7 +75,7 @@ export function ProjectNav({
   active?: NavKey;
 }) {
   return (
-    <nav className="proj-subnav" aria-label="项目视图">
+    <nav className="proj-subnav" aria-label="项目视图" data-tutorial="project-subnav">
       {ITEMS.map((item) => (
         <Link
           key={item.key}
@@ -121,7 +121,7 @@ export function ProjectPageHeader({
   active?: NavKey;
 }) {
   return (
-    <header className="proj-page-head">
+    <header className="proj-page-head" data-tutorial="project-header">
       <div className="proj-page-head-main">
         {back && (
           <Link href={`/projects/${projectId}`} className="back-link">

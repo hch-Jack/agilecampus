@@ -74,7 +74,7 @@ export function TaskOverview({
         />
       ) : (
         <>
-          <section className="ac-card space-y-4 p-5">
+          <section className="ac-card space-y-4 p-5" data-tutorial="task-overview">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-medium text-ink-soft">描述</h2>

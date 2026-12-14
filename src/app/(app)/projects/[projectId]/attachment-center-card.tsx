@@ -47,7 +47,7 @@ export function AttachmentCenterCard({
 
   return (
     <>
-      <section className="ac-card flex flex-col gap-4 p-5">
+      <section className="ac-card flex flex-col gap-4 p-5" data-tutorial="project-attachments">
         {/* 头部：左上角标题与副标题，右上角轻量入口 */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

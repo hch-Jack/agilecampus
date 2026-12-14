@@ -112,7 +112,7 @@ export function DashboardGrid({
   }
 
   return (
-    <div ref={shellRef} className={`dashboard-shell${editing ? " is-editing" : ""}`}>
+    <div ref={shellRef} className={`dashboard-shell${editing ? " is-editing" : ""}`} data-tutorial="workbench-dashboard">
       <header className="dashboard-header flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold text-ink">工作台</h1>
@@ -175,6 +175,7 @@ export function DashboardGrid({
             <button
               type="button"
               onClick={() => setEditing(true)}
+              data-tutorial="dashboard-edit"
               className="dashboard-edit-toggle inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
             >
               {/* 滑杆图标：一眼看出「这里是调布局的开关」 */}

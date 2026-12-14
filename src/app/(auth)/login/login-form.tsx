@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { loginAction, type FormState } from "./actions";
 import { FeishuLogin } from "./feishu-login";
+import { GuestEntryButton } from "../guest-entry-button";
 import { EyeIcon } from "../auth-shared";
 
 // 登录表单面板（弹窗内「登录」标签）：提交逻辑、校验与飞书入口保持原样
@@ -67,6 +68,8 @@ export function LoginPanel({ onSwitch }: { onSwitch: () => void }) {
       <div className="feishu">
         <FeishuLogin />
       </div>
+
+      <GuestEntryButton variant="panel" />
 
       <p className="switch">
         没有账号？

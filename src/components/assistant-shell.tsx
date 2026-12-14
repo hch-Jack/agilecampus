@@ -537,9 +537,10 @@ export function AssistantShell({
       <aside
         id="assistant-panel"
         aria-label="AI 助手"
+        data-tutorial="assistant-panel"
         aria-hidden={!open}
         inert={!open}
-        className={`assistant-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[630px] flex-col border-l border-line bg-surface shadow-pop transition-transform duration-300 ease-out lg:w-[var(--right-panel-width)] lg:max-w-none ${
+        className={`assistant-panel fixed inset-y-0 right-0 z-40 flex w-full max-w-[630px] flex-col border-l border-line bg-surface shadow-pop lg:w-[var(--right-panel-width)] lg:max-w-none ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -561,6 +562,7 @@ export function AssistantToggle() {
       aria-label="AI 助手"
       aria-expanded={ui.open}
       aria-controls="assistant-panel"
+      data-tutorial="assistant-toggle"
       onClick={() => ui.setOpen(!ui.open)}
       className={`ac-btn-ghost inline-flex items-center gap-1.5 ${
         ui.open ? "bg-primary-soft text-primary" : ""

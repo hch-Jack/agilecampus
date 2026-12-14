@@ -35,7 +35,7 @@ export function ProjectOverview({
   const pct = taskTotal > 0 ? Math.round((taskDone / taskTotal) * 100) : 0;
 
   return (
-    <section className="ac-card p-5">
+    <section className="ac-card p-5" data-tutorial="project-overview">
       <h2 className="font-medium text-ink">项目概览</h2>
       <div className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
         <Property label="状态">

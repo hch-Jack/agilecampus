@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { db, type DbTx } from "@/db";
 import { milestones, projects, tasks, teamMembers, teams, users, type TeamRole } from "@/db/schema";
 import { AppError, ForbiddenError, isUniqueViolation } from "./errors";
+import { accountPoolOf, isExpiredGuest } from "./account-pool";
 
 export async function createTeam(userId: string, name: string) {
   return db.transaction(async (tx) => {
@@ -51,6 +52,24 @@ export async function joinTeam(userId: string, inviteCode: string) {
     .from(teamMembers)
     .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, userId)));
   if (existing) throw new AppError("已在该团队中");
+
+  // 体验账号与正式账号的团队互不相通：禁止跨池加入
+  const [joiner] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (!joiner || isExpiredGuest(joiner.guestExpiresAt)) throw new AppError("邀请码无效");
+  const existingMembers = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(teamMembers)
+    .innerJoin(users, eq(teamMembers.userId, users.id))
+    .where(eq(teamMembers.teamId, team.id));
+  const joinerPool = accountPoolOf(joiner.guestExpiresAt);
+  if (existingMembers.some((m) => accountPoolOf(m.guestExpiresAt) !== joinerPool)) {
+    throw new AppError(
+      joinerPool === "guest" ? "体验账号仅可体验示例项目，暂不支持加入正式团队" : "邀请码无效",
+    );
+  }
 
   const role = await initialTeamRole(userId);
   try {
