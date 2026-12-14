@@ -24,6 +24,8 @@ import { NavLinks } from "./nav-links";
 import { MobileNav } from "./mobile-nav";
 import { TzSync } from "./tz-sync";
 import { UserMenu } from "./user-menu";
+import { GuestExperienceBar } from "./guest-experience-bar";
+import { maybeCleanupExpiredGuests } from "@/lib/guest-cleanup";
 import "./project.css";
 import "./panels.css";
 
@@ -34,6 +36,8 @@ export default async function AppLayout({
 }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
+  // 请求路径上的节流清理：把已到期的体验账号顺手清掉
+  await maybeCleanupExpiredGuests();
 
   // 一次取齐顶栏需要的一切：身份徽章、「设置」菜单三个小窗的初始值
   const [row] = await db
@@ -47,6 +51,7 @@ export default async function AppLayout({
       avatarUpdatedAt: users.avatarUpdatedAt,
       tutorialSeenAt: users.tutorialSeenAt,
       showWelcome: users.showWelcome,
+      guestExpiresAt: users.guestExpiresAt,
     })
     .from(users)
     .where(eq(users.id, session.user.id));
@@ -111,7 +116,7 @@ export default async function AppLayout({
                 </Link>
                 <NavLinks className="hidden sm:flex" libraryTeams={libraryTeams} />
               </div>
-              <div className="flex items-center gap-1.5 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3" data-tutorial="topbar-actions">
                 <AssistantToggle />
                 {/* 消息入口与 AI 助手并排：page 模式跳整页，drawer 模式开/关右侧浮窗 */}
                 <MessagesToggle />
@@ -137,6 +142,7 @@ export default async function AppLayout({
                 <UserMenu
                   // 教程从未看过（NULL）→ 顶栏首次加载自动弹出一次
                   tutorial={{ autoOpen: row?.tutorialSeenAt == null }}
+                  isGuest={row?.guestExpiresAt != null}
                   profile={{
                     name: row?.name ?? "",
                     identity: row?.identity ?? null,
@@ -157,6 +163,13 @@ export default async function AppLayout({
                 />
               </div>
             </header>
+            {row?.guestExpiresAt && (
+              <GuestExperienceBar
+                expiresAt={row.guestExpiresAt.getTime()}
+                initialName={row.name}
+                initialIdentity={row.identity ?? "student"}
+              />
+            )}
             {/* 常驻栏与正文并排；正文居中在 75rem（设计稿 1200px 上限） */}
             <div className="app-body flex items-stretch">
               <DashboardEditProvider>

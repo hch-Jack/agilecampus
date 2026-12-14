@@ -20,6 +20,7 @@ import {
   type DmFileInput,
 } from "./dm";
 import { deleteBlob, persistBlob } from "./blob-store";
+import { accountPoolOf, isExpiredGuest } from "./account-pool";
 
 // 群名长度与群规模上限（含群主）；打开会话只回最近 N 条，避免老群越聊越重
 export const GROUP_NAME_MAX = 30;
@@ -94,8 +95,24 @@ export async function createGroup(
   const ids = [...new Set(memberIds.filter((id) => id !== actorId))];
   if (ids.length + 1 > GROUP_MEMBER_CAP) throw new AppError(`群成员最多 ${GROUP_MEMBER_CAP} 人`);
   if (ids.length > 0) {
-    const found = await db.select({ id: users.id }).from(users).where(inArray(users.id, ids));
+    const [actor] = await db
+      .select({ guestExpiresAt: users.guestExpiresAt })
+      .from(users)
+      .where(eq(users.id, actorId));
+    const found = await db
+      .select({ id: users.id, guestExpiresAt: users.guestExpiresAt })
+      .from(users)
+      .where(inArray(users.id, ids));
     if (found.length !== ids.length) throw new AppError("邀请的成员不存在");
+    const actorPool = accountPoolOf(actor?.guestExpiresAt);
+    if (
+      found.some(
+        (u) =>
+          accountPoolOf(u.guestExpiresAt) !== actorPool || isExpiredGuest(u.guestExpiresAt),
+      )
+    ) {
+      throw new AppError("邀请的成员不存在");
+    }
   }
 
   const groupId = await db.transaction(async (tx) => {
@@ -601,12 +618,22 @@ export async function resolveGroupMembersByUsernames(
     });
   if (names.length === 0) return [];
 
+  const [actor] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, actorId));
   const rows = await db
-    .select({ id: users.id, name: users.name })
+    .select({ id: users.id, name: users.name, guestExpiresAt: users.guestExpiresAt })
     .from(users)
     .where(inArray(sql<string>`lower(${users.name})`, names.map((n) => n.toLowerCase())));
+  const actorPool = accountPoolOf(actor?.guestExpiresAt);
+  const samePoolRows = rows.filter(
+    (r) =>
+      accountPoolOf(r.guestExpiresAt) === actorPool &&
+      !isExpiredGuest(r.guestExpiresAt),
+  );
 
-  const byName = new Map(rows.map((r) => [r.name.toLowerCase(), r]));
+  const byName = new Map(samePoolRows.map((r) => [r.name.toLowerCase(), r]));
   const missing = names.filter((n) => !byName.has(n.toLowerCase()));
   if (missing.length > 0) {
     throw new AppError(`用户不存在：${missing.join("、")}。请先用 find_contact 核实用户名`);
@@ -615,7 +642,8 @@ export async function resolveGroupMembersByUsernames(
   // 剔除自己：建群允许只有群主一人
   return names
     .map((n) => byName.get(n.toLowerCase())!)
-    .filter((m) => m.id !== actorId);
+    .filter((m) => m.id !== actorId)
+    .map((m) => ({ id: m.id, name: m.name }));
 }
 
 // —— 发送 ——

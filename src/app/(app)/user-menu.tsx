@@ -13,6 +13,7 @@ import { FeishuModal } from "./user-menu/feishu-modal";
 import { ProfileModal } from "./user-menu/profile-modal";
 import { TimezoneModal } from "./user-menu/timezone-modal";
 import { TutorialModal } from "./user-menu/tutorial-modal";
+import { TutorialTour, type TourVariant } from "./user-menu/tutorial-tour";
 import { ConfirmDangerDialog } from "@/components/confirm-danger-dialog";
 import { useUiTheme } from "@/lib/ui-theme";
 
@@ -37,6 +38,7 @@ export function UserMenu({
   timezone,
   tutorial,
   showWelcome: initialShowWelcome,
+  isGuest = false,
 }: {
   profile: {
     name: string;
@@ -48,6 +50,8 @@ export function UserMenu({
   timezone: { pref: string; options: TimeZoneOption[] };
   tutorial: { autoOpen: boolean };
   showWelcome: boolean;
+  /** 免注册体验账号：显示倒计时条与「转为正式账号」入口 */
+  isGuest?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(initialShowWelcome);
@@ -56,11 +60,16 @@ export function UserMenu({
   // 教程自动弹出走 useState 初值而非 effect：初值来自服务端给的 props，effect 里同步
   // setState 会造成级联渲染（react-hooks/set-state-in-effect）。
   const [modal, setModal] = useState<ModalKind | null>(tutorial.autoOpen ? "tutorial" : null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourVariant, setTourVariant] = useState<TourVariant>("full");
   // 注销账号确认弹窗：密码二次确认 + 提交中态。open 由菜单「注销账号」按钮触发。
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
+  // 体验账号「结束体验并释放资源」确认弹窗：确认后才清理数据并登出
+  const [endGuestOpen, setEndGuestOpen] = useState(false);
+  const [endGuestPending, setEndGuestPending] = useState(false);
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -114,6 +123,16 @@ export function UserMenu({
     setDeleteError(null);
   }
 
+  async function handleConfirmEndGuest() {
+    if (endGuestPending) return;
+    setEndGuestPending(true);
+    try {
+      await signOutAction();
+    } catch {
+      setEndGuestPending(false);
+    }
+  }
+
   // 注销账号：密码校验由 server action 做；成功后账号已匿名化，调 signOutAction 登出回 /login。
   // 提交中禁关弹窗（onCancel 守门），避免取消时动作仍在飞、稍后仍被登出。
   async function handleConfirmDelete() {
@@ -144,6 +163,7 @@ export function UserMenu({
           aria-expanded={open}
           aria-label="设置"
           title="设置"
+          data-tutorial="settings-button"
           onClick={() => {
             if (open) {
               setOpen(false);
@@ -200,6 +220,19 @@ export function UserMenu({
                   {item.label}
                 </button>
               ))}
+              {isGuest && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    window.dispatchEvent(new Event("ac-guest-convert-open"));
+                  }}
+                  className="block w-full rounded px-3 py-2 text-left text-sm font-medium text-primary transition-colors hover:bg-sunken"
+                >
+                  转为正式账号
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -257,28 +290,44 @@ export function UserMenu({
                 </div>
               </div>
               <div className="my-1 h-px bg-line" />
-              <form action={signOutAction} onSubmit={() => setOpen(false)}>
+              {isGuest ? (
                 <button
-                  type="submit"
+                  type="button"
                   role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    setEndGuestOpen(true);
+                  }}
                   className="block w-full rounded px-3 py-2 text-left text-sm text-high transition-colors hover:bg-sunken"
                 >
-                  退出登录
+                  结束体验并释放资源
                 </button>
-              </form>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  setDeletePassword("");
-                  setDeleteError(null);
-                  setDeleteOpen(true);
-                }}
-                className="block w-full rounded px-3 py-2 text-left text-sm text-high transition-colors hover:bg-sunken"
-              >
-                注销账号
-              </button>
+              ) : (
+                <form action={signOutAction} onSubmit={() => setOpen(false)}>
+                  <button
+                    type="submit"
+                    role="menuitem"
+                    className="block w-full rounded px-3 py-2 text-left text-sm text-high transition-colors hover:bg-sunken"
+                  >
+                    退出登录
+                  </button>
+                </form>
+              )}
+              {!isGuest && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    setDeletePassword("");
+                    setDeleteError(null);
+                    setDeleteOpen(true);
+                  }}
+                  className="block w-full rounded px-3 py-2 text-left text-sm text-high transition-colors hover:bg-sunken"
+                >
+                  注销账号
+                </button>
+              )}
             </div>,
             document.body,
           )}
@@ -292,6 +341,7 @@ export function UserMenu({
             initialIdentity={profile.identity}
             feishuOnly={profile.feishuOnly}
             initialAvatarUrl={profile.avatarUrl}
+            isGuest={isGuest}
             onClose={() => setModal(null)}
           />,
           document.body,
@@ -316,8 +366,41 @@ export function UserMenu({
         )}
       {modal === "tutorial" && mounted &&
         createPortal(
-          // firstRun 决定要不要显示「跳过」：从菜单重开时不需要
-          <TutorialModal firstRun={tutorial.autoOpen} onClose={() => setModal(null)} />,
+          <TutorialModal
+            onStart={(variant) => {
+              setModal(null);
+              setTourVariant(variant);
+              setTourOpen(true);
+            }}
+            onClose={() => setModal(null)}
+          />,
+          document.body,
+        )}
+      <TutorialTour
+        open={tourOpen}
+        variant={tourVariant}
+        onFinish={() => setTourOpen(false)}
+      />
+
+      {endGuestOpen &&
+        createPortal(
+          <ConfirmDangerDialog
+            open={endGuestOpen}
+            title="结束体验并释放资源"
+            confirmLabel={endGuestPending ? "正在结束…" : "确认结束体验并释放资源"}
+            confirmDisabled={endGuestPending}
+            onConfirm={() => void handleConfirmEndGuest()}
+            onCancel={() => {
+              if (!endGuestPending) setEndGuestOpen(false);
+            }}
+          >
+            <p>
+              结束体验后，本次体验账号产生的全部数据（团队、项目、任务、附件、留言、资源库等）都会被清除，且无法恢复。
+            </p>
+            <p className="mt-2">
+              如果还想退出后回来继续体验，直接关闭网页即可，5小时内回来继续点击免注册体验可以恢复体验进程（由cookie保存凭证，体验期间请勿清除cookie）
+            </p>
+          </ConfirmDangerDialog>,
           document.body,
         )}
 

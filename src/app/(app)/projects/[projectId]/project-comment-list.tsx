@@ -34,7 +34,7 @@ export function ProjectCommentList({
   const nameById = new Map(members.map((m) => [m.id, m.name]));
 
   return (
-    <div>
+    <div data-tutorial="project-comments">
       <h2 className="font-display text-lg font-semibold text-ink">
         项目留言板 <span className="text-sm font-normal text-ink-faint">（{comments.length}）</span>
       </h2>

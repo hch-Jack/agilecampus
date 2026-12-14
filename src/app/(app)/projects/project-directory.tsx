@@ -122,7 +122,7 @@ export function ProjectDirectory({ projects }: { projects: ProjectDirectoryRow[]
   return (
     <div className="space-y-6">
       {/* 筛选行：名称搜索 + 状态 + 创建时间排序，全部在客户端即时生效 */}
-      <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm">
+      <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm" data-tutorial="project-filters">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <input
             type="search"

@@ -349,6 +349,7 @@ html[data-panel-resizing] .app-body {
   backface-visibility: hidden;
   transition:
     transform 0.35s var(--ease-glass, cubic-bezier(0.16, 1, 0.3, 1)),
+    translate 0.35s var(--ease-glass, cubic-bezier(0.16, 1, 0.3, 1)),
     opacity 0.3s var(--ease-glass, cubic-bezier(0.16, 1, 0.3, 1));
 }
 @media (prefers-reduced-motion: reduce) {
@@ -565,4 +566,156 @@ html[data-ui="glass"] svg circle[stroke="var(--color-medium)"] {
 html[data-ui="glass"] span[style*="background-color: var(--color-medium)"],
 html[data-ui="glass"] span[style*="background: var(--color-medium)"] {
   background-color: #33517a !important;
+}
+
+/* ===== 新手教程（driver.js 高亮引导） ===== */
+.driver-popover.ac-tutorial-popover {
+  --ac-tutorial-surface: var(--color-surface);
+  --ac-tutorial-ink: var(--color-ink);
+  --ac-tutorial-ink-soft: var(--color-ink-soft);
+  --ac-tutorial-line: var(--color-line);
+  --ac-tutorial-primary: var(--color-primary);
+  --ac-tutorial-primary-soft: var(--color-primary-soft);
+  max-width: 360px;
+  min-width: 280px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--ac-tutorial-line);
+  background-color: var(--ac-tutorial-surface);
+  color: var(--ac-tutorial-ink);
+  box-shadow: var(--shadow-pop, 0 24px 60px -20px rgba(15, 23, 42, 0.45));
+  font-family: inherit;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ac-tutorial-ink);
+  margin: 0;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-description {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ac-tutorial-ink-soft);
+}
+.driver-popover.ac-tutorial-popover .driver-popover-footer {
+  margin-top: 16px;
+  gap: 8px;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-progress-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ac-tutorial-ink-soft);
+  white-space: nowrap;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-footer-btn {
+  border-radius: 10px;
+  border: 1px solid var(--ac-tutorial-line);
+  background-color: var(--ac-tutorial-primary-soft);
+  color: var(--ac-tutorial-ink);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-footer-btn:hover,
+.driver-popover.ac-tutorial-popover .driver-popover-footer-btn:focus-visible {
+  background-color: var(--ac-tutorial-line);
+  color: var(--ac-tutorial-ink);
+}
+.driver-popover.ac-tutorial-popover .driver-popover-next-btn {
+  background-color: var(--ac-tutorial-primary);
+  border-color: var(--ac-tutorial-primary);
+  color: #fff;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-next-btn:hover,
+.driver-popover.ac-tutorial-popover .driver-popover-next-btn:focus-visible {
+  background-color: var(--ac-tutorial-primary);
+  border-color: var(--ac-tutorial-primary);
+  color: #fff;
+  filter: brightness(1.06);
+}
+.driver-popover.ac-tutorial-popover .driver-popover-btn-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.ac-tutorial-skip {
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-soft);
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.ac-tutorial-skip:hover,
+.ac-tutorial-skip:focus-visible {
+  color: var(--color-ink);
+  background-color: var(--color-primary-soft);
+}
+.driver-popover.ac-tutorial-popover .driver-popover-arrow {
+  border-color: var(--ac-tutorial-surface);
+}
+.driver-popover.ac-tutorial-popover .driver-popover-arrow-side-left {
+  border-right-color: var(--ac-tutorial-surface);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-arrow-side-right {
+  border-left-color: var(--ac-tutorial-surface);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-arrow-side-top {
+  border-bottom-color: var(--ac-tutorial-surface);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-top-color: transparent;
+}
+.driver-popover.ac-tutorial-popover .driver-popover-arrow-side-bottom {
+  border-top-color: var(--ac-tutorial-surface);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+/* 暗夜玻璃主题下的教程气泡：与全站已验收的磨砂弹窗保持一致 */
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover {
+  --ac-tutorial-surface: rgba(20, 29, 46, 0.92);
+  --ac-tutorial-ink: #f4f6fb;
+  --ac-tutorial-ink-soft: rgba(228, 234, 246, 0.76);
+  --ac-tutorial-line: rgba(255, 255, 255, 0.14);
+  --ac-tutorial-primary: var(--color-champagne, #e4b863);
+  --ac-tutorial-primary-soft: rgba(255, 255, 255, 0.07);
+  background-color: var(--ac-tutorial-surface);
+  border-color: var(--ac-tutorial-line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 28px 70px -20px rgba(2, 6, 18, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-title {
+  color: var(--ac-tutorial-ink);
+}
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-description,
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-progress-text {
+  color: var(--ac-tutorial-ink-soft);
+}
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-next-btn {
+  color: #1c1608;
+}
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-prev-btn,
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-footer-btn {
+  color: var(--ac-tutorial-ink);
+  background-color: var(--ac-tutorial-primary-soft);
+}
+html[data-ui="glass"] .driver-popover.ac-tutorial-popover .driver-popover-next-btn {
+  background-color: var(--ac-tutorial-primary);
+  border-color: var(--ac-tutorial-primary);
+  color: #1c1608;
 }

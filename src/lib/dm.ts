@@ -17,6 +17,7 @@ import {
   type FileContentInput,
 } from "./blob-store";
 import { MAX_FILE_SIZE } from "./file-limits";
+import { accountPoolOf, isExpiredGuest } from "./account-pool";
 
 // 单文件大小上限：1GB，与任务附件同限。大文件走 /api/dm/attachments/upload 流式落盘。
 export const DM_ATTACHMENT_MAX_SIZE = MAX_FILE_SIZE;
@@ -45,33 +46,56 @@ export type DmPeer = {
 export async function findUserByUsername(actorId: string, rawName: string) {
   const name = rawName.trim();
   if (!name) throw new AppError("请输入用户名");
+  const [actor] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, actorId));
   const [user] = await db
     .select({
       id: users.id,
       name: users.name,
       identity: users.identity,
       avatarUpdatedAt: users.avatarUpdatedAt,
+      guestExpiresAt: users.guestExpiresAt,
     })
     .from(users)
     .where(sql`lower(${users.name}) = lower(${name})`);
   if (!user) throw new AppError("用户不存在，请检查用户名后重新输入");
   if (user.id === actorId) throw new AppError("这是你自己，换个名字试试");
+  // 体验账号与正式账号数据池隔离：互相不可见、不可私信/邀请
+  if (
+    accountPoolOf(actor?.guestExpiresAt) !== accountPoolOf(user.guestExpiresAt) ||
+    isExpiredGuest(user.guestExpiresAt)
+  ) {
+    throw new AppError("用户不存在，请检查用户名后重新输入");
+  }
   return { ...user, avatarUrl: userAvatarUrl(user.id, user.avatarUpdatedAt) };
 }
 
 /** 按 userId 取私信对端；不能给自己发消息。助手与 REST 在拟稿/发信前用它确认目标存在。 */
 export async function getDmPeer(actorId: string, peerId: string) {
   if (actorId === peerId) throw new AppError("不能给自己发消息");
+  const [actor] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, actorId));
   const [peer] = await db
     .select({
       id: users.id,
       name: users.name,
       identity: users.identity,
       avatarUpdatedAt: users.avatarUpdatedAt,
+      guestExpiresAt: users.guestExpiresAt,
     })
     .from(users)
     .where(eq(users.id, peerId));
   if (!peer) throw new AppError("用户不存在");
+  if (
+    accountPoolOf(actor?.guestExpiresAt) !== accountPoolOf(peer.guestExpiresAt) ||
+    isExpiredGuest(peer.guestExpiresAt)
+  ) {
+    throw new AppError("用户不存在");
+  }
   return { ...peer, avatarUrl: userAvatarUrl(peer.id, peer.avatarUpdatedAt) };
 }
 
@@ -207,16 +231,24 @@ async function loadDmThread(
   peerId: string,
   limit?: number,
 ): Promise<DmThread> {
+  const [actor] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, actorId));
   const [peer] = await db
     .select({
       id: users.id,
       name: users.name,
       identity: users.identity,
       avatarUpdatedAt: users.avatarUpdatedAt,
+      guestExpiresAt: users.guestExpiresAt,
     })
     .from(users)
     .where(eq(users.id, peerId));
   if (!peer) throw new AppError("用户不存在");
+  if (accountPoolOf(actor?.guestExpiresAt) !== accountPoolOf(peer.guestExpiresAt)) {
+    throw new AppError("用户不存在");
+  }
 
   const query = db
     .select({
@@ -440,8 +472,21 @@ export async function sendDm(
   },
 ) {
   if (actorId === peerId) throw new AppError("不能给自己发消息");
-  const [peer] = await db.select({ id: users.id }).from(users).where(eq(users.id, peerId));
+  const [actor] = await db
+    .select({ guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, actorId));
+  const [peer] = await db
+    .select({ id: users.id, guestExpiresAt: users.guestExpiresAt })
+    .from(users)
+    .where(eq(users.id, peerId));
   if (!peer) throw new AppError("用户不存在");
+  if (
+    accountPoolOf(actor?.guestExpiresAt) !== accountPoolOf(peer.guestExpiresAt) ||
+    isExpiredGuest(peer.guestExpiresAt)
+  ) {
+    throw new AppError("用户不存在");
+  }
 
   // 文本截断到 5000 字符，防超长刷屏
   const content = input.content.trim().slice(0, 5000);

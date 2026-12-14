@@ -1396,7 +1396,7 @@ export function MessagesClient({
         : "";
 
   const sendForm = (
-    <form onSubmit={handleSend} className="message-composer shrink-0 border-t border-line p-3">
+    <form onSubmit={handleSend} className="message-composer shrink-0 border-t border-line p-3" data-tutorial="messages-composer">
       {(file || staged) && (
         <p className="mb-2 flex items-center gap-2 rounded-field bg-sunken px-2.5 py-1.5 text-xs text-ink-soft">
           <FileTypeIcon
@@ -1477,6 +1477,7 @@ export function MessagesClient({
       className={
         variant === "panel" ? "flex min-h-0 flex-1 flex-col" : "proj-page-enter messages-page"
       }
+      data-tutorial="messages-page"
     >
       {detailRow && (
         <SystemApprovalModal
@@ -1576,6 +1577,7 @@ export function MessagesClient({
         </div>
         {/* 左栏：搜索 + 建群 + 邀请 + 统一消息列表 */}
         <aside
+          data-tutorial="messages-sidebar"
           className={`message-sidebar min-w-0 flex-col ${selection ? "hidden sm:flex" : "flex"}`}
         >
           <form onSubmit={handleSearch} className="message-sidebar-search p-3">
@@ -1732,7 +1734,7 @@ export function MessagesClient({
             </div>
           )}
 
-          <div className="message-conv-list min-h-0 flex-1 overflow-y-auto">
+          <div className="message-conv-list min-h-0 flex-1 overflow-y-auto" data-tutorial="messages-conv-list">
             <ul>
               {/* 系统消息与私信/群聊同列一条会话：点开在右栏展示，审批动作与跳转都在里面 */}
               <li>

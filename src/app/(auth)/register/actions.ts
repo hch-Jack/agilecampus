@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { createUser } from "@/lib/user";
+import { seedOnboardingSampleContent } from "@/lib/onboarding";
 import { AppError } from "@/lib/errors";
 
 const registerSchema = z.object({
@@ -24,7 +25,14 @@ export async function registerAction(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   try {
-    await createUser(parsed.data);
+    const user = await createUser(parsed.data);
+    // 新账号预置示例团队/项目/任务/附件，供新手教程逐项演示；
+    // 失败不阻断注册（账号已创建成功，用户仍可正常登录）。
+    try {
+      await seedOnboardingSampleContent(user.id);
+    } catch (e) {
+      console.error("seed onboarding sample content failed", e);
+    }
   } catch (e) {
     if (e instanceof AppError) return { error: e.message };
     throw e;

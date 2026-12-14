@@ -56,7 +56,7 @@ export function FilterBar({
     filters.overdue;
 
   return (
-    <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm">
+    <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm" data-tutorial="project-board-filters">
       <div className="flex flex-wrap items-center gap-3">
         <Group name="指派人">
           {[...members, { id: "none", name: "未指派" }].map((m) => (

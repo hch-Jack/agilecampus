@@ -4,6 +4,7 @@ import { auth, signIn } from "@/lib/auth";
 import { exchangeOAuthCode } from "@/lib/feishu";
 import { bindFeishu } from "@/lib/user";
 import { AppError } from "@/lib/errors";
+import { guestCookieName } from "@/lib/guest";
 
 const SITE = process.env.AGILECAMPUS_URL ?? "http://localhost:3000";
 
@@ -51,6 +52,7 @@ export async function GET(req: Request) {
 
   // 未登录 → 飞书登录：把 code 交给 provider（authorize 内 exchange），signIn 抛 redirect 上抛
   try {
+    store.delete(guestCookieName());
     await signIn("feishu", { code, redirectTo: "/teams" });
   } catch (e) {
     if (isRedirect(e)) throw e;

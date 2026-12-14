@@ -155,7 +155,7 @@ export default async function ProjectPage({
   );
 
   return (
-    <main className="page-wide space-y-8 py-5 sm:py-8">
+    <main className="page-wide space-y-8 py-5 sm:py-8" data-tutorial="project-page">
       <LastProjectTracker projectId={projectId} />
       <ProjectPageHeader
         projectId={projectId}
@@ -198,7 +198,7 @@ export default async function ProjectPage({
         isAdmin={isAdmin}
       />
 
-      <section className="space-y-4">
+      <section className="space-y-4" data-tutorial="project-board">
         <h2 className="font-medium text-ink">看板</h2>
         <FilterBar
           members={members.map((m) => ({ id: m.id, name: m.name }))}
@@ -307,7 +307,7 @@ export default async function ProjectPage({
       {/* 底部信息区：最新记录 + 任务分布。两块与「新建任务」卡等高（20rem），
           记录再多也只内部滚动，不再把页面撑长 */}
       <ScrollReveal delay={40} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_30rem]">
-        <div className="h-80">
+        <div className="h-80" data-tutorial="project-activity">
           {/* 本项目专属口径：只统计该项目的记录（不限「分配给我」）；「清除记录」只清自己视角 */}
           <ActivityFeed
             activities={projectActivities}

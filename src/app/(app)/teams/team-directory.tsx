@@ -81,14 +81,14 @@ export function TeamDirectory({ teams }: { teams: TeamDirectoryRow[] }) {
 
   if (teams.length === 0) {
     return (
-      <div className="ac-card p-8 text-center text-sm text-ink-soft">
+      <div className="ac-card p-8 text-center text-sm text-ink-soft" data-tutorial="team-list">
         尚未加入任何团队——在上方创建一个，或凭邀请码加入。
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-tutorial="team-list">
       {/* 筛选行：名称搜索 + 身份 + 创建时间排序，全部在客户端即时生效 */}
       <div className="space-y-2 rounded-xl border border-line bg-sunken p-3 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -158,7 +158,7 @@ export function TeamDirectory({ teams }: { teams: TeamDirectoryRow[] }) {
                   </p>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3" data-tutorial="team-actions">
                 <Link href={`/teams/${t.id}/projects`} className="ac-btn-ghost">
                   项目
                 </Link>

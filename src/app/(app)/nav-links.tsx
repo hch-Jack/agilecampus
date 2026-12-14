@@ -88,6 +88,7 @@ export function NavLinks({
     <nav
       ref={navRef}
       className={`app-nav relative flex items-center gap-1 rounded-full ${className}`}
+      data-tutorial="app-nav"
     >
       {pill && (
         <span

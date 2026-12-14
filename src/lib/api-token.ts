@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { apiTokens } from "@/db/schema";
+import { apiTokens, users } from "@/db/schema";
 import { AppError } from "./errors";
 
 const TOKEN_PREFIX = "ac_";
@@ -36,10 +36,18 @@ export async function verifyApiToken(rawToken: string): Promise<string | null> {
   if (!rawToken || !rawToken.startsWith(TOKEN_PREFIX)) return null;
 
   const [row] = await db
-    .select({ id: apiTokens.id, userId: apiTokens.userId, revokedAt: apiTokens.revokedAt })
+    .select({
+      id: apiTokens.id,
+      userId: apiTokens.userId,
+      revokedAt: apiTokens.revokedAt,
+      guestExpiresAt: users.guestExpiresAt,
+    })
     .from(apiTokens)
+    .innerJoin(users, eq(users.id, apiTokens.userId))
     .where(eq(apiTokens.tokenHash, hashToken(rawToken)));
   if (!row || row.revokedAt) return null;
+  // 体验账号到期后令牌立即失效（数据随后由定时清理删除）
+  if (row.guestExpiresAt && row.guestExpiresAt.getTime() <= Date.now()) return null;
 
   await db.update(apiTokens).set({ lastUsedAt: sql`now()` }).where(eq(apiTokens.id, row.id));
   return row.userId;

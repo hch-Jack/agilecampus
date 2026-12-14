@@ -444,8 +444,8 @@ export function LibraryBrowser({
   const folderCount = view.folders.length;
 
   return (
-    <div className="library-browser space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="library-browser space-y-6" data-tutorial="library-browser">
+      <div className="flex flex-wrap items-center gap-2" data-tutorial="library-actions">
         {view.folder && (
           <button
             type="button"
@@ -520,7 +520,7 @@ export function LibraryBrowser({
       {error && <p className="text-sm text-high">{error}</p>}
 
       {/* Windows 资源管理器式工具栏：类型在左、搜索居中、排序与升降序成组靠右 */}
-      <div className="library-toolbar ac-card flex flex-wrap items-center gap-2 p-2.5">
+      <div className="library-toolbar ac-card flex flex-wrap items-center gap-2 p-2.5" data-tutorial="library-toolbar">
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-ink-faint">
           文件类型
           <select
@@ -612,6 +612,7 @@ export function LibraryBrowser({
       <div
         key={`${view.folder?.id ?? "root"}|${view.searching ? view.query.q : ""}`}
         className="library-list library-list-enter ac-card overflow-hidden p-0"
+        data-tutorial="library-list"
       >
         <div
           className={`library-list-head hidden gap-2 border-b border-line bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-faint sm:grid ${ROW_GRID}`}

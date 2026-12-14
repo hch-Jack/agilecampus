@@ -61,7 +61,7 @@ export function TaskDatabase({
   const done = tasks.filter((t) => t.status === "done").length;
 
   return (
-    <section className="ac-card overflow-hidden p-0">
+    <section className="ac-card overflow-hidden p-0" data-tutorial="project-task-database">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
         <h2 className="font-medium text-ink">任务数据库</h2>
         <span className="ac-badge bg-surface text-ink-soft">

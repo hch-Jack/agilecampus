@@ -120,6 +120,9 @@ export const users = pgTable(
     railCollapsed: boolean("rail_collapsed"),
     // 登录成功后是否落到欢迎页（false = 直接进工作台）
     showWelcome: boolean("show_welcome").notNull().default(true),
+    // 免注册体验账号：非空 = 体验账号及其到期时刻（创建起 5 小时）。
+    // 到期后数据由 lib/guest-cleanup 清除；转为正式账号时置回 NULL。
+    guestExpiresAt: dbTimestamp("guest_expires_at"),
     // 头像：PNG/JPEG/WebP 直存库内（与私信附件同构），经 /api/avatars/[userId] 流出。
     // avatarUpdatedAt 兼作缓存破坏版本号（URL 带 ?v=），换头像即覆盖旧图。
     avatarData: bytea("avatar_data"),
@@ -127,7 +130,10 @@ export const users = pgTable(
     avatarUpdatedAt: dbTimestamp("avatar_updated_at"),
     createdAt: dbTimestampNow("created_at").notNull(),
   },
-  (t) => [uniqueIndex("users_name_unique").on(t.name)],
+  (t) => [
+    uniqueIndex("users_name_unique").on(t.name),
+    index("users_guest_expires_idx").on(t.guestExpiresAt),
+  ],
 );
 
 // 私信附件：与任务附件同构，单文件上限 1GB（lib/dm.ts）。
