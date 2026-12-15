@@ -609,3 +609,23 @@ export async function getDmAttachmentForDownload(actorId: string, attachmentId: 
   if (!att) throw new AppError("附件不存在");
   return att;
 }
+
+
+/** 删除自己发出的一条私信：只删消息行，附件按现有设计永久留存。 */
+export async function deleteDmMessage(
+  actorId: string,
+  peerId: string,
+  messageId: string,
+): Promise<null> {
+  const [row] = await db
+    .select({ senderId: dmMessages.senderId, recipientId: dmMessages.recipientId })
+    .from(dmMessages)
+    .where(eq(dmMessages.id, messageId));
+  if (!row) throw new AppError("消息不存在或已删除");
+  if (row.senderId !== actorId) throw new ForbiddenError("只能删除自己发送的消息");
+  if (row.recipientId !== peerId) throw new AppError("消息不属于该私信会话");
+  await db
+    .delete(dmMessages)
+    .where(and(eq(dmMessages.id, messageId), eq(dmMessages.senderId, actorId)));
+  return null;
+}
