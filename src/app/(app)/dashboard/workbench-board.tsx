@@ -482,12 +482,15 @@ export function WorkbenchBoard({
         </div>
 
         {chips.length > 0 && (
-          <nav className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5" aria-label="按项目筛选">
+          <nav
+            className="ac-scroll-hidden mt-2 flex shrink-0 flex-wrap items-center gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-1"
+            aria-label="按项目筛选"
+          >
             <Link
               href={dashboardHref({ hideDone, project: null })}
               scroll={false}
               aria-pressed={!projectFilter}
-              className={`ac-badge ${
+              className={`ac-badge shrink-0 ${
                 !projectFilter
                   ? "bg-primary text-white"
                   : "bg-surface text-ink-soft hover:bg-primary-soft"
@@ -501,7 +504,7 @@ export function WorkbenchBoard({
                 href={dashboardHref({ hideDone, project: c.id })}
                 scroll={false}
                 aria-pressed={projectFilter === c.id}
-                className={`ac-badge ${
+                className={`ac-badge shrink-0 ${
                   projectFilter === c.id
                     ? "bg-primary text-white"
                     : "bg-surface text-ink-soft hover:bg-primary-soft"
@@ -512,6 +515,11 @@ export function WorkbenchBoard({
             ))}
           </nav>
         )}
+
+        {/* 手机上给一句操作提示（桌面端不需要，隐藏） */}
+        <p className="dw-meta mt-1 text-ink-faint sm:hidden">
+          左右滑动看各列，长按卡片可拖动
+        </p>
 
         {error && <p className="dw-body mt-1 text-high">{error}</p>}
 
