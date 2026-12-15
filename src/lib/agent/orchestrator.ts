@@ -22,6 +22,7 @@ import { loadAttachmentMetas } from "./files";
 import type { MessageAttachment } from "./assistant-panel-shared";
 import { TASK_PLAN_COLOR_KEYS } from "@/lib/task-plan-colors";
 import { buildSkillCatalogBlock } from "./skills";
+import { reserveGuestAiMessageSlot } from "@/lib/guest-quota";
 
 const SYSTEM_PREAMBLE = `你是 AgileCampus（敏捷校园）的项目管理助手，服务高校科研与课程团队。
 你的职责限于项目管理：拆解目标、排期、指派、跟踪进度、答疑项目现状。你不代做研究、编码或写作等实际工作。
@@ -299,6 +300,17 @@ function attachmentBlock(attachments: MessageAttachment[]): string {
 }
 
 export async function runAgentTurn(params: RunAgentTurnParams) {
+  // 体验账号 AI 助手对话额度限制：最多发送 6 条消息（正式账号不受限）。
+  // 在进入模型调用/建会话前预占名额，回合结束后释放；超限直接抛出可展示提示。
+  const releaseGuestQuota = await reserveGuestAiMessageSlot(params.actorId);
+  try {
+    return await executeAgentTurn(params);
+  } finally {
+    releaseGuestQuota();
+  }
+}
+
+async function executeAgentTurn(params: RunAgentTurnParams) {
   const { actorId, userText, model } = params;
 
   const scope: AgentScope =
