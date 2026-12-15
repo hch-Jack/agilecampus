@@ -3,9 +3,11 @@
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
+import { forwardChatMessage } from "@/lib/chat-transfer";
 import {
   addContactByUsername,
   countUnread,
+  deleteDmMessage,
   findUserByUsername,
   listConversations,
   listMessages,
@@ -17,6 +19,7 @@ import {
   countGroupUnread,
   countPendingGroupInvites,
   createGroup,
+  deleteGroupMessage,
   dissolveGroup,
   inviteToGroup,
   kickMember,
@@ -194,6 +197,59 @@ export async function sendGroupMessageAction(
         : null;
     await sendGroupMessage(userId, parsed.data, { content, file, attachmentId });
     return openGroupConversation(userId, parsed.data);
+  });
+}
+
+const deleteMessageSchema = z.object({
+  kind: z.enum(["dm", "group"]),
+  conversationId: z.uuid(),
+  messageId: z.uuid(),
+});
+
+// 删除自己发送的一条私信/群消息（仅前端展示入口，权限由 lib 层重校）
+export async function deleteMessageAction(input: {
+  kind: "dm" | "group";
+  conversationId: string;
+  messageId: string;
+}): Promise<Result<{ kind: "dm" | "group"; conversationId: string; messageId: string }>> {
+  const parsed = deleteMessageSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "参数无效" };
+  return withUser(async (userId) => {
+    const d = parsed.data;
+    if (d.kind === "dm") await deleteDmMessage(userId, d.conversationId, d.messageId);
+    else await deleteGroupMessage(userId, d.conversationId, d.messageId);
+    return { kind: d.kind, conversationId: d.conversationId, messageId: d.messageId };
+  });
+}
+
+const forwardSchema = z.object({
+  sourceType: z.enum(["dm", "group"]),
+  sourceId: z.uuid(),
+  messageId: z.uuid(),
+  targetKind: z.enum(["dm", "group"]),
+  targetId: z.uuid(),
+});
+
+// 转发一条私信/群消息（可带附件）：源消息与目标权限都在 lib/chat-transfer 中重校
+export async function forwardMessageAction(input: {
+  sourceType: "dm" | "group";
+  sourceId: string;
+  messageId: string;
+  targetKind: "dm" | "group";
+  targetId: string;
+}): Promise<Result<{ targetName: string; targetKind: "dm" | "group"; targetId: string }>> {
+  const parsed = forwardSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "转发参数无效" };
+  return withUser(async (userId) => {
+    const d = parsed.data;
+    const result = await forwardChatMessage(
+      userId,
+      { sourceType: d.sourceType, sourceId: d.sourceId, messageId: d.messageId },
+      d.targetKind === "dm"
+        ? { kind: "user", id: d.targetId }
+        : { kind: "group", id: d.targetId },
+    );
+    return { targetName: result.targetName, targetKind: d.targetKind, targetId: d.targetId };
   });
 }
 

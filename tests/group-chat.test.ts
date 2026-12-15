@@ -4,6 +4,7 @@ import {
   countGroupUnread,
   countPendingGroupInvites,
   createGroup,
+  deleteGroupMessage,
   dissolveGroup,
   inviteToGroup,
   inviteToGroupMembers,
@@ -491,5 +492,36 @@ describe("群会话列表排序契约（合并私信在 action 层完成）", ()
     expect(convs[0].lastAt).not.toBeNull();
     expect(convs[0].unread).toBe(1);
     expect(convs[1].lastAt).toBeNull();
+  });
+});
+
+
+describe("deleteGroupMessage", () => {
+  beforeEach(resetDb);
+
+  it("发送者可删除自己的群消息，其他成员不再看到", async () => {
+    const { owner, b, groupId } = await seedGroup();
+    await sendGroupMessage(owner.id, groupId, { content: "要撤回的群消息" });
+    const thread = await openGroupConversation(b.id, groupId);
+    const target = thread.messages.find((m) => m.content === "要撤回的群消息")!;
+
+    await deleteGroupMessage(owner.id, groupId, target.id);
+    const after = await openGroupConversation(b.id, groupId);
+    expect(after.messages.some((m) => m.id === target.id)).toBe(false);
+  });
+
+  it("不能删除别人发的群消息，非成员删除被拒", async () => {
+    const { owner, b, groupId } = await seedGroup();
+    const outsider = await seedUser("丁", "d@example.com");
+    await sendGroupMessage(owner.id, groupId, { content: "群主发的" });
+    const thread = await openGroupConversation(b.id, groupId);
+    const target = thread.messages[0];
+
+    await expect(deleteGroupMessage(b.id, groupId, target.id)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    await expect(deleteGroupMessage(outsider.id, groupId, target.id)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
   });
 });

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ContextMenu, type ContextMenuEntry } from "@/components/context-menu";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import type { AssistantConversationSummary } from "@/lib/agent/assistant-panel-shared";
 import {
   CONVERSATION_CATEGORY_MAX,
@@ -108,6 +110,12 @@ export function AssistantConversations({
   const [categorizingId, setCategorizingId] = useState<string | null>(null);
   const [autoCategorizing, setAutoCategorizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    title: string;
+    entries: ContextMenuEntry[];
+  } | null>(null);
 
   const activeTitle =
     conversations.find((c) => c.id === activeId)?.title ?? "新对话";
@@ -190,8 +198,58 @@ export function AssistantConversations({
     onDelete(c.id);
   }
 
+  function openConversationMenu(
+    event: { preventDefault: () => void; clientX: number; clientY: number; target: EventTarget | null },
+    c: AssistantConversationSummary,
+  ) {
+    // 行内分类输入框保留浏览器原生的文本编辑右键菜单
+    if (event.target instanceof Element && event.target.closest("input")) return;
+    event.preventDefault();
+    const title = c.title ?? "新对话";
+    const entries: ContextMenuEntry[] = [
+      {
+        kind: "action",
+        label: "切换到该对话",
+        disabled: busy || c.id === activeId,
+        onSelect: () => onSelect(c.id),
+      },
+      {
+        kind: "action",
+        label: "复制对话标题",
+        onSelect: () => void copyTextToClipboard(title),
+      },
+      { kind: "separator" },
+      {
+        kind: "action",
+        label: "重命名",
+        disabled: busy,
+        onSelect: () => startEdit(c),
+      },
+    ];
+    if (c.category) {
+      entries.push({
+        kind: "action",
+        label: "清除分类",
+        disabled: busy || categorizingId !== null,
+        onSelect: () => void changeCategory(c.id, ""),
+      });
+    }
+    entries.push({ kind: "separator" });
+    entries.push({
+      kind: "action",
+      label: "删除对话",
+      danger: true,
+      disabled: busy,
+      onSelect: () => requestDelete(c),
+    });
+    setContextMenu({ x: event.clientX, y: event.clientY, title: `对话 · ${title}`, entries });
+  }
+
   return (
-    <div className="assistant-conversations shrink-0 border-b border-line pb-3">
+    <div
+      className="assistant-conversations shrink-0 border-b border-line pb-3"
+      data-tutorial="assistant-conversations"
+    >
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -306,7 +364,11 @@ export function AssistantConversations({
                 }
 
                 return (
-                  <li key={c.id} className="flex items-center gap-0.5">
+                  <li
+                    key={c.id}
+                    className="flex items-center gap-0.5"
+                    onContextMenu={(event) => openConversationMenu(event, c)}
+                  >
                     <button
                       type="button"
                       onClick={() => onSelect(c.id)}
@@ -379,6 +441,16 @@ export function AssistantConversations({
             </ul>
           )}
         </div>
+      )}
+
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          title={contextMenu.title}
+          entries={contextMenu.entries}
+          onClose={() => setContextMenu(null)}
+        />
       )}
 
       {error && <p className="mt-1 text-xs text-high">{error}</p>}
