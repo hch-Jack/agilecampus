@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   addContactByUsername,
   countUnread,
+  deleteDmMessage,
   findUserByUsername,
   getDmAttachmentForDownload,
   listConversations,
@@ -265,5 +266,38 @@ describe("私信附件", () => {
         },
       }),
     ).rejects.toThrow("文件不能超过 1GB");
+  });
+});
+
+
+describe("deleteDmMessage", () => {
+  beforeEach(resetDb);
+
+  it("发送者可删除自己的消息，双方会话均不再展示", async () => {
+    const a = await seedUser("甲", "a@example.com");
+    const b = await seedUser("乙", "b@example.com");
+    await sendDm(a.id, b.id, { content: "要删除的消息" });
+    const { messages } = await listMessages(a.id, b.id);
+    expect(messages).toHaveLength(1);
+
+    await deleteDmMessage(a.id, b.id, messages[0].id);
+    expect((await listMessages(a.id, b.id)).messages).toHaveLength(0);
+    expect((await listMessages(b.id, a.id)).messages).toHaveLength(0);
+  });
+
+  it("不能删除对方发的消息，也不能从错误会话删除", async () => {
+    const a = await seedUser("甲", "a@example.com");
+    const b = await seedUser("乙", "b@example.com");
+    const c = await seedUser("丙", "c@example.com");
+    await sendDm(a.id, b.id, { content: "甲发的" });
+    const { messages } = await listMessages(a.id, b.id);
+
+    await expect(deleteDmMessage(b.id, a.id, messages[0].id)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    await expect(deleteDmMessage(a.id, c.id, messages[0].id)).rejects.toThrow("消息不属于该私信会话");
+    await expect(deleteDmMessage(a.id, b.id, "00000000-0000-0000-0000-000000000000")).rejects.toThrow(
+      "消息不存在或已删除",
+    );
   });
 });

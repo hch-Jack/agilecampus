@@ -17,6 +17,8 @@ import { MAX_FILE_SIZE_LABEL } from "@/lib/file-limits";
 import { MESSAGE_TAG_MAX, normalizeMessageTag } from "@/lib/message-tag";
 import { uploadFileRaw } from "@/lib/upload-client";
 import { Markdown } from "@/components/markdown";
+import { ContextMenu, type ContextMenuEntry } from "@/components/context-menu";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { FilePreviewModal } from "@/components/file-preview";
 import { FileTypeIcon } from "@/components/file-type-icon";
 import { AttachmentSourceButton } from "@/components/attachment-source-button";
@@ -143,6 +145,12 @@ export function AgentChat({
   const [pending, setPending] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    title: string;
+    entries: ContextMenuEntry[];
+  } | null>(null);
   /** 正在编辑标签的消息 id（一次只开一个行内编辑器） */
   const [tagEditorId, setTagEditorId] = useState<string | null>(null);
   const [tagDraft, setTagDraft] = useState("");
@@ -561,6 +569,53 @@ export function AgentChat({
     }
   }
 
+  function openMessageMenu(
+    event: {
+      preventDefault: () => void;
+      clientX: number;
+      clientY: number;
+      target: EventTarget | null;
+    },
+    m: ChatMessage,
+  ) {
+    // 标签输入框保留浏览器原生文本编辑右键菜单
+    if (event.target instanceof Element && event.target.closest("input, textarea")) return;
+    event.preventDefault();
+    const entries: ContextMenuEntry[] = [
+      {
+        kind: "action",
+        label: "复制消息内容",
+        disabled: !m.content,
+        onSelect: () => void copyTextToClipboard(m.content),
+      },
+    ];
+    if (m.role === "assistant" && m.id) {
+      const messageId = m.id;
+      entries.push({
+        kind: "action",
+        label: m.tags && m.tags.length > 0 ? "管理标签" : "添加标签",
+        disabled: busy || disabled,
+        onSelect: () => toggleTagEditor(messageId),
+      });
+    }
+    if (!m.localHint) {
+      entries.push({ kind: "separator" });
+      entries.push({
+        kind: "action",
+        label: "删除这一轮",
+        danger: true,
+        disabled: busy || disabled,
+        onSelect: () => void deleteTurn(m),
+      });
+    }
+    setContextMenu({
+      x: event.clientX,
+      y: event.clientY,
+      title: m.role === "user" ? "我的消息" : "助手消息",
+      entries,
+    });
+  }
+
   // 续做请求在飞时，最后一条消息是那条「继续上一轮」提示词。
   // 用它在底部给出明确状态，而不是只把发送按钮改成「思考中…」。
   const lastMessage = messages[messages.length - 1];
@@ -586,6 +641,7 @@ export function AgentChat({
       <div
         ref={listRef}
         onScroll={handleListScroll}
+        data-tutorial="assistant-messages"
         className="agent-chat-list min-h-0 flex-1 space-y-3 overflow-y-auto pr-3 [scrollbar-gutter:stable]"
       >
         {messages.map((m, i) => {
@@ -704,6 +760,7 @@ export function AgentChat({
                         ? "agent-bubble-user bg-sunken"
                         : "agent-bubble-assistant bg-primary-soft"
                   }`}
+                  onContextMenu={(event) => openMessageMenu(event, m)}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-xs text-ink-faint">{m.role === "user" ? "我" : "助手"}</span>
@@ -952,6 +1009,15 @@ export function AgentChat({
           onSelect={pickFromLibrary}
           full={attachments.length >= ASSISTANT_ATTACHMENTS_MAX}
           hint="选择后会作为本次对话的附件，可让助手读取、转发或存进任务。"
+        />
+      )}
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          title={contextMenu.title}
+          entries={contextMenu.entries}
+          onClose={() => setContextMenu(null)}
         />
       )}
       {/* 挂到 body：面板自身有宽度/层级约束，弹窗不能被它裁掉或压住 */}

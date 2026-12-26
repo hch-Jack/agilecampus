@@ -737,3 +737,29 @@ export async function dissolveGroup(actorId: string, groupId: string) {
   if (group.ownerId !== actorId) throw new ForbiddenError("只有群主才能解散群聊");
   await db.delete(dmGroups).where(eq(dmGroups.id, groupId));
 }
+
+
+/** 删除自己在群里发出的一条消息：只删消息行，群附件仍按现有设计留存。 */
+export async function deleteGroupMessage(
+  actorId: string,
+  groupId: string,
+  messageId: string,
+): Promise<null> {
+  await requireMembership(groupId, actorId);
+  const [row] = await db
+    .select({ senderId: dmGroupMessages.senderId })
+    .from(dmGroupMessages)
+    .where(and(eq(dmGroupMessages.id, messageId), eq(dmGroupMessages.groupId, groupId)));
+  if (!row) throw new AppError("消息不存在或已删除");
+  if (row.senderId !== actorId) throw new ForbiddenError("只能删除自己发送的消息");
+  await db
+    .delete(dmGroupMessages)
+    .where(
+      and(
+        eq(dmGroupMessages.id, messageId),
+        eq(dmGroupMessages.groupId, groupId),
+        eq(dmGroupMessages.senderId, actorId),
+      ),
+    );
+  return null;
+}

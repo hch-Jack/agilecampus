@@ -16,6 +16,11 @@ import {
 import { syncPersonalLibrary, syncTeamLibrary } from "@/lib/library/sync";
 import { restoreLibraryVersion } from "@/lib/library/restore";
 import {
+  copyLibraryEntry,
+  libraryFolderStats,
+  type LibraryFolderStats,
+} from "@/lib/library/copy";
+import {
   deleteLibraryItem,
   deleteLibraryVersion,
   moveLibraryItem,
@@ -232,6 +237,49 @@ export async function moveItemAction(
     await moveLibraryItem(userId, itemId, folderId);
     await revalidateItem(userId, itemId);
     return { ok: true, data: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** 复制文件/文件夹到目标文件夹；targetFolderId=null 表示资源库根目录 */
+export async function copyLibraryEntryAction(input: {
+  kind: "item" | "folder";
+  id: string;
+  targetScope: "personal" | "team";
+  targetTeamId?: string;
+  targetFolderId: string | null;
+}): Promise<ActionResult<{ kind: "item" | "folder"; id: string; name: string }>> {
+  try {
+    const userId = await requireUserId();
+    const targetRef = refOf(
+      userId,
+      scopeSchema.parse({ scope: input.targetScope, teamId: input.targetTeamId }),
+    );
+    const data = await copyLibraryEntry(userId, {
+      kind: input.kind,
+      id: input.id,
+      targetRef,
+      targetFolderId: input.targetFolderId,
+    });
+    revalidatePath("/library");
+    if (data.teamId) revalidatePath(`/teams/${data.teamId}/library`);
+    return { ok: true, data: { kind: data.kind, id: data.id, name: data.name } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** 文件夹属性里的递归统计（含子文件夹） */
+export async function libraryFolderStatsAction(
+  scope: "personal" | "team",
+  teamId: string | undefined,
+  folderId: string | null,
+): Promise<ActionResult<LibraryFolderStats>> {
+  try {
+    const userId = await requireUserId();
+    const ref = refOf(userId, scopeSchema.parse({ scope, teamId }));
+    return { ok: true, data: await libraryFolderStats(userId, ref, folderId) };
   } catch (e) {
     return fail(e);
   }
